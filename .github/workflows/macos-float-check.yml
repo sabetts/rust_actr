@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Branch, tag or commit SHA to check out (not HEAD; defaults to the dispatched ref)"
+        description: "Branch, tag, or full 40-char SHA to check out (short SHAs and HEAD are treated as branch names)"
         required: false
         type: string
       test:
