@@ -175,6 +175,15 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="letter recognition: visual search, keyboard, window callbacks",
     ),
     ScenarioWorkload(
+        name="real-paired",
+        model="actr7.x/tutorial/unit4/paired-model.lisp",
+        scenario="paired",
+        seed=(200, 4),
+        repeats=1,
+        warmup=0,
+        description="full paired-associate experiment: 20 pairs x 8 blocks",
+    ),
+    ScenarioWorkload(
         name="real-siegler",
         model="actr7.x/tutorial/unit5/siegler-model.lisp",
         scenario="siegler",
