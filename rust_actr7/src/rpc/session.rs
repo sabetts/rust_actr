@@ -7777,7 +7777,10 @@ mod tests {
                         break;
                     }
                 }
-                RunStop::DeviceAction | RunStop::ModuleCallback | RunStop::Continue => continue,
+                RunStop::DeviceAction
+                | RunStop::FiredCommand
+                | RunStop::ModuleCallback
+                | RunStop::Continue => continue,
                 RunStop::Finished => break,
             }
         }
