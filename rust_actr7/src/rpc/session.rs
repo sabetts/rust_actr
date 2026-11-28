@@ -657,6 +657,9 @@ pub enum RunStop {
     /// The slice hit its event budget; the run is still in progress.
     Continue,
     DeviceAction,
+    /// A model-fired command's client monitor must be drained before the next
+    /// event (for example `output-key` clearing the window).
+    FiredCommand,
     /// A deferred remote-module callback must be drained before the next event.
     ModuleCallback,
     StepperPause,
@@ -5490,6 +5493,18 @@ impl Session {
         self.engine.as_ref().is_some_and(|engine| engine.stopped())
     }
 
+    /// Whether a model fired a command whose client monitor must run before
+    /// the next event.
+    pub fn has_pending_fired_commands(&self) -> bool {
+        self.engine
+            .as_ref()
+            .is_some_and(Engine::has_pending_fired_commands)
+            || self
+                .inactive
+                .iter()
+                .any(|model| model.engine.has_pending_fired_commands())
+    }
+
     /// Whether a client callback dispatched after a slice queued model work
     /// that is still inside the current run's time limit. Events beyond the
     /// limit stay queued for a later `run` and must not extend this one.
@@ -5514,6 +5529,9 @@ impl Session {
         if self.has_pending_module_callbacks() {
             return Ok(RunStop::ModuleCallback);
         }
+        if self.has_pending_fired_commands() {
+            return Ok(RunStop::FiredCommand);
+        }
         if self
             .engine
             .as_ref()
@@ -5533,6 +5551,9 @@ impl Session {
             .is_some_and(Engine::module_callback_yield)
         {
             return Ok(RunStop::ModuleCallback);
+        }
+        if self.has_pending_fired_commands() {
+            return Ok(RunStop::FiredCommand);
         }
         if device {
             return Ok(RunStop::DeviceAction);
@@ -5567,6 +5588,9 @@ impl Session {
         if self.has_pending_module_callbacks() {
             return Ok(RunStop::ModuleCallback);
         }
+        if self.has_pending_fired_commands() {
+            return Ok(RunStop::FiredCommand);
+        }
         if self
             .engine
             .as_ref()
@@ -5586,6 +5610,9 @@ impl Session {
             .is_some_and(Engine::module_callback_yield)
         {
             return Ok(RunStop::ModuleCallback);
+        }
+        if self.has_pending_fired_commands() {
+            return Ok(RunStop::FiredCommand);
         }
         if self
             .engine

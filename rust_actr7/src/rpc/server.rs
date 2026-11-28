@@ -974,6 +974,7 @@ impl Actor {
             }
 
             if stop == RunStop::ModuleCallback
+                || stop == RunStop::FiredCommand
                 || stop == RunStop::StepperUpdate
                 || stop == RunStop::Continue
             {

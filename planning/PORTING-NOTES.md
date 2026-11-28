@@ -6667,3 +6667,15 @@ The benchmark's live BST task exposed two Rust/RPC differences:
   (`'imaginal`) as the chunk argument, so a task helper can copy/read the
   current imaginal chunk without relying on `buffer-read` returning a name for
   an unnamed chunk.
+
+## 379. RPC runs yield on model-fired commands too
+
+The live demo2 task exposed the same class of lag for `output-key` monitors.
+The model pressed a key at 0.885, and the task callback cleared the window,
+but Rust delivered the callback only after the motor finish at 1.035. Lisp
+runs the monitor immediately (`vision.lisp`'s `proc-display` lands at 0.885).
+
+`Engine::has_pending_fired_commands` now reports pending `output-key`/task
+commands, the yielding run loop stops for them, and `RunStop::FiredCommand`
+lets the RPC server drain the monitor before the next event. Demo2's model
+time and trace now match Lisp.

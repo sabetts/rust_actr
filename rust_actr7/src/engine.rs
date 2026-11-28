@@ -5625,6 +5625,12 @@ impl Engine {
         !self.pending_device_actions.is_empty()
     }
 
+    /// Whether the model fired a client-visible command (for example
+    /// `output-key` or a task command) that still needs dispatching.
+    pub fn has_pending_fired_commands(&self) -> bool {
+        !self.fired_commands.is_empty() || !self.fired_task_commands.borrow().is_empty()
+    }
+
     /// Drain the device actions a click queued, for the server to dispatch.
     pub fn take_pending_device_actions(&mut self) -> Vec<(String, Vec<Json>)> {
         std::mem::take(&mut self.pending_device_actions)
@@ -6151,7 +6157,9 @@ impl Engine {
                 self.run_capped = true;
                 break;
             }
-            if yield_on_action && !self.pending_device_actions.is_empty() {
+            if yield_on_action
+                && (!self.pending_device_actions.is_empty() || self.has_pending_fired_commands())
+            {
                 self.device_action_yield = true;
                 break;
             }
