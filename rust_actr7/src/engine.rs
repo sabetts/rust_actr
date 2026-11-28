@@ -875,10 +875,10 @@ struct SactTrace {
 #[derive(Debug, Clone)]
 struct LastRequest {
     time_ms: i64,
-    request_lines: Vec<String>,
-    matches: Vec<String>,
+    spec: NewChunk,
+    /// `(chunk name, activation)` for every candidate in `chunk-list` order.
+    acts: Vec<(String, f32)>,
     best: Vec<String>,
-    activations: HashMap<String, f32>,
     rt: f32,
 }
 

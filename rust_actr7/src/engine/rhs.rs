@@ -3,11 +3,12 @@ use super::*;
 impl ChunkInst {
     /// Missing slots read as NIL (matches `count nil`-style tests).
     pub(super) fn get(&self, slot: &str) -> Value {
-        self.slots
-            .iter()
-            .find(|(s, _)| s == slot)
-            .map(|(_, v)| v.clone())
-            .unwrap_or(Value::Nil)
+        self.get_ref(slot).cloned().unwrap_or(Value::Nil)
+    }
+
+    /// Borrow a slot value without cloning it; missing slots are `None`.
+    pub(super) fn get_ref(&self, slot: &str) -> Option<&Value> {
+        self.slots.iter().find(|(s, _)| s == slot).map(|(_, v)| v)
     }
 }
 

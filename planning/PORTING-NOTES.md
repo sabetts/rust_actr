@@ -6629,3 +6629,28 @@ before the next event. `run-n-events` drains after the command instead.
 This split is the RPC-module instance of the effect-queue shape in #219 and the
 window-action callback in #261. Full reentrant synchronous callbacks remain a
 parity gap; see `RPC-MODULES-WORK.md` §7.
+
+## 377. Retrieval hot path avoids per-candidate allocations
+
+The Windows benchmark showed `retrieval-loop` slightly slower than SBCL even
+though the Linux baseline had Rust well ahead. The retrieval path cloned every
+candidate chunk and every slot value, rebuilt the DM signature order as sorted
+`Vec<String>` groups, and constructed `LastRequest` strings and a `HashMap` on
+every request. Windows heap costs made those allocations visible.
+
+Changes:
+
+- `ChunkInst::get_ref` lets slot comparisons borrow a value instead of cloning
+  it.
+- `start_retrieval` borrows candidates, clones a name only when trace or
+  `:sact` needs it, records non-matches only for `:sact`, stores tie candidates
+  by DM index, and builds `LastRequest` from the request spec plus
+  `(name, activation)` pairs. `whynot-dm` and the stepper render request lines
+  on demand.
+- `base_level` no longer clones the reference list when `:bll` is absent.
+- `dm_alist_order` compares filled-slot signatures directly instead of sorting
+  cloned slot-name lists. This also speeds up the DM scan workloads.
+
+Measured on the Windows benchmark machine (`retrieval-loop`, 9 runs, 2
+warmups): before Rust 186.1 ms / Lisp 168.8 ms; after Rust 161.0 ms / Lisp
+166.1 ms. The full suite remains green (831 passed / 12 ignored).

@@ -3330,25 +3330,31 @@ impl Engine {
         let hist_request = self
             .record_retrieval_history
             .then(|| render_request_spec(&spec));
-        let request_lines = pprint_request_lines(&spec);
+        let sact = self.cfg.sact.is_some();
+        self.sact_capture = sact;
         let mut non_matches: Vec<String> = Vec::new();
         // `(dm index, activation, base-level)` for each candidate.
         let mut acts: Vec<(usize, f32, f32)> = Vec::new();
         let mut best_a: Option<f32> = None;
-        let mut tied: Vec<ChunkInst> = Vec::new();
+        let mut tied: Vec<usize> = Vec::new();
         // `chunk-list` is `(dm-chunks)` (`declarative-memory.lisp:1125`):
         // newest signature group first, newest chunk first within a group.
         let order = self.dm_alist_order();
         // Pass 1 — candidacy: ACT-R prints every match/no-match line before
         // any activation line (`declarative-memory.lisp:1314`).
-        let mut candidates: Vec<usize> = Vec::new();
+        let mut candidates: Vec<usize> = Vec::with_capacity(order.len());
         for idx in order {
-            let c = self.dm[idx].clone();
-            let cname = c.name.clone().unwrap_or_default();
             // The signature filter applies in exact and partial modes
             // (`chunk-list` at declarative-memory.lisp:1125).
-            let sig_ok = req_filled.iter().all(|s| c.get(s) != Value::Nil)
-                && req_empty.iter().all(|s| c.get(s) == Value::Nil);
+            let sig_ok = {
+                let c = &self.dm[idx];
+                req_filled
+                    .iter()
+                    .all(|s| c.get_ref(s).is_some_and(|v| *v != Value::Nil))
+                    && req_empty
+                        .iter()
+                        .all(|s| c.get_ref(s).is_none_or(|v| *v == Value::Nil))
+            };
             if !sig_ok {
                 continue;
             }
@@ -3356,7 +3362,11 @@ impl Engine {
             // finst span; `t` requires one (declarative finsts).
             if let Some(rv) = &recent_req {
                 let want_recent = !matches!(rv, Value::Nil);
-                if want_recent != self.is_recent(&cname) {
+                let recent = self.dm[idx]
+                    .name
+                    .as_deref()
+                    .is_some_and(|name| self.is_recent(name));
+                if want_recent != recent {
                     continue;
                 }
             }
@@ -3364,32 +3374,45 @@ impl Engine {
                 // ACT-R retrieval does not test the request's `isa`; the
                 // signature + slot tests alone decide (`match-chunk-spec-p`
                 // only checks slots, chunk-spec.lisp:940).
-                let mut matched = true;
-                for (s, v) in &want_slots {
-                    if s.starts_with(':') {
-                        continue;
-                    }
-                    if !self.value_eq(&c.get(s), v) {
-                        matched = false;
-                        break;
-                    }
-                }
-                if matched {
-                    for (s, v) in &want_neg {
+                let (matched, cname) = {
+                    let c = &self.dm[idx];
+                    let mut matched = true;
+                    for (s, v) in &want_slots {
                         if s.starts_with(':') {
                             continue;
                         }
-                        if self.value_eq(&c.get(s), v) {
+                        if !self.value_eq(c.get_ref(s).unwrap_or(&Value::Nil), v) {
                             matched = false;
                             break;
                         }
                     }
-                }
+                    if matched {
+                        for (s, v) in &want_neg {
+                            if s.starts_with(':') {
+                                continue;
+                            }
+                            if self.value_eq(c.get_ref(s).unwrap_or(&Value::Nil), v) {
+                                matched = false;
+                                break;
+                            }
+                        }
+                    }
+                    let cname = if (matched && (self.act_medium() || sact))
+                        || (!matched && (self.act_high() || sact))
+                    {
+                        c.name.clone().unwrap_or_default()
+                    } else {
+                        String::new()
+                    };
+                    (matched, cname)
+                };
                 if !matched {
                     if self.act_high() {
                         self.out(format!("Chunk {cname} does not match"));
                     }
-                    non_matches.push(cname);
+                    if sact {
+                        non_matches.push(cname);
+                    }
                     continue;
                 }
                 if self.act_medium() {
@@ -3406,12 +3429,13 @@ impl Engine {
         } else {
             candidates.clone()
         };
-        let sact = self.cfg.sact.is_some();
-        self.sact_capture = sact;
         let mut sact_chunks: Vec<(String, String)> = Vec::new();
         for idx in act_order {
-            let c = self.dm[idx].clone();
-            let cname = c.name.clone().unwrap_or_default();
+            let cname = self.dm[idx].name.clone().unwrap_or_default();
+            let has_name = self.dm[idx].name.is_some();
+            // Partial matching needs slot values; skip the full clone when
+            // this request has no `:mp` and tracing is off.
+            let chunk = mp.map(|_| self.dm[idx].clone());
             let sact_mark = sact.then(|| self.out_len());
             let sact_trace = self.trace_on;
             let sact_act = self.cfg.act;
@@ -3428,7 +3452,7 @@ impl Engine {
             // or `:eblse` is set, else blc. Noise drawn per candidate in DM
             // order.
             let base = self.base_level(idx, bll, true);
-            let spread = if c.name.is_some() {
+            let spread = if has_name {
                 self.spreading_activation(&cname, mas)
             } else {
                 0.0
@@ -3441,6 +3465,9 @@ impl Engine {
             // with a nil request value are signature-only (no testable
             // slot), so they do not score.
             if let Some(mp) = mp {
+                let c = chunk
+                    .as_ref()
+                    .expect("partial matching requires the chunk slots");
                 let show = self.act_medium();
                 if show {
                     self.out("Computing partial matching component".to_string());
@@ -3454,8 +3481,8 @@ impl Engine {
                     if s.starts_with(':') {
                         continue;
                     }
-                    let cv = c.get(s);
-                    let sim = self.similarity(v, &cv);
+                    let cv = c.get_ref(s).unwrap_or(&Value::Nil);
+                    let sim = self.similarity(v, cv);
                     if show {
                         self.out(format!("  comparing slot {s}"));
                         self.out(format!(
@@ -3484,8 +3511,8 @@ impl Engine {
                     if s.starts_with(':') || *v == Value::Nil {
                         continue;
                     }
-                    let cv = c.get(s);
-                    let sim = self.similarity(v, &cv);
+                    let cv = c.get_ref(s).unwrap_or(&Value::Nil);
+                    let sim = self.similarity(v, cv);
                     let simd = mp * sim;
                     if show {
                         self.out(format!("  comparing slot {s}"));
@@ -3548,7 +3575,7 @@ impl Engine {
                         ));
                     }
                     best_a = Some(a);
-                    tied = vec![c.clone()];
+                    tied = vec![idx];
                 }
                 Some(cur) if a > cur => {
                     if self.act_medium() {
@@ -3558,7 +3585,7 @@ impl Engine {
                         ));
                     }
                     best_a = Some(a);
-                    tied = vec![c.clone()];
+                    tied = vec![idx];
                 }
                 Some(cur) if a == cur => {
                     if self.act_medium() {
@@ -3567,7 +3594,7 @@ impl Engine {
                             lisp_f(a)
                         ));
                     }
-                    tied.push(c.clone());
+                    tied.push(idx);
                 }
                 _ => {}
             }
@@ -3579,74 +3606,83 @@ impl Engine {
         let ntied = tied.len();
         let tied_names: Vec<String> = tied
             .iter()
-            .map(|c| c.name.clone().unwrap_or_default())
+            .map(|&i| self.dm[i].name.clone().unwrap_or_default())
             .collect();
-        let best = match ntied {
+        let best: Option<usize> = match ntied {
             0 => None,
-            1 => Some(tied.into_iter().next().unwrap()),
+            1 => Some(tied[0]),
             _ if self.cfg.er => {
                 let i = self.rng.borrow_mut().random_int(tied.len() as u64) as usize;
-                Some(tied.into_iter().nth(i).unwrap())
+                Some(tied[i])
             }
             // Deterministic tie-break: lowest chunk name first
             // (`(sort best 'string<)` then car).
             _ => {
-                tied.sort_by(|a, b| {
-                    a.name
+                tied.sort_by(|&a, &b| {
+                    self.dm[a]
+                        .name
                         .as_deref()
                         .unwrap_or("")
-                        .cmp(b.name.as_deref().unwrap_or(""))
+                        .cmp(self.dm[b].name.as_deref().unwrap_or(""))
                 });
-                Some(tied.into_iter().next().unwrap())
+                Some(tied[0])
             }
         };
         let act = best_a.unwrap_or(0.0);
         let below = self.cfg.esc && act < rt;
-        let matches: Vec<String> = candidates
-            .iter()
-            .map(|i| self.dm[*i].name.clone().unwrap_or_default())
-            .collect();
-        let activations: HashMap<String, f32> = acts
-            .iter()
-            .map(|(i, a, _)| (self.dm[*i].name.clone().unwrap_or_default(), *a))
-            .collect();
-        self.last_request = Some(LastRequest {
-            time_ms: self.time_ms,
-            request_lines: request_lines.clone(),
-            matches: matches.clone(),
-            best: tied_names,
-            activations,
-            rt,
-        });
+        // Candidate order matches `chunk-list`; partial matching evaluates in
+        // reverse, so put the activation records back in chunk-list order.
+        let acts_named: Vec<(String, f32)> = if partial {
+            acts.iter()
+                .rev()
+                .map(|(i, a, _)| (self.dm[*i].name.clone().unwrap_or_default(), *a))
+                .collect()
+        } else {
+            acts.iter()
+                .map(|(i, a, _)| (self.dm[*i].name.clone().unwrap_or_default(), *a))
+                .collect()
+        };
+        let sact_matches: Vec<String> = if sact {
+            acts_named.iter().map(|(name, _)| name.clone()).collect()
+        } else {
+            Vec::new()
+        };
         let sact_details: HashMap<String, String> = sact_chunks.iter().cloned().collect();
         if sact {
-            let result = match &best {
+            let result = match best {
                 None => "No matching chunk found retrieval failure".to_string(),
                 Some(_) if below => {
                     format!("No chunk above the retrieval threshold: {}", lisp_f(rt))
                 }
                 Some(w) if ntied > 1 => {
-                    let wname = w.name.clone().unwrap_or_default();
+                    let wname = self.dm[w].name.clone().unwrap_or_default();
                     format!(
                         "Chunk {wname} chosen among the chunks with activation {}",
                         lisp_f(act)
                     )
                 }
                 Some(w) => {
-                    let wname = w.name.clone().unwrap_or_default();
+                    let wname = self.dm[w].name.clone().unwrap_or_default();
                     format!("Chunk {wname} with activation {} is the best", lisp_f(act))
                 }
             };
             self.sact_traces.insert(
                 self.time_ms,
                 SactTrace {
-                    matches: matches.clone(),
-                    no_matches: non_matches.clone(),
+                    matches: sact_matches,
+                    no_matches: non_matches,
                     chunks: sact_chunks,
                     result: Some(result),
                 },
             );
         }
+        self.last_request = Some(LastRequest {
+            time_ms: self.time_ms,
+            spec,
+            acts: acts_named,
+            best: tied_names,
+            rt,
+        });
         if let Some(request) = hist_request {
             let failure = |name: &str| RetrievalChunk {
                 failure: true,
@@ -3665,13 +3701,7 @@ impl Engine {
                 // The set is the best chunk first, then the remaining
                 // candidates in `chunk-set` order (`cons (car best)
                 // (remove (car best) chunk-set)`).
-                let winner = best
-                    .as_ref()
-                    .and_then(|b| b.name.as_deref())
-                    .and_then(|bn| {
-                        acts.iter()
-                            .position(|(i, _, _)| self.dm[*i].name.as_deref() == Some(bn))
-                    });
+                let winner = best.and_then(|b| acts.iter().position(|(i, _, _)| *i == b));
                 let mut order: Vec<usize> = Vec::new();
                 if let Some(w) = winner {
                     order.push(w);
@@ -3703,7 +3733,7 @@ impl Engine {
             });
         }
         if self.act_low() {
-            match &best {
+            match best {
                 Some(_) if below => {
                     self.out(format!(
                         "No chunk above the retrieval threshold: {}",
@@ -3711,7 +3741,7 @@ impl Engine {
                     ));
                 }
                 Some(w) => {
-                    let wname = w.name.clone().unwrap_or_default();
+                    let wname = self.dm[w].name.clone().unwrap_or_default();
                     if ntied > 1 {
                         self.out(format!(
                             "Chunk {wname} chosen among the chunks with activation {}",
@@ -3742,7 +3772,7 @@ impl Engine {
                 self.push(at, Prio::Num(0), Out::Low, Event::RetrievalFailure { gen });
             }
             Some(winner) => {
-                let name = winner.name.clone().unwrap_or_default();
+                let name = self.dm[winner].name.clone().unwrap_or_default();
                 let wait = if self.cfg.esc {
                     latency(self.cfg.lf_ms, self.cfg.le, act)
                 } else {

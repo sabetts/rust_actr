@@ -2,6 +2,34 @@
 use super::compilation::{failure_wait, latency};
 use super::eval::{f32_of, is_number, set_result, show_values};
 use super::*;
+
+/// Compare the filled-slot signature of two chunks without allocating the
+/// sorted slot-name lists that `filled_slots` would build.
+fn same_filled_slots(a: &ChunkInst, b: &ChunkInst) -> bool {
+    let b_filled = b.slots.iter().filter(|(_, v)| *v != Value::Nil).count();
+    let mut a_filled = 0;
+    for (name, value) in &a.slots {
+        if *value == Value::Nil {
+            continue;
+        }
+        a_filled += 1;
+        let in_a = a
+            .slots
+            .iter()
+            .filter(|(n, v)| n == name && *v != Value::Nil)
+            .count();
+        let in_b = b
+            .slots
+            .iter()
+            .filter(|(n, v)| n == name && *v != Value::Nil)
+            .count();
+        if in_a != in_b {
+            return false;
+        }
+    }
+    a_filled == b_filled
+}
+
 impl Engine {
     /// Filled-slot names of a chunk (`chunk-slots-vector` mask, as names):
     /// non-nil slots only; `isa` is the chunk type, not a slot.
@@ -40,17 +68,23 @@ impl Engine {
     /// signature groups and new chunks to the front, then flattened. So
     /// newest signature group first, newest chunk first within a group.
     pub(super) fn dm_alist_order(&self) -> Vec<usize> {
-        let mut groups: Vec<(Vec<String>, Vec<usize>)> = Vec::new();
+        let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
         for (i, c) in self.dm.iter().enumerate() {
-            let mut sig = self.filled_slots(c);
-            sig.sort();
-            if let Some(g) = groups.iter_mut().find(|(s, _)| *s == sig) {
-                g.1.insert(0, i);
+            if let Some((_, members)) = groups
+                .iter_mut()
+                .find(|(rep, _)| same_filled_slots(&self.dm[*rep], c))
+            {
+                members.push(i);
             } else {
-                groups.insert(0, (sig, vec![i]));
+                groups.insert(0, (i, vec![i]));
             }
         }
-        groups.into_iter().flat_map(|(_, v)| v).collect()
+        let mut out = Vec::with_capacity(self.dm.len());
+        for (_, mut members) in groups {
+            members.reverse();
+            out.extend(members);
+        }
+        out
     }
 
     /// Global slot index order from chunk-type declarations (first
@@ -428,9 +462,9 @@ impl Engine {
             }
             return value;
         }
-        let (refs, creation, count, fixed_base) = {
+        let (creation, count, fixed_base) = {
             let h = &self.hist[idx];
-            (h.refs.clone(), h.creation_ms, h.count, h.fixed_base)
+            (h.creation_ms, h.count, h.fixed_base)
         };
         let base = match bll {
             Some(bll) => {
@@ -441,7 +475,8 @@ impl Engine {
                 } else {
                     if show {
                         self.out(format!("Starting with blc: {}", lisp_f(self.cfg.blc)));
-                        let refs_str: Vec<String> = refs.iter().map(|r| fmt_secs(*r)).collect();
+                        let refs_str: Vec<String> =
+                            self.hist[idx].refs.iter().map(|r| fmt_secs(*r)).collect();
                         self.out(format!(
                             "Computing base-level from {count} references ({})",
                             refs_str.join(" ")
@@ -455,7 +490,7 @@ impl Engine {
                     }
                     let value = bl_equation(
                         self.time_ms,
-                        &refs,
+                        &self.hist[idx].refs,
                         count as f32,
                         creation,
                         bll,

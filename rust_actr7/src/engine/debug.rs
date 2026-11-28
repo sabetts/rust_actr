@@ -995,7 +995,8 @@ impl Engine {
             "Retrieval request made at time {}:",
             fmt_secs(last.time_ms)
         ));
-        self.out_lines.extend(last.request_lines);
+        self.out_lines
+            .extend(super::productions::pprint_request_lines(&last.spec));
         let wanted: Vec<String> = if names.is_empty() {
             self.dm_alist_order()
                 .into_iter()
@@ -1020,10 +1021,15 @@ impl Engine {
             self.push_chunk(&c);
             self.push_sdp_chunk(idx);
             self.out_lines.push(String::new());
-            if last.matches.iter().any(|m| m == &name) {
+            if last.acts.iter().any(|(m, _)| m == &name) {
                 self.out_lines.push(format!("{name} matched the request"));
                 if self.cfg.esc {
-                    let activation = last.activations.get(&name).copied().unwrap_or(0.0);
+                    let activation = last
+                        .acts
+                        .iter()
+                        .find(|(n, _)| n == &name)
+                        .map(|(_, a)| *a)
+                        .unwrap_or(0.0);
                     if activation >= last.rt {
                         if last.best.iter().any(|b| b == &name) {
                             self.out_lines
@@ -5019,7 +5025,10 @@ impl Engine {
             }
             "retrieved-chunk" | "retrieval-failure" => {
                 let (request, names) = match &self.last_request {
-                    Some(last) => (last.request_lines.join("\n"), last.matches.clone()),
+                    Some(last) => (
+                        super::productions::pprint_request_lines(&last.spec).join("\n"),
+                        last.acts.iter().map(|(name, _)| name.clone()).collect(),
+                    ),
                     None => (String::new(), Vec::new()),
                 };
                 let mut details = Vec::new();
@@ -5063,7 +5072,10 @@ impl Engine {
             }
             "start-retrieval" => {
                 let (request, matching) = match &self.last_request {
-                    Some(last) => (last.request_lines.join("\n"), last.matches.clone()),
+                    Some(last) => (
+                        super::productions::pprint_request_lines(&last.spec).join("\n"),
+                        last.acts.iter().map(|(name, _)| name.clone()).collect(),
+                    ),
                     None => (String::new(), Vec::new()),
                 };
                 let mut rows = Vec::new();
