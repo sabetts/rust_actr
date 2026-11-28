@@ -59,6 +59,8 @@ class RpcApi:
         import actr  # type: ignore
 
         self.actr = actr
+        self.trace_lines: list[str] | None = None
+        self.trace_enabled = False
         if actr.current_connection is None:
             raise RuntimeError("could not connect to an ACT-R RPC server")
         # The client enables trace monitors on connect.  Turn them off before
@@ -93,7 +95,34 @@ class RpcApi:
 
     def set_trace(self, enabled: bool) -> None:
         # `:v` is the model-trace switch in both engines.
+        self.trace_enabled = enabled
         self.actr.set_parameter_value(":v", enabled)
+
+    def start_trace(self) -> None:
+        self.trace_lines = []
+        self._check(
+            self.actr.add_command(
+                "bench-trace-sink",
+                self._trace_line,
+                "Benchmark model-trace sink",
+            ),
+            "add trace sink",
+        )
+        self._check(
+            self.actr.monitor_command("model-trace", "bench-trace-sink"),
+            "monitor model-trace",
+        )
+        self.set_trace(True)
+
+    def _trace_line(self, line: str) -> None:
+        if self.trace_lines is not None:
+            self.trace_lines.append(line)
+
+    def take_trace(self) -> list[str]:
+        lines = list(self.trace_lines or [])
+        self.trace_lines = None
+        self.set_trace(False)
+        return lines
 
     def sgp(self, key: str, value: Any) -> None:
         self._check(self.actr.set_parameter_value(key, value), f"sgp {key}")
@@ -266,6 +295,8 @@ class RpcApi:
 
     def reset(self) -> None:
         self.actr.reset()
+        if self.trace_enabled:
+            self.actr.set_parameter_value(":v", True)
 
     def run_n_events(self, count: int) -> None:
         self._check(self.actr.run_n_events(count), "run-n-events")
@@ -303,6 +334,8 @@ class LocalApi:
         self.session = None
         self.commands: dict[str, Callable[..., Any]] = {}
         self.monitors: dict[str, list[str]] = {}
+        self.trace_lines: list[str] | None = None
+        self.trace_enabled = False
 
     def _eval(self, name: str, *args: Any) -> list[Any]:
         if self.session is None:
@@ -310,7 +343,11 @@ class LocalApi:
         raw = self.session.evaluate(name, json.dumps(list(args)))
         # The session accumulates trace even when it is not requested; discard
         # it so a long benchmark does not pay for unbounded trace storage.
-        self.session.take_trace()
+        text = self.session.take_trace()
+        if self.trace_lines is not None and text:
+            self.trace_lines.extend(
+                line.rstrip() for line in text.splitlines() if line.strip()
+            )
         return json.loads(raw)
 
     def reset_models(self) -> None:
@@ -328,7 +365,18 @@ class LocalApi:
         self.session.take_trace()
 
     def set_trace(self, enabled: bool) -> None:
+        self.trace_enabled = enabled
         self._eval("sgp", ":v", enabled)
+
+    def start_trace(self) -> None:
+        self.trace_lines = []
+        self.set_trace(True)
+
+    def take_trace(self) -> list[str]:
+        lines = list(self.trace_lines or [])
+        self.trace_lines = None
+        self.set_trace(False)
+        return lines
 
     def sgp(self, key: str, value: Any) -> None:
         self._eval("set-parameter-value", key, value)
@@ -587,6 +635,8 @@ class LocalApi:
 
     def reset(self) -> None:
         self._eval("reset")
+        if self.trace_enabled:
+            self._eval("sgp", ":v", True)
 
     def run_n_events(self, count: int) -> None:
         self._eval("run-n-events", count)
@@ -698,6 +748,7 @@ def run_scenario(
     workload: ScenarioWorkload,
     repeats: int,
     warmup: int,
+    trace: bool = False,
 ) -> dict[str, Any]:
     scenario = SCENARIOS[workload.scenario]
     path = workload.resolve_model()
@@ -719,6 +770,9 @@ def run_scenario(
     for _ in range(warmup):
         scenario.block(api)
 
+    if trace:
+        api.start_trace()
+
     block_times: list[int] = []
     run_totals: list[int] = []
     setup_totals: list[int] = []
@@ -737,8 +791,9 @@ def run_scenario(
     model_times = [trial["model_time"] for trial in all_trials]
     outcomes = [trial["outcome"] for trial in all_trials]
     resets = [trial["reset_ns"] for trial in all_trials if trial["reset_ns"]]
+    trace_lines = api.take_trace() if trace else None
 
-    return {
+    record = {
         "kind": "scenario",
         "workload": workload.name,
         "scenario": workload.scenario,
@@ -764,6 +819,9 @@ def run_scenario(
         "max_ns": int(max(block_times)) if block_times else 0,
         "mean_ns": int(statistics.fmean(block_times)) if block_times else 0,
     }
+    if trace_lines is not None:
+        record["trace"] = trace_lines
+    return record
 
 
 def run_one(
@@ -771,9 +829,10 @@ def run_one(
     workload: Workload | ScenarioWorkload,
     repeats: int,
     warmup: int,
+    trace: bool = False,
 ) -> dict[str, Any]:
     if isinstance(workload, ScenarioWorkload):
-        return run_scenario(api, workload, repeats, warmup)
+        return run_scenario(api, workload, repeats, warmup, trace)
     return run_synthetic(api, workload, repeats, warmup)
 
 
@@ -784,6 +843,11 @@ def main() -> int:
     parser.add_argument("--repeats", type=int, default=None)
     parser.add_argument("--warmup", type=int, default=None)
     parser.add_argument("--scale", type=float, default=1.0, help="multiply event counts")
+    parser.add_argument(
+        "--trace",
+        action="store_true",
+        help="include the measured block's model trace in the record",
+    )
     parser.add_argument(
         "--overhead-calls",
         type=int,
@@ -823,7 +887,7 @@ def main() -> int:
             repeats = args.repeats if args.repeats is not None else workload.repeats
             warmup = args.warmup if args.warmup is not None else workload.warmup
             try:
-                record = run_one(api, workload, repeats, warmup)
+                record = run_one(api, workload, repeats, warmup, args.trace)
             except Exception as exc:
                 print(
                     "BENCH_ERROR "

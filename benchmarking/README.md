@@ -162,7 +162,19 @@ python benchmarking/verify_scenarios.py --workload real-fan-no-pm
 ```
 
 `verify_scenarios.py` runs each scenario in Lisp and Rust and compares trial
-count, per-trial model time, and outcome.  All four pass.
+count, per-trial model time, and outcome.  All scenario workloads pass.
+
+The device-heavy scenario also has a byte-exact model-trace gate:
+
+```sh
+python benchmarking/parity_scenarios.py --workload real-bst-ppm
+```
+
+`parity_scenarios.py` runs the same seed and command sequence with `:v t` and
+compares the `model-trace` streams line for line (plus trial model times and
+outcomes).  `real-bst-ppm` currently passes 8,545 trace lines.  The other real
+scenarios still have known trace-formatting differences (warning placement and
+wrapped composition messages), so they are not in the default trace gate yet.
 
 ## Methodology and caveats
 
@@ -277,10 +289,12 @@ benchmarking/
   client.py          # one benchmark client; BENCH_JSON lines on stdout
   workloads.py       # workload registry (synthetic + real scenarios)
   scenarios.py       # real-model RPC command sequences
+  bst_ppm.py         # live building-sticks task (window, buttons, helpers)
   harness.py         # Lisp/Rust server lifecycle + subprocess plumbing
   report.py          # table formatting
   gen_models.py      # generated large-DM models + clear-user-models sidecar
   parity.py          # Lisp/Rust trace comparison for synthetic models
+  parity_scenarios.py # Lisp/Rust model-trace comparison for scenarios
   verify_scenarios.py # Lisp/Rust work comparison for real models
   compare.py         # compare saved result directories
   models/            # hand-written models
