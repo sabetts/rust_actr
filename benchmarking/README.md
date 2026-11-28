@@ -130,6 +130,7 @@ can resolve the model's `:sim-hook` and `imaginal-action` by name.
 | `real-dynamic-compilation` | `test-models/models/dynamic-production-compilation-tests.lisp` | 15 production-compilation configurations |
 | `real-bst-ppm` | `tutorial/unit8/bst-ppm-model.lisp` | 15-trial building-sticks task (vision, mouse, imaginal-action, PPM, utility) |
 | `real-demo2` | `tutorial/unit2/demo2-model.lisp` | all-letter recognition task (visual search, keyboard, window callbacks) |
+| `real-onehit` | `tutorial/unit5/1hit-blackjack-model.lisp` | 20 fixed one-hit blackjack hands (sim-hook, PM, utility) |
 | `real-paired` | `tutorial/unit4/paired-model.lisp` | full paired-associate experiment (20 pairs x 8 blocks) |
 | `real-pm-issues` | `tutorial/unit3/perceptual-motor-issues-model.lisp` | scheduled prompt + keyboard response, full alphabet |
 | `real-sperling` | `tutorial/unit3/sperling-model.lisp` | visual array + tone partial report over four onsets |

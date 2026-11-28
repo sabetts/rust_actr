@@ -22,6 +22,7 @@ from typing import Any, Callable
 from bst_ppm import BstPpm
 from demo2 import Demo2
 from paired import Paired
+from onehit import OneHit
 from pm_issues import PmIssues
 from siegler import Siegler
 from sperling import Sperling
@@ -226,6 +227,7 @@ def dynamic_compilation_block(api: Any) -> list[Trial]:
 
 _BST_PPM = BstPpm()
 _DEMO2 = Demo2()
+_ONEHIT = OneHit()
 _PAIRED = Paired()
 _PM_ISSUES = PmIssues()
 _SIEGLER = Siegler()
@@ -238,6 +240,7 @@ SCENARIOS: dict[str, Scenario] = {
     "dynamic-compilation": Scenario(setup=_seed_setup, block=dynamic_compilation_block),
     "bst-ppm": Scenario(setup=_BST_PPM.setup, block=_BST_PPM.block),
     "demo2": Scenario(setup=_DEMO2.setup, block=_DEMO2.block),
+    "onehit": Scenario(setup=_ONEHIT.setup, block=_ONEHIT.block),
     "paired": Scenario(setup=_PAIRED.setup, block=_PAIRED.block),
     "pm-issues": Scenario(setup=_PM_ISSUES.setup, block=_PM_ISSUES.block),
     "siegler": Scenario(setup=_SIEGLER.setup, block=_SIEGLER.block),

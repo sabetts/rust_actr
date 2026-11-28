@@ -192,6 +192,16 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="visual array + tone partial report over four onsets",
     ),
     ScenarioWorkload(
+        name="real-onehit",
+        model="actr7.x/tutorial/unit5/1hit-blackjack-model.lisp",
+        scenario="onehit",
+        seed=(100, 0),
+        repeats=1,
+        warmup=0,
+        helpers=("benchmarking/models/onehit-helpers.lisp",),
+        description="20 fixed one-hit blackjack hands: sim-hook, PM, utility",
+    ),
+    ScenarioWorkload(
         name="real-pm-issues",
         model="actr7.x/tutorial/unit3/perceptual-motor-issues-model.lisp",
         scenario="pm-issues",

@@ -29,6 +29,7 @@ ENGINES = ("lisp", "rust")
 DEFAULT_WORKLOADS = (
     "real-bst-ppm",
     "real-demo2",
+    "real-onehit",
     "real-paired",
     "real-pm-issues",
     "real-siegler",
