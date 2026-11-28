@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from bst_ppm import BstPpm
+from categorize import Categorize
 from demo2 import Demo2
 from paired import Paired
 from onehit import OneHit
@@ -230,6 +231,7 @@ _DEMO2 = Demo2()
 _ONEHIT = OneHit()
 _PAIRED = Paired()
 _PM_ISSUES = PmIssues()
+_CATEGORIZE = Categorize()
 _SIEGLER = Siegler()
 _SPERLING = Sperling()
 
@@ -239,6 +241,7 @@ SCENARIOS: dict[str, Scenario] = {
     "semantic-dynamic": Scenario(setup=_seed_setup, block=semantic_dynamic_block),
     "dynamic-compilation": Scenario(setup=_seed_setup, block=dynamic_compilation_block),
     "bst-ppm": Scenario(setup=_BST_PPM.setup, block=_BST_PPM.block),
+    "categorize": Scenario(setup=_CATEGORIZE.setup, block=_CATEGORIZE.block),
     "demo2": Scenario(setup=_DEMO2.setup, block=_DEMO2.block),
     "onehit": Scenario(setup=_ONEHIT.setup, block=_ONEHIT.block),
     "paired": Scenario(setup=_PAIRED.setup, block=_PAIRED.block),

@@ -210,6 +210,16 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="scheduled prompt + keyboard response, full alphabet",
     ),
     ScenarioWorkload(
+        name="real-categorize",
+        model="actr7.x/tutorial/unit8/categorize-model.lisp",
+        scenario="categorize",
+        seed=(100, 0),
+        repeats=1,
+        warmup=0,
+        helpers=("benchmarking/models/categorize-helpers.lisp",),
+        description="14-stimulus categorization: PPM, sim-hook, dynamic imaginal",
+    ),
+    ScenarioWorkload(
         name="real-siegler",
         model="actr7.x/tutorial/unit5/siegler-model.lisp",
         scenario="siegler",

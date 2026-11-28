@@ -129,6 +129,7 @@ can resolve the model's `:sim-hook` and `imaginal-action` by name.
 | `real-semantic-dynamic` | `tutorial/unit8/semantic-dynamic-model.lisp` | g1�+'g2�+'g3�+'g2 dynamic-goal/compilation sequence |
 | `real-dynamic-compilation` | `test-models/models/dynamic-production-compilation-tests.lisp` | 15 production-compilation configurations |
 | `real-bst-ppm` | `tutorial/unit8/bst-ppm-model.lisp` | 15-trial building-sticks task (vision, mouse, imaginal-action, PPM, utility) |
+| `real-categorize` | `tutorial/unit8/categorize-model.lisp` | 14-stimulus categorization (PPM, sim-hook, dynamic imaginal) |
 | `real-demo2` | `tutorial/unit2/demo2-model.lisp` | all-letter recognition task (visual search, keyboard, window callbacks) |
 | `real-onehit` | `tutorial/unit5/1hit-blackjack-model.lisp` | 20 fixed one-hit blackjack hands (sim-hook, PM, utility) |
 | `real-paired` | `tutorial/unit4/paired-model.lisp` | full paired-associate experiment (20 pairs x 8 blocks) |

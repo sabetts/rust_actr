@@ -28,6 +28,7 @@ ENGINES = ("lisp", "rust")
 # placement and wrapped composition messages); pass --workload to inspect one.
 DEFAULT_WORKLOADS = (
     "real-bst-ppm",
+    "real-categorize",
     "real-demo2",
     "real-onehit",
     "real-paired",
