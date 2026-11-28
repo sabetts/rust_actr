@@ -23,6 +23,7 @@ from bst_ppm import BstPpm
 from demo2 import Demo2
 from paired import Paired
 from siegler import Siegler
+from sperling import Sperling
 
 Trial = dict[str, Any]
 
@@ -226,6 +227,7 @@ _BST_PPM = BstPpm()
 _DEMO2 = Demo2()
 _PAIRED = Paired()
 _SIEGLER = Siegler()
+_SPERLING = Sperling()
 
 SCENARIOS: dict[str, Scenario] = {
     "fan-no-pm": Scenario(setup=_seed_setup, block=fan_no_pm_block),
@@ -236,4 +238,5 @@ SCENARIOS: dict[str, Scenario] = {
     "demo2": Scenario(setup=_DEMO2.setup, block=_DEMO2.block),
     "paired": Scenario(setup=_PAIRED.setup, block=_PAIRED.block),
     "siegler": Scenario(setup=_SIEGLER.setup, block=_SIEGLER.block),
+    "sperling": Scenario(setup=_SPERLING.setup, block=_SPERLING.block),
 }

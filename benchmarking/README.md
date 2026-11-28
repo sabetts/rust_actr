@@ -131,6 +131,7 @@ can resolve the model's `:sim-hook` and `imaginal-action` by name.
 | `real-bst-ppm` | `tutorial/unit8/bst-ppm-model.lisp` | 15-trial building-sticks task (vision, mouse, imaginal-action, PPM, utility) |
 | `real-demo2` | `tutorial/unit2/demo2-model.lisp` | all-letter recognition task (visual search, keyboard, window callbacks) |
 | `real-paired` | `tutorial/unit4/paired-model.lisp` | full paired-associate experiment (20 pairs x 8 blocks) |
+| `real-sperling` | `tutorial/unit3/sperling-model.lisp` | visual array + tone partial report over four onsets |
 | `real-siegler` | `tutorial/unit5/siegler-model.lisp` | six addition trials (aural, vocal, retrieval, imaginal) |
 
 The scenario record distinguishes:

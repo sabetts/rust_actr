@@ -184,6 +184,14 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="full paired-associate experiment: 20 pairs x 8 blocks",
     ),
     ScenarioWorkload(
+        name="real-sperling",
+        model="actr7.x/tutorial/unit3/sperling-model.lisp",
+        scenario="sperling",
+        seed=(100, 0),
+        repeats=3,
+        description="visual array + tone partial report over four onsets",
+    ),
+    ScenarioWorkload(
         name="real-siegler",
         model="actr7.x/tutorial/unit5/siegler-model.lisp",
         scenario="siegler",
