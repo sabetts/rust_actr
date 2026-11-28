@@ -24,6 +24,13 @@ def ms(ns: int | float | None) -> str:
     return f"{ns / 1e6:.2f}"
 
 
+def speedup(base_ns: int | float | None, value_ns: int | float | None) -> str:
+    """Lisp time divided by another engine's time; above 1.00x is faster."""
+    if not base_ns or not value_ns:
+        return "-"
+    return f"{base_ns / value_ns:.2f}x"
+
+
 def throughput(record: dict[str, Any]) -> float | None:
     """Measured operations per second (events, or seconds of model time)."""
     seconds = median_ns(record) / 1e9
@@ -63,7 +70,7 @@ def comparison_table(
     if "lisp" in data:
         for engine in engines:
             if engine != "lisp":
-                header.append(f"{engine}/lisp")
+                header.append(f"lisp/{engine}")
 
     rows: list[list[str]] = [header]
     for name in names:
@@ -85,7 +92,7 @@ def comparison_table(
                 if record is None or not base_ns:
                     row.append("-")
                 else:
-                    row.append(f"{median_ns(record) / base_ns:.2f}x")
+                    row.append(speedup(base_ns, median_ns(record)))
         rows.append(row)
 
     widths = [max(len(row[i]) for row in rows) for i in range(len(header))]
@@ -148,7 +155,7 @@ def scenario_table(
     if "lisp" in data:
         for engine in engines:
             if engine != "lisp":
-                header.append(f"{engine}/lisp")
+                header.append(f"lisp/{engine}")
 
     rows: list[list[str]] = [header]
     for name in names:
@@ -196,7 +203,7 @@ def scenario_table(
                     value = median(record.get("times_ns") or [])
                 else:
                     value = median(record.get("run_totals_ns") or [])
-                row.append(f"{value / base_ns:.2f}x")
+                row.append(speedup(base_ns, value))
         rows.append(row)
 
     widths = [max(len(row[i]) for row in rows) for i in range(len(header))]

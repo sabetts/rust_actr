@@ -5,8 +5,9 @@
     python benchmarking/compare.py results/a/summary.json results/b/summary.json
 
 Each path may be a summary.json, an engine json, or a directory containing
-either.  The table shows median wall time per workload and the ratio to the
-Lisp engine when it is present.
+either.  The table shows median wall time per workload and, when Lisp is
+present, `lisp/<engine>` ratios (Lisp time divided by the engine's time, so
+values above 1.00x mean that engine is faster).
 """
 from __future__ import annotations
 

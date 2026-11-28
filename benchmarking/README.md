@@ -203,16 +203,19 @@ count, per-trial model time, and outcome.  All four pass.
 Captured on an AMD Ryzen AI 7 350, Fedora, SBCL 2.6.9, rustc 1.99.1, the
 release build, commit `6a66750`, with each workload's default repeat count.
 
+Ratio columns are `lisp/rust` and `lisp/python`: Lisp time divided by the
+other engine's time.  Values above 1.00x mean that engine is faster.
+
 ### Synthetic feature workloads
 
 ```
-workload               events  lisp ms  rust ms  python ms  rust/lisp  python/lisp
+workload               events  lisp ms  rust ms  python ms  lisp/rust  lisp/python
 ---------------------  ------  -------  -------  ---------  ---------  -----------
-production-loop        200000  183.37   64.34    60.96      0.35x      0.33x
-retrieval-loop         100000  129.89   86.24    83.66      0.66x      0.64x
-dm-scan-200            10000   217.19   100.43   86.36      0.46x      0.40x
-dm-scan-2000           4000    1503.88  371.45   355.26     0.25x      0.24x
-partial-matching-2000  1000    631.60   109.31   107.73     0.17x      0.17x
+production-loop        200000  183.37   64.34    60.96      2.85x      3.01x
+retrieval-loop         100000  129.89   86.24    83.66      1.51x      1.55x
+dm-scan-200            10000   217.19   100.43   86.36      2.16x      2.51x
+dm-scan-2000           4000    1503.88  371.45   355.26     4.05x      4.23x
+partial-matching-2000  1000    631.60   109.31   107.73     5.78x      5.86x
 ```
 
 ### Real-model run phase
@@ -220,12 +223,12 @@ partial-matching-2000  1000    631.60   109.31   107.73     0.17x      0.17x
 Sum of the `run(...)` calls per scenario block; this is the engine-only view.
 
 ```
-scenario                  trials  lisp run ms  rust run ms  python run ms  rust/lisp  python/lisp
+scenario                  trials  lisp run ms  rust run ms  python run ms  lisp/rust  lisp/python
 ------------------------  ------  -----------  -----------  -------------  ---------  -----------
-real-fan-no-pm            36      7.12         4.32         3.16           0.61x      0.44x
-real-semantic             3       0.42         0.29         0.20           0.68x      0.48x
-real-semantic-dynamic     4       0.72         0.77         0.58           1.07x      0.81x
-real-dynamic-compilation  15      1.72         0.78         0.34           0.45x      0.20x
+real-fan-no-pm            36      7.12         4.32         3.16           1.65x      2.25x
+real-semantic             3       0.42         0.29         0.20           1.45x      2.10x
+real-semantic-dynamic     4       0.72         0.77         0.58           0.94x      1.24x
+real-dynamic-compilation  15      1.72         0.78         0.34           2.21x      5.06x
 ```
 
 ### Real-model full scenario
@@ -234,12 +237,12 @@ Includes resets and setup commands; realistic end-to-end time, but setup RPC
 traffic dominates the tiny scenarios.
 
 ```
-scenario                  trials  lisp ms  rust ms  python ms  rust/lisp  python/lisp
+scenario                  trials  lisp ms  rust ms  python ms  lisp/rust  lisp/python
 ------------------------  ------  -------  -------  ---------  ---------  -----------
-real-fan-no-pm            36      25.27    11.87    4.73       0.47x      0.19x
-real-semantic             3       1.43     0.70     0.31       0.49x      0.22x
-real-semantic-dynamic     4       1.35     1.18     0.64       0.87x      0.48x
-real-dynamic-compilation  15      6.18     2.08     0.55       0.34x      0.09x
+real-fan-no-pm            36      25.27    11.87    4.73       2.13x      5.34x
+real-semantic             3       1.43     0.70     0.31       2.04x      4.61x
+real-semantic-dynamic     4       1.35     1.18     0.64       1.14x      2.11x
+real-dynamic-compilation  15      6.18     2.08     0.55       2.97x      11.24x
 ```
 
 Takeaways from this run:
