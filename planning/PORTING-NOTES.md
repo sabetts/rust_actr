@@ -6692,3 +6692,12 @@ differs from Lisp: the auto-stuffed visual location is `VISUAL-LOCATION1` in
 Lisp and `VISUAL-LOCATION4` in Rust, and trial model time differs by about
 150 ms while outcomes match. This is a vision feature-order/selection follow-up,
 so Sperling is not yet in the default byte-exact trace gate.
+
+## 381. Bounded task functions cover the categorization similarity hook
+
+The unit 8 categorize helper needs `string-equal`, `sqrt`, and `exp` inside a
+model-bound task function. The bounded evaluator now supports those calls, so
+the helper can compute the real Gaussian similarity values instead of a
+lookup/mock. The benchmark loads `categorize-helpers.lisp` before the model;
+its `size-similarities` and `create-example-memories` commands resolve for
+both the Lisp and Rust model-body `call-act-r-command`.

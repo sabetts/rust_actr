@@ -219,6 +219,8 @@ impl Engine {
             "1+" => Ok(self.num_value(self.eval_num(args, b)? + 1.0)),
             "1-" => Ok(self.num_value(self.eval_num(args, b)? - 1.0)),
             "ABS" => Ok(self.num_value(self.eval_num(args, b)?.abs())),
+            "SQRT" => Ok(self.num_value(self.eval_num(args, b)?.sqrt())),
+            "EXP" => Ok(self.num_value(self.eval_num(args, b)?.exp())),
             "MAX" | "MIN" => {
                 let nums = self.eval_nums(args, b)?;
                 let first = *nums.first().ok_or("max/min needs arguments")?;
@@ -250,6 +252,18 @@ impl Engine {
                 let a = self.eval_expr(&args[0], b)?;
                 let c = self.eval_expr(&args[1], b)?;
                 Ok(bool_value(a == c))
+            }
+            "STRING-EQUAL" | "STRING=" => {
+                if args.len() < 2 {
+                    return Err(format!("{head} needs two arguments"));
+                }
+                let a = self.eval_expr(&args[0], b)?;
+                let c = self.eval_expr(&args[1], b)?;
+                let text = |v: &Value| match v {
+                    Value::Str(s) | Value::Sym(s) => s.clone(),
+                    other => other.show(),
+                };
+                Ok(bool_value(text(&a).eq_ignore_ascii_case(&text(&c))))
             }
             "NOT" | "NULL" => {
                 let v = self.eval_expr(args.first().ok_or("not needs an argument")?, b)?;
