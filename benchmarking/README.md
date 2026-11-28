@@ -118,14 +118,17 @@ scheduler events.
 These are existing models from `actr7.x`, driven through the same RPC command
 sequence their tutorial/test driver uses.  The sequence is defined once in
 `scenarios.py` and executes unchanged against Lisp, Rust, and the in-process
-binding.  They are device-free: no windows, vision, or motor modules.
+binding.  Most are device-free; `real-bst-ppm` uses a virtual window, vision,
+and motor.  Its task helpers are loaded before the model so the Rust engine
+can resolve the model's `:sim-hook` and `imaginal-action` by name.
 
 | workload | model | scenario |
 |---|---|---|
 | `real-fan-no-pm` | `tutorial/unit5/fan-no-pm-model.lisp` | 36 fan retrieval trials (person and location terms) |
 | `real-semantic` | `tutorial/unit1/semantic.lisp` | canary category queries (bird/animal/fish) |
-| `real-semantic-dynamic` | `tutorial/unit8/semantic-dynamic-model.lisp` | g1→g2→g3→g2 dynamic-goal/compilation sequence |
+| `real-semantic-dynamic` | `tutorial/unit8/semantic-dynamic-model.lisp` | g1�+'g2�+'g3�+'g2 dynamic-goal/compilation sequence |
 | `real-dynamic-compilation` | `test-models/models/dynamic-production-compilation-tests.lisp` | 15 production-compilation configurations |
+| `real-bst-ppm` | `tutorial/unit8/bst-ppm-model.lisp` | 15-trial building-sticks task (vision, mouse, imaginal-action, PPM, utility) |
 
 The scenario record distinguishes:
 

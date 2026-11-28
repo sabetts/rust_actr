@@ -20,7 +20,24 @@ import sys
 import time
 import traceback
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+
+def _unquote(value: Any) -> Any:
+    if isinstance(value, str) and len(value) >= 2 and value[0] == value[-1]:
+        if value[0] in ("'", '"'):
+            return value[1:-1]
+    return value
+
+
+def _action_result_text(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (list, tuple)):
+        return "(" + " ".join(str(item) for item in value) + ")"
+    return str(value)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -69,6 +86,11 @@ class RpcApi:
     def load(self, path: Path, seed: tuple[int, int]) -> None:
         self._check(self.actr.load_act_r_model(str(path)), f"load {path}")
 
+    def load_all(self, paths: list[Path], seed: tuple[int, int]) -> None:
+        for path in paths[:-1]:
+            self._check(self.actr.load_act_r_code(str(path)), f"load code {path}")
+        self.load(paths[-1], seed)
+
     def set_trace(self, enabled: bool) -> None:
         # `:v` is the model-trace switch in both engines.
         self.actr.set_parameter_value(":v", enabled)
@@ -99,6 +121,148 @@ class RpcApi:
 
     def buffer_slot_value(self, buffer: str, slot: str) -> Any:
         return self.actr.buffer_slot_value(buffer, slot)
+
+    def buffer_read(self, buffer: str) -> Any:
+        return self.actr.buffer_read(buffer)
+
+    def chunk_slot_value(self, chunk: str, slot: str) -> Any:
+        return self.actr.chunk_slot_value(chunk, slot)
+
+    def copy_chunk(self, chunk: str) -> Any:
+        return self.actr.copy_chunk(chunk)
+
+    def mod_chunk(self, chunk: str, *mods: Any) -> Any:
+        return self.actr.mod_chunk(chunk, *mods)
+
+    def add_command(self, name: str, function: Callable[..., Any]) -> None:
+        self._check(self.actr.add_command(name, function), f"add-command {name}")
+
+    def monitor_command(self, original: str, monitor: str) -> None:
+        self._check(
+            self.actr.monitor_command(original, monitor),
+            f"monitor-command {original} {monitor}",
+        )
+
+    def remove_command_monitor(self, original: str, monitor: str) -> None:
+        self.actr.remove_command_monitor(original, monitor)
+
+    def set_sim_hook(self, function: Callable[..., Any]) -> None:
+        # The RPC server resolves the model's ``:sim-hook`` string through the
+        # command registered by ``add_command``; there is no separate hook.
+        pass
+
+    def set_ppm_hook(self, function: Callable[..., Any]) -> None:
+        pass
+
+    def trigger_reward(self, value: Any, maintenance: bool = False) -> None:
+        self._check(
+            self.actr.trigger_reward(value, maintenance),
+            "trigger-reward",
+        )
+
+    def open_exp_window(
+        self,
+        title: str,
+        visible: bool = False,
+        width: int = 300,
+        height: int = 300,
+        x: int = 300,
+        y: int = 300,
+    ) -> Any:
+        return self._check(
+            self.actr.open_exp_window(
+                title,
+                visible=visible,
+                width=width,
+                height=height,
+                x=x,
+                y=y,
+            ),
+            f"open-exp-window {title}",
+        )
+
+    def clear_exp_window(self, window: Any = None) -> Any:
+        return self.actr.clear_exp_window(window)
+
+    def add_text_to_exp_window(
+        self,
+        window: Any,
+        text: str,
+        x: int = 0,
+        y: int = 0,
+        color: str = "black",
+        height: int = 20,
+        width: int = 75,
+        font_size: int = 12,
+    ) -> Any:
+        return self.actr.add_text_to_exp_window(
+            window,
+            text,
+            x=x,
+            y=y,
+            color=color,
+            height=height,
+            width=width,
+            font_size=font_size,
+        )
+
+    def add_line_to_exp_window(
+        self,
+        window: Any,
+        start: Any,
+        end: Any,
+        color: Any = False,
+    ) -> Any:
+        return self.actr.add_line_to_exp_window(window, start, end, color)
+
+    def add_button_to_exp_window(
+        self,
+        window: Any,
+        text: str = "",
+        x: int = 0,
+        y: int = 0,
+        action: Any = None,
+        height: int = 20,
+        width: int = 75,
+        color: str = "gray",
+    ) -> Any:
+        return self.actr.add_button_to_exp_window(
+            window,
+            text=text,
+            x=x,
+            y=y,
+            action=action,
+            height=height,
+            width=width,
+            color=color,
+        )
+
+    def modify_line_for_exp_window(
+        self,
+        line: Any,
+        start: Any,
+        end: Any,
+        color: Any = False,
+    ) -> Any:
+        return self.actr.modify_line_for_exp_window(line, start, end, color)
+
+    def remove_items_from_exp_window(self, window: Any, *items: Any) -> Any:
+        return self.actr.remove_items_from_exp_window(window, *items)
+
+    def install_device(self, device: Any) -> None:
+        self._check(self.actr.install_device(device), "install-device")
+
+    def start_hand_at_mouse(self) -> None:
+        self.actr.start_hand_at_mouse()
+
+    def new_tone_sound(self, *args: Any, **kwargs: Any) -> Any:
+        return self.actr.new_tone_sound(*args, **kwargs)
+
+    def new_word_sound(self, *args: Any, **kwargs: Any) -> Any:
+        return self.actr.new_word_sound(*args, **kwargs)
+
+    def new_digit_sound(self, *args: Any, **kwargs: Any) -> Any:
+        return self.actr.new_digit_sound(*args, **kwargs)
 
     def reset(self) -> None:
         self.actr.reset()
@@ -137,6 +301,8 @@ class LocalApi:
             ) from exc
         self._native = _native
         self.session = None
+        self.commands: dict[str, Callable[..., Any]] = {}
+        self.monitors: dict[str, list[str]] = {}
 
     def _eval(self, name: str, *args: Any) -> list[Any]:
         if self.session is None:
@@ -150,9 +316,14 @@ class LocalApi:
     def reset_models(self) -> None:
         # A fresh Session is created for every load.
         self.session = None
+        self.commands.clear()
+        self.monitors.clear()
 
     def load(self, path: Path, seed: tuple[int, int]) -> None:
-        source = path.read_text(encoding="utf-8")
+        self.load_all([path], seed)
+
+    def load_all(self, paths: list[Path], seed: tuple[int, int]) -> None:
+        source = "\n".join(path.read_text(encoding="utf-8") for path in paths)
         self.session = self._native.Session(source, seed[0], seed[1])
         self.session.take_trace()
 
@@ -184,6 +355,236 @@ class LocalApi:
         result = self._eval("buffer-slot-value", buffer, slot)
         return result[0] if result else None
 
+    def buffer_read(self, buffer: str) -> Any:
+        result = self._eval("buffer-read", buffer)
+        value = result[0] if result else None
+        return buffer if value is None else value
+
+    def chunk_slot_value(self, chunk: str, slot: str) -> Any:
+        result = self._eval("chunk-slot-value", chunk, slot)
+        value = result[0] if result else None
+        if value is None:
+            value = self.buffer_slot_value(chunk, slot)
+        value = _unquote(value)
+        if isinstance(value, str):
+            try:
+                number = float(value)
+            except ValueError:
+                return value
+            return int(number) if number.is_integer() else number
+        return value
+
+    def copy_chunk(self, chunk: str) -> Any:
+        result = self._eval("copy-chunk", chunk)
+        return result[0] if result else None
+
+    def mod_chunk(self, chunk: str, *mods: Any) -> Any:
+        result = self._eval("mod-chunk", chunk, list(mods))
+        return result[0] if result else None
+
+    def add_command(self, name: str, function: Callable[..., Any]) -> None:
+        self.commands[name.upper()] = function
+        self._eval("add-act-r-command", name)
+
+    def monitor_command(self, original: str, monitor: str) -> None:
+        monitors = self.monitors.setdefault(original.upper(), [])
+        if monitor.upper() not in monitors:
+            monitors.append(monitor.upper())
+
+    def remove_command_monitor(self, original: str, monitor: str) -> None:
+        key = original.upper()
+        self.monitors[key] = [
+            name for name in self.monitors.get(key, []) if name != monitor.upper()
+        ]
+
+    def set_sim_hook(self, function: Callable[..., Any]) -> None:
+        if self.session is not None:
+            self.session.set_sim_hook(function)
+
+    def set_ppm_hook(self, function: Callable[..., Any]) -> None:
+        if self.session is not None:
+            self.session.set_ppm_hook(function)
+
+    def trigger_reward(self, value: Any, maintenance: bool = False) -> None:
+        self._eval("trigger-reward", value, maintenance)
+
+    def open_exp_window(
+        self,
+        title: str,
+        visible: bool = False,
+        width: int = 300,
+        height: int = 300,
+        x: int = 300,
+        y: int = 300,
+    ) -> Any:
+        result = self._eval(
+            "open-exp-window",
+            title,
+            [
+                ["visible", visible],
+                ["width", width],
+                ["height", height],
+                ["x", x],
+                ["y", y],
+            ],
+        )
+        return result[0] if result else None
+
+    def clear_exp_window(self, window: Any = None) -> Any:
+        result = self._eval("clear-exp-window", window)
+        return result[0] if result else None
+
+    def add_text_to_exp_window(
+        self,
+        window: Any,
+        text: str,
+        x: int = 0,
+        y: int = 0,
+        color: str = "black",
+        height: int = 20,
+        width: int = 75,
+        font_size: int = 12,
+    ) -> Any:
+        result = self._eval(
+            "add-text-to-exp-window",
+            window,
+            text,
+            [
+                ["x", x],
+                ["y", y],
+                ["color", color],
+                ["height", height],
+                ["width", width],
+                ["font-size", font_size],
+            ],
+        )
+        return result[0] if result else None
+
+    def add_line_to_exp_window(
+        self,
+        window: Any,
+        start: Any,
+        end: Any,
+        color: Any = False,
+    ) -> Any:
+        args: list[Any] = [window, start, end]
+        if color:
+            args.append(color)
+        result = self._eval("add-line-to-exp-window", *args)
+        return result[0] if result else None
+
+    def add_button_to_exp_window(
+        self,
+        window: Any,
+        text: str = "",
+        x: int = 0,
+        y: int = 0,
+        action: Any = None,
+        height: int = 20,
+        width: int = 75,
+        color: str = "gray",
+    ) -> Any:
+        options: list[list[Any]] = [
+            ["text", text],
+            ["x", x],
+            ["y", y],
+            ["height", height],
+            ["width", width],
+            ["color", color],
+        ]
+        if action is not None:
+            options.append(["action", action])
+        result = self._eval("add-button-to-exp-window", window, options)
+        return result[0] if result else None
+
+    def modify_line_for_exp_window(
+        self,
+        line: Any,
+        start: Any,
+        end: Any,
+        color: Any = False,
+    ) -> Any:
+        args: list[Any] = [line, start, end]
+        if color:
+            args.append(color)
+        result = self._eval("modify-line-for-exp-window", *args)
+        return result[0] if result else None
+
+    def remove_items_from_exp_window(self, window: Any, *items: Any) -> Any:
+        result = self._eval("remove-items-from-exp-window", window, *items)
+        return result[0] if result else None
+
+    def install_device(self, device: Any) -> None:
+        self._eval("install-device", device)
+
+    def start_hand_at_mouse(self) -> None:
+        self._eval("start-hand-at-mouse")
+
+    def new_tone_sound(self, *args: Any, **kwargs: Any) -> Any:
+        return self._sound("new-tone-sound", args, kwargs)
+
+    def new_word_sound(self, *args: Any, **kwargs: Any) -> Any:
+        return self._sound("new-word-sound", args, kwargs)
+
+    def new_digit_sound(self, *args: Any, **kwargs: Any) -> Any:
+        return self._sound("new-digit-sound", args, kwargs)
+
+    def _sound(self, name: str, args: Any, kwargs: dict[str, Any]) -> Any:
+        params = list(args)
+        if "onset" in kwargs:
+            params.append(kwargs["onset"])
+        if "location" in kwargs:
+            params.append(kwargs["location"])
+        if "time_in_ms" in kwargs:
+            params.append(kwargs["time_in_ms"])
+        result = self._eval(name, *params)
+        return result[0] if result else None
+
+    def _dispatch_fired(self) -> None:
+        if self.session is None:
+            return
+        for command, _model, key in self.session.take_fired_commands():
+            for monitor in self.monitors.get(command.upper(), []):
+                function = self.commands.get(monitor)
+                if function is not None:
+                    function(_model, key)
+        for command, args in self.session.take_fired_task_commands():
+            function = self.commands.get(command.upper())
+            if function is not None:
+                function(*args)
+            for monitor in self.monitors.get(command.upper(), []):
+                monitor_fn = self.commands.get(monitor)
+                if monitor_fn is not None:
+                    monitor_fn(*args)
+
+    def _dispatch_device_actions(self) -> bool:
+        if self.session is None:
+            return False
+        handled = False
+        for command, args_json in self.session.take_pending_device_actions():
+            function = self.commands.get(command.upper())
+            if function is not None:
+                function(*json.loads(args_json))
+                handled = True
+        return handled
+
+    def _complete_host_action(self) -> bool:
+        if self.session is None:
+            return False
+        pending = self.session.take_pending_host_action()
+        if pending is None:
+            return False
+        name, args, simple = pending
+        function = self.commands.get(name.upper())
+        result = None
+        if function is not None:
+            try:
+                result = function(*args)
+            except Exception:
+                result = None
+        self.session.complete_host_action(_action_result_text(result), simple)
+        return True
+
     def reset(self) -> None:
         self._eval("reset")
 
@@ -191,7 +592,25 @@ class LocalApi:
         self._eval("run-n-events", count)
 
     def run(self, seconds: float) -> None:
-        self._eval("run", seconds)
+        if not (self.commands or self.monitors):
+            self._eval("run", seconds)
+            return
+        self._run_stepped("run", seconds)
+
+    def _run_stepped(self, name: str, value: Any) -> None:
+        if self.session is None:
+            raise RuntimeError("no model loaded")
+        limit, full, should_run = self.session.run_begin(name, value)
+        if not should_run:
+            return
+        while True:
+            more = self.session.run_chunk(limit, full, 1, None)
+            self.session.take_trace()
+            handled = self._complete_host_action()
+            handled = self._dispatch_device_actions() or handled
+            self._dispatch_fired()
+            if not more and not handled:
+                break
 
     def model_time(self) -> float:
         return float(self._eval("get-time", True)[0])
@@ -284,10 +703,14 @@ def run_scenario(
     path = workload.resolve_model()
     if not path.is_file():
         raise FileNotFoundError(f"missing benchmark model {path}")
+    helpers = [workload.resolve_helper(helper) for helper in workload.helpers]
+    for helper in helpers:
+        if not helper.is_file():
+            raise FileNotFoundError(f"missing benchmark helper {helper}")
 
     api.reset_models()
     t0 = time.perf_counter_ns()
-    api.load(path, workload.seed)
+    api.load_all([*helpers, path], workload.seed)
     load_ns = time.perf_counter_ns() - t0
 
     api.set_trace(False)

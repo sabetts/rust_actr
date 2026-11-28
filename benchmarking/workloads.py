@@ -59,6 +59,7 @@ class ScenarioWorkload:
     seed: tuple[int, int] = (100, 0)
     repeats: int = 3
     warmup: int = 1
+    helpers: tuple[str, ...] = ()
     description: str = ""
 
     @property
@@ -66,10 +67,17 @@ class ScenarioWorkload:
         return "scenario"
 
     def resolve_model(self) -> Path:
-        path = Path(self.model)
+        return self._resolve(self.model)
+
+    def resolve_helper(self, helper: str) -> Path:
+        return self._resolve(helper)
+
+    @staticmethod
+    def _resolve(text: str) -> Path:
+        path = Path(text)
         if path.is_absolute():
             return path
-        if self.model.startswith(("actr7.x/", "benchmarking/", "rust_actr7/")):
+        if text.startswith(("actr7.x/", "benchmarking/", "rust_actr7/")):
             return (ROOT / path).resolve()
         return (MODELS / path).resolve()
 
@@ -148,6 +156,15 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         seed=(100, 0),
         repeats=20,
         description="production compilation across buffer configurations",
+    ),
+    ScenarioWorkload(
+        name="real-bst-ppm",
+        model="actr7.x/tutorial/unit8/bst-ppm-model.lisp",
+        scenario="bst-ppm",
+        seed=(100, 0),
+        repeats=3,
+        helpers=("benchmarking/models/bst-ppm-helpers.lisp",),
+        description="15-trial BST: vision, mouse, imaginal-action, PPM, utility",
     ),
 )
 

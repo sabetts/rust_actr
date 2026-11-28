@@ -19,6 +19,8 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from bst_ppm import BstPpm
+
 Trial = dict[str, Any]
 
 
@@ -217,9 +219,12 @@ def dynamic_compilation_block(api: Any) -> list[Trial]:
     return trials
 
 
+_BST_PPM = BstPpm()
+
 SCENARIOS: dict[str, Scenario] = {
     "fan-no-pm": Scenario(setup=_seed_setup, block=fan_no_pm_block),
     "semantic": Scenario(setup=_seed_setup, block=semantic_block),
     "semantic-dynamic": Scenario(setup=_seed_setup, block=semantic_dynamic_block),
     "dynamic-compilation": Scenario(setup=_seed_setup, block=dynamic_compilation_block),
+    "bst-ppm": Scenario(setup=_BST_PPM.setup, block=_BST_PPM.block),
 }
