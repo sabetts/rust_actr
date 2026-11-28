@@ -6719,3 +6719,23 @@ exp-window` are now registered alongside the existing image create command.
 `real-sperling` is in the default trace gate; all eight default workloads and
 the new `probe-live-text-before-install` / `probe-create-window-items`
 differential probes pass.
+
+## 383. Complete the AGI window item add/modify API
+
+The live window surface now matches the remaining Lisp AGI commands:
+
+- `modify-button-for-exp-window` is registered and accepts text, position,
+  size, color, and action.
+- `modify-text-for-exp-window` accepts text, position, color, font size,
+  height, and width instead of only x/y.
+- `modify-line-for-exp-window` accepts nil endpoints to leave geometry
+  unchanged.
+- Visible-window modifications now emit Lisp's remove-then-add callbacks,
+  replacing the nonstandard `modifyline` op.
+- `add-items-to-exp-window` validates the whole batch before adding anything,
+  returns nil on failure, and emits the Lisp warning text for invalid or
+  already-added items.
+- Modifying a button's geometry now moves its label text with the oval.
+
+Probes `probe-modify-window-items` and `probe-window-add-validation` pin the
+hidden-window visicon and validation behavior.

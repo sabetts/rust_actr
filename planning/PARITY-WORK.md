@@ -23,8 +23,8 @@ changes.
 
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
-`cargo test` passed (`168` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 22 differential cases pass with
+`cargo test` passed (`169` library/unit tests plus `560` model cases, `0`
+failed, `8` ignored model cases); all 24 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
@@ -36,7 +36,7 @@ cargo fmt --check
 cargo test
 ```
 
-Last result: `168` library/unit tests plus `560` model cases passed, `0`
+Last result: `169` library/unit tests plus `560` model cases passed, `0`
 failed, `8` ignored model cases.
 
 Differential harness (requires SBCL, Python 3, and a built Rust binary):
@@ -66,6 +66,7 @@ DIFF-OK probe-imaginal-indirect
 DIFF-OK probe-create-window-items
 DIFF-OK probe-live-text-array
 DIFF-OK probe-live-text-before-install
+DIFF-OK probe-modify-window-items
 DIFF-OK probe-motor-overlap
 DIFF-OK probe-multi-model-params
 DIFF-OK probe-retrieval-lifecycle
@@ -74,6 +75,7 @@ DIFF-OK probe-runtime-defs
 DIFF-OK probe-scheduled-window
 DIFF-OK probe-sim-hook-command
 DIFF-OK probe-vision-mutation
+DIFF-OK probe-window-add-validation
 DIFF-OK probe-window-keypress
 ```
 

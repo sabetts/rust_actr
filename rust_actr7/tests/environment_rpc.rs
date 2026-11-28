@@ -1580,6 +1580,17 @@ fn window_ops(c: &Client, op: &str) -> Vec<(Option<String>, Vec<Json>)> {
         .collect()
 }
 
+fn recent_window_ops(c: &Client, start: usize) -> Vec<Vec<Json>> {
+    c.callbacks[start..]
+        .iter()
+        .filter(|(name, _, _)| name == "env-vv")
+        .map(|(_, _, args)| match args.first() {
+            Some(Json::Arr(a)) => a.clone(),
+            _ => args.clone(),
+        })
+        .collect()
+}
+
 fn add_window_handler(c: &mut Client) {
     c.add_command("env-vv", "env-vv");
     c.eval_ok(
@@ -1784,6 +1795,130 @@ fn add_image_to_exp_window_dispatches_the_click_action() {
         "image click action did not fire: {:?}",
         c.callbacks
     );
+}
+
+#[test]
+fn modify_window_commands_emit_remove_then_updated_add() {
+    let addr = server();
+    let mut c = Client::connect(addr).expect("connect");
+    add_window_handler(&mut c);
+    c.eval_ok(
+        "load-act-r-model",
+        None,
+        vec![Json::Str(model("tutorial/unit1/count.lisp"))],
+    );
+    c.eval_ok(
+        "open-exp-window",
+        None,
+        vec![Json::Str("MODIFY-WIN".into()), Json::Null],
+    );
+    c.eval_ok("install-device", None, vec![Json::Str("MODIFY-WIN".into())]);
+    let text = c
+        .eval_ok(
+            "add-text-to-exp-window",
+            None,
+            vec![
+                Json::Str("MODIFY-WIN".into()),
+                Json::Str("A".into()),
+                options(vec![("x", Json::Int(75)), ("y", Json::Int(100))]),
+            ],
+        )
+        .first()
+        .and_then(|j| j.as_str())
+        .unwrap()
+        .to_string();
+    let button = c
+        .eval_ok(
+            "add-button-to-exp-window",
+            None,
+            vec![
+                Json::Str("MODIFY-WIN".into()),
+                options(vec![
+                    ("text", Json::Str("Go".into())),
+                    ("x", Json::Int(75)),
+                    ("y", Json::Int(150)),
+                    ("width", Json::Int(60)),
+                    ("height", Json::Int(18)),
+                ]),
+            ],
+        )
+        .first()
+        .and_then(|j| j.as_str())
+        .unwrap()
+        .to_string();
+    let line = c
+        .eval_ok(
+            "add-line-to-exp-window",
+            None,
+            vec![
+                Json::Str("MODIFY-WIN".into()),
+                Json::Arr(vec![Json::Int(20), Json::Int(20)]),
+                Json::Arr(vec![Json::Int(60), Json::Int(50)]),
+                Json::Str("red".into()),
+            ],
+        )
+        .first()
+        .and_then(|j| j.as_str())
+        .unwrap()
+        .to_string();
+
+    let start = c.callbacks.len();
+    c.eval_ok(
+        "modify-text-for-exp-window",
+        None,
+        vec![
+            Json::Str(text.clone()),
+            options(vec![
+                ("text", Json::Str("B".into())),
+                ("x", Json::Int(90)),
+                ("y", Json::Int(110)),
+                ("color", Json::Str("blue".into())),
+                ("font-size", Json::Int(14)),
+            ]),
+        ],
+    );
+    let ops = recent_window_ops(&c, start);
+    assert_eq!(ops[0][0], Json::Str("remove".into()));
+    assert_eq!(ops[1][0], Json::Str("text".into()));
+    assert_eq!(ops[1][2], Json::Str(text));
+
+    let start = c.callbacks.len();
+    c.eval_ok(
+        "modify-button-for-exp-window",
+        None,
+        vec![
+            Json::Str(button.clone()),
+            options(vec![
+                ("x", Json::Int(80)),
+                ("y", Json::Int(160)),
+                ("width", Json::Int(80)),
+                ("height", Json::Int(24)),
+                ("color", Json::Str("green".into())),
+            ]),
+        ],
+    );
+    let ops = recent_window_ops(&c, start);
+    assert_eq!(ops[0][0], Json::Str("remove".into()));
+    assert_eq!(ops[1][0], Json::Str("button".into()));
+    assert_eq!(ops[1][2], Json::Str(button));
+
+    let start = c.callbacks.len();
+    c.eval_ok(
+        "modify-line-for-exp-window",
+        None,
+        vec![
+            Json::Str(line.clone()),
+            Json::Arr(vec![Json::Int(70), Json::Int(30)]),
+            Json::Null,
+            Json::Str("blue".into()),
+        ],
+    );
+    let ops = recent_window_ops(&c, start);
+    assert_eq!(ops[0][0], Json::Str("remove".into()));
+    assert_eq!(ops[1][0], Json::Str("line".into()));
+    assert_eq!(ops[1][2], Json::Str(line));
+    assert_eq!(ops[1][5], Json::Int(60));
+    assert_eq!(ops[1][6], Json::Int(50));
 }
 
 #[test]
