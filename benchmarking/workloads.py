@@ -192,6 +192,14 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="visual array + tone partial report over four onsets",
     ),
     ScenarioWorkload(
+        name="real-pm-issues",
+        model="actr7.x/tutorial/unit3/perceptual-motor-issues-model.lisp",
+        scenario="pm-issues",
+        seed=(101, 0),
+        repeats=3,
+        description="scheduled prompt + keyboard response, full alphabet",
+    ),
+    ScenarioWorkload(
         name="real-siegler",
         model="actr7.x/tutorial/unit5/siegler-model.lisp",
         scenario="siegler",
