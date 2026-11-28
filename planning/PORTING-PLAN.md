@@ -17,8 +17,12 @@ weakening the oracle:
 - Crate: `rust_actr7`
 - Latest commit: see `git log -1` (Wave 7: spacing-effect)
 - Full suite: **560 passed / 8 ignored / 0 failed**
-- Separate environment-gated test: `rpc_conformance` (1 ignored; needs
-  Python, bash, and a local ACT-R checkout).
+- Separate environment-gated tests: `rpc_conformance`, `rpc_goal_conformance`,
+  and `rpc_declarative_conformance` (3 ignored; need Python, bash, and a local
+  ACT-R checkout).
+
+RPC custom-module work (`define-module` and remote callbacks) is tracked in
+[`RPC-MODULES-WORK.md`](RPC-MODULES-WORK.md).
 
 Useful commands:
 
@@ -545,7 +549,8 @@ Remaining ignored cases:
   - **`time-size-check`** has an upstream placeholder ref (`XXXXX`); leave
     ignored as a diagnostic, not an engine gap.
 - Environment-gated:
-  - `rpc_conformance` is a separate ignored binary requiring Python and an
+  - `rpc_conformance`, `rpc_goal_conformance`, and
+    `rpc_declarative_conformance` are ignored tests requiring Python and an
     ACT-R checkout.
 
 ### External Blockers

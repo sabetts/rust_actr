@@ -3536,7 +3536,8 @@ it needs no callback.
 Other callback sites (monitors, remote commands invoked outside reset) are still
 called from inside `evaluate` and have the same latent deadlock. The general fix
 is the same shape — run callbacks with the borrow released, i.e. an effect
-queue rather than a nested call — but only the reset hook is exercised so far.
+queue rather than a nested call. The RPC custom-module work now uses that shape
+for its deferred callbacks; see #376.
 
 ## 220. `:starting-parameters` must go through the engine, not pair-by-pair
 
@@ -6596,3 +6597,35 @@ Follow-up: a generic model-body host-command bridge would remove the web
 `create-example-memories` prelude and the Python task-side example setup; it
 also needs a reset-cleared runtime DM add. See `PARITY-AUDIT.md`'s known
 follow-ups.
+
+## 376. Remote module callbacks split into deferred and synchronous halves
+
+The RPC `define-module` proxy (`src/rpc/remote_module.rs`) cannot run every
+callback the same way. Some callbacks need a return value while the engine is
+mid-operation; others only have side effects and may issue nested ACT-R
+commands.
+
+Synchronous data callbacks run while `&mut Session` is borrowed through
+`RpcModuleHost`:
+
+- `create`, `query`, and `params` get.
+
+They return their value to the caller, so they cannot re-enter the dispatcher.
+A nested command is rejected with a clear error instead of deadlocking, and a
+client that never answers times out after 30 seconds. `search`/`offset` are
+parsed and wired but the engine has no call site for them yet.
+
+Deferred side-effect callbacks are queued by `ModuleCtx::enqueue_callback` and
+drained by `src/rpc/server.rs` with the borrow released:
+
+- `reset`, `notify-on-clear`, `update`, `run-start`, `run-end`, `request`,
+  `buffer-mod`, and `delete`.
+
+`run`/`run-full-time`/`run-until-time` yield before the next event when the
+queue is non-empty, so a callback can issue nested commands that take effect
+before the next event. `run-n-events` drains after the command instead.
+`delete` is queued by the proxy but the engine does not call it yet.
+
+This split is the RPC-module instance of the effect-queue shape in #219 and the
+window-action callback in #261. Full reentrant synchronous callbacks remain a
+parity gap; see `RPC-MODULES-WORK.md` §7.

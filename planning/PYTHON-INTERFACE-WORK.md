@@ -1,8 +1,8 @@
 # Rust ACT-R Python Interface — Current State
 
-Last updated: 2026-11-22
+Last updated: 2026-11-28
 Branch: `main`
-Latest relevant commit: `0ab3f25 python: add categorize example memories from the task`
+Latest relevant commit: `0de15b5 rpc: complete declarative module replacement`
 
 This document records the Python-interface work added on top of the Rust
 `actr-engine`: what exists, how it fits together, what is verified, and what
@@ -199,11 +199,26 @@ experiments are tagged `rust-actr-skip`. `broken-addition` remains Lisp-only.
 
 ### 4.2 Callback timing
 
+In-process Python callbacks:
+
 - `output-key`/`output-speech` callbacks run between engine events.
 - `!eval!` and scheduled task commands carry evaluated arguments.
 - Host actions (`imaginal-action`) and device actions can schedule new events;
   the stepping loop re-enters the engine after handling them.
 - Nested `run` from a callback is rejected; other commands are allowed.
+
+RPC-defined modules (`define-module` through the stock `actr.py` client):
+
+- Side-effect callbacks (`reset`, `notify-on-clear`, `update`, `run-start`,
+  `run-end`, `request`, `buffer-mod`) are queued by the engine, drained with
+  the session borrow released, and may issue nested ACT-R commands.
+- Data callbacks (`create`, `query`, `params` get) run synchronously while the
+  engine is borrowed. They must not re-enter ACT-R; nested commands are
+  rejected and a reply has a 30 s timeout.
+- `search`/`offset`/`warning`/`delete` are accepted in the module definition
+  but are not invoked by the engine yet.
+- `run-n-events` drains callbacks after the command; use `run`,
+  `run-full-time`, or `run-until-time` when callback ordering matters.
 
 ### 4.3 Similarity and PPM hooks
 
@@ -297,7 +312,7 @@ cd rust_actr7/python
 python -m unittest discover -s tests -q
 ```
 
-Current Python suite: **91 tests passing**. It covers:
+Current Python suite: **92 tests passing**. It covers:
 
 - builder source and runtime values
 - runtime DM/buffers, callbacks, devices
@@ -326,10 +341,21 @@ cd rust_actr7
 cargo test
 ```
 
-Current result: **765 passed / 10 ignored** across the full `cargo test`
-run: 129 library/unit tests, 560 model cases, and the other integration
+Current result: **831 passed / 12 ignored** across the full `cargo test`
+run: 164 library/unit tests, 560 model cases, and the other integration
 binaries. The ignored cases are the protected/blocked upstream solution
-sources and the environment-gated RPC test.
+sources, `differential_cases` (needs Python, SBCL, and an ACT-R checkout), and
+the three environment-gated RPC conformance tests.
+
+The RPC conformance gates need Python 3 and an ACT-R checkout:
+
+```powershell
+cargo test --test rpc_conformance -- --ignored --nocapture
+```
+
+They are `rpc_conformance` (20 stock Python test-models), `rpc_goal_conformance`
+(the vendored `goal.py`), and `rpc_declarative_conformance` (the vendored
+`simple_declarative.py`).
 
 ## 8. Known limitations and next steps
 
@@ -368,6 +394,16 @@ sources and the environment-gated RPC test.
     queue host-owned model-body commands and run them after `_ensure_session`
     and reset, and it would also need a reset-cleared runtime DM add (or
     removal) to avoid duplicate examples; see `PARITY-AUDIT.md`.
+11. **RPC custom-module reentrancy.** The stock `actr.py` `define-module` path
+    is supported, but synchronous `create`/`query`/`params` callbacks cannot
+    issue nested ACT-R commands; only the deferred callbacks can. A blocking
+    callback stalls the shared actor until it replies or 30 s expires. See
+    `RPC-MODULES-WORK.md` §7.
+12. **RPC replacement scope and traces.** Replacing `goal`/`declarative`
+    records suppression but leaves hardcoded buffers and initial-goal paths in
+    place, and the goal replacement still has trace differences even when
+    outcomes match. `search`/`offset`/`warning`/`delete` callbacks are not
+    invoked yet.
 
 ## 9. Milestone commits
 
@@ -412,3 +448,7 @@ sources and the environment-gated RPC test.
 - `0ab3f25` python: add categorize example memories from the task
 - `6c52ee5` test: cover embedder hooks and host actions
 - `fb5d3d3` python: support categorize offsets and custom slots
+
+RPC custom-module work (Milestones 1-7) is recorded in
+[`RPC-MODULES-WORK.md`](RPC-MODULES-WORK.md); its code commits are
+`70de38c`..`0de15b5`.

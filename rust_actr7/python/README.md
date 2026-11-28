@@ -96,6 +96,12 @@ Slot and query names are uppercase Lisp symbols (`"CMD"`, `"STATE"`, `"FREE"`).
 Use `ctx.schedule_named(...)`/`on_event` for delayed module work; it is an
 engine extension, not a `define-module` keyword.
 
+This `actr.Module` API is in-process. External RPC clients use the stock
+`actr.py` client's `define-module`/`undefine-module` instead; the vendored
+`goal.py` and `simple_declarative.py` examples run against `actr server`. RPC
+data callbacks (`create`/`query`/`params`) cannot re-enter ACT-R, while the
+deferred callbacks can. See `../../planning/RPC-MODULES-WORK.md`.
+
 ## Lunar lander example
 
 `examples/lunar_lander.py` is a single-file playable demo of the module API.
@@ -282,7 +288,7 @@ Port status:
   modules can be imported in one process. Full `.ref` parity for every
   experiment summary is still a test-suite expansion, not a missing runtime
   path. Protected solution models are not available upstream; see
-  `planning/PARITY-AUDIT.md`.
+  `../../planning/PARITY-AUDIT.md`.
 
 ## Tests
 

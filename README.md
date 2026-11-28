@@ -58,6 +58,19 @@ print(m.run(1.0))
 
 Build and install it with maturin; see `rust_actr7/python/README.md`.
 
+## RPC custom modules
+
+The RPC server implements `define-module`/`undefine-module`, so the stock
+`actr.py` client can register external modules. The vendored `goal.py` and
+`simple_declarative.py` examples run against `actr server`, including
+replacement of the built-in goal and declarative modules.
+
+Synchronous data callbacks (`create`, `query`, `params` get) cannot issue
+nested ACT-R commands; deferred callbacks (`reset`, `notify-on-clear`, `update`,
+`run-start`, `run-end`, `request`, `buffer-mod`) can. `search`, `offset`,
+`warning`, and `delete` are accepted but not invoked by the engine yet. See
+`planning/RPC-MODULES-WORK.md` for the supported surface and remaining gaps.
+
 ## Benchmarks
 
 `benchmarking/` runs identical ACT-R workloads against three backends: the
@@ -103,8 +116,9 @@ Two static oracles, one `#[test]` per case and one Rust file per ACT-R ref:
 - `tests/surrogates.rs` — project-authored traces for the blocked
   solution-source cases (categorize, Zbrodoff retrieval, choice).
 - `tests/params.rs` — every corpus `sgp` key is classified.
-- `tests/errors.rs`, `tests/rpc_conformance.rs` — error paths and the RPC
-  surface.
+- `tests/errors.rs`, `tests/rpc_conformance.rs` — error paths and the gated RPC
+  surface: the 20-model `rpc_conformance` gate plus `rpc_goal_conformance` and
+  `rpc_declarative_conformance`.
 
 `python tools/list-ignored.py` prints the current ignored-case list (both
 `ignored_case!` stubs and direct `#[ignore]` annotations); `--counts` groups by

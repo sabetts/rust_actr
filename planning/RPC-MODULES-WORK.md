@@ -1,10 +1,10 @@
 # RPC Custom Modules Work
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 Branch: `main`
 Starting commit: `d00fb51`
-Latest relevant code commit: `b94bdd2` (Milestone 7 in working tree)
-Status: Milestones 1-7 complete; Milestone 8 next
+Latest RPC code commit: `0de15b5` (declarative replacement)
+Status: Milestones 1-8 complete; remaining gaps are tracked in section 7
 
 This document tracks support for RPC-defined custom modules in the Rust
 `actr-engine`. It records the design, the ordered milestones, the current
@@ -79,13 +79,15 @@ What exists:
   built-in restoration on override removal/disconnect.
 - RPC `define-module`/`undefine-module` register per-connection remote module
   factories with parsed buffers, parameters, metadata, and callback names.
-- Remote module `create`, `query`, `params`, `search`, and `offset` callbacks
-  run synchronously through `RpcModuleHost`; nested ACT-R commands from them
-  are rejected with a clear error.
-- Deferred `reset`, `notify-on-clear`, `update`, `run-start`, `run-end`, and
-  `delete` callbacks are queued by the engine and drained with the session
-  borrow released. `run`/`run-full-time`/`run-until-time` yield between events
-  so a callback can issue nested commands before the next event.
+- Remote module `create`, `query`, and `params` callbacks run synchronously
+  through `RpcModuleHost`; nested ACT-R commands from them are rejected with a
+  clear error. `search` and `offset` are parsed and wired but have no engine
+  call site yet, matching the in-process Python module surface.
+- Deferred `reset`, `notify-on-clear`, `update`, `run-start`, and `run-end`
+  callbacks are queued by the engine and drained with the session borrow
+  released. `run`/`run-full-time`/`run-until-time` yield between events so a
+  callback can issue nested commands before the next event. `delete` is queued
+  by the proxy but the engine does not call it yet.
 - Session-scoped chunk-spec IDs and `define-chunk-spec`,
   `chunk-spec-to-chunk-def`, `release-chunk-spec-id`.
 - Remote `request`/`buffer-mod` callbacks receive spec IDs and run through the
@@ -413,13 +415,17 @@ scheduled destination routing, and built-in DM merge suppression.
 
 ### Milestone 8 — Docs and polish
 
-- [ ] Update this document's status, progress log, and commit list.
-- [ ] Update `planning/PYTHON-INTERFACE-WORK.md` §4.2 and §8.
-- [ ] Update `planning/PARITY-AUDIT.md` known follow-ups.
-- [ ] Add or update the `planning/PORTING-NOTES.md` architectural note for the
-  callback split and synchronous reentrancy limitation.
-- [ ] Add a one-line pointer from `planning/PORTING-PLAN.md` if useful.
-- [ ] Document any remaining gaps in user-facing Python/RPC docs.
+- [x] Update this document's status, progress log, and commit list.
+- [x] Update `planning/PYTHON-INTERFACE-WORK.md` §4.2 and §8.
+- [x] Update `planning/PARITY-AUDIT.md` known follow-ups.
+- [x] Add or update the `planning/PORTING-NOTES.md` architectural note for the
+  callback split and synchronous reentrancy limitation (note 376).
+- [x] Add a one-line pointer from `planning/PORTING-PLAN.md` if useful.
+- [x] Document any remaining gaps in user-facing Python/RPC docs.
+
+Acceptance: the RPC, Python-interface, parity, porting, and user-facing docs
+describe the Milestones 1-7 implementation and point at section 7 for the
+remaining gaps. No engine behavior changed in this pass.
 
 ## 7. Known limitations and risks
 
@@ -457,8 +463,9 @@ scheduled destination routing, and built-in DM merge suppression.
 - **Goal replacement traces.** The Python goal module adds
   `clear-delayed-goal`/`… NIL` trace differences even though model outcomes
   match.
-- **Deferred callback coverage.** `request`/`buffer-mod` are wired. `warning`
-  and `delete` have no engine call site yet.
+- **Callback call-site coverage.** `request`/`buffer-mod` are wired. `search`,
+  `offset`, `warning`, and `delete` are parsed but have no engine call site
+  yet.
 - **`run-n-events` ordering.** It drains module callbacks after the command
   completes rather than yielding between events. Use `run`/`run-full-time`/
   `run-until-time` when callback ordering matters.
@@ -601,11 +608,19 @@ Add one entry per milestone or meaningful checkpoint, with the commit range.
   `simple_declarative.py` runs count, addition, and semantic successfully.
   `cargo test` passed 164 lib tests, 36 `environment_rpc`, 11 `rpc_modules`, and
   the 560-case model corpus. `cargo fmt --check` is clean.
+- 2026-11-28: Milestone 8 complete (docs pass). Updated this document,
+  `PYTHON-INTERFACE-WORK.md` §4.2/§7/§8, `PARITY-AUDIT.md`,
+  `PORTING-NOTES.md` #376, `PORTING-PLAN.md`, and the user-facing READMEs to
+  match the Milestones 1-7 code through `0de15b5`. No engine changes.
+  Verification for this pass: `cargo test` **831 passed / 12 ignored**;
+  Python suite **92 tests OK**.
 
 ## 11. Handoff notes
 
-Next action: start Milestone 8, docs and polish. Update the Python interface and
-parity notes, then review the remaining declarative limitations above.
+Next action: none required for the RPC module milestone. Optional follow-ups are
+the full reentrant synchronous-callback design and the remaining section 7 gaps
+(`search`/`offset`/`warning`/`delete` call sites, after-module scheduling, and
+multi-model lifecycle coverage).
 
 Before editing:
 

@@ -6,7 +6,8 @@ printed traces match; it does not mean the engine is in full parity with the
 Lisp implementation.
 
 Status: all six audit items are complete. The remaining accepted limitations
-are listed under item 5; the default `cargo test` remains self-contained.
+are listed under item 5, and RPC custom-module follow-ups are under Known
+follow-ups. The default `cargo test` remains self-contained.
 
 This document tracks verification work *beyond* what the per-case refs can
 see. The oracle is line-oriented trace text, so anything a ref does not print,
@@ -56,9 +57,9 @@ parameter the engine silently accepts are invisible to the default suite.
   ignored. That is the right failure mode, but the features are still absent.
 - **No coverage.** The protected Zbrodoff/choice/categorize solution variants
   and the subitize-results scrape source remain ignored with named reasons;
-  `rpc_conformance` is environment-gated. The categorize starter now creates
-  its example chunks from the task, so only the protected solution productions
-  remain unavailable.
+  the RPC conformance suite is environment-gated. The categorize starter now
+  creates its example chunks from the task, so only the protected solution
+  productions remain unavailable.
 
 Not a defect list: the upstream refs are independent oracles compared
 line-by-line, 366 case files do drive the engine, 72 unit tests include
@@ -103,10 +104,12 @@ compilation-unit tests compare directly against Lisp traces.
    remain no-ops. Those are recorded as accepted limitations.
    `print-visicon` is already exercised by several refs (the old #2982 note is
    historical).
-6. [x] **RPC conformance.** The gate is explicit
+6. [x] **RPC conformance.** The gates are explicit
    (`#[ignore = "requires Python 3 and an ACT-R checkout"]`). The gated run
-   passes all 20 expected Python test-models here; it stays out of the
-   default suite so `cargo test` remains self-contained.
+   passes all 20 expected Python test-models, the vendored `goal.py` smoke
+   (`rpc_goal_conformance`), and the vendored `simple_declarative.py` smoke
+   (`rpc_declarative_conformance`); they stay out of the default suite so
+   `cargo test` remains self-contained.
 
 ## Blocked solution-source cases
 
@@ -150,6 +153,14 @@ command used by the choice surrogate.
   model-body calls do not duplicate example chunks, and the web needs a
   pre-load command-registration hook. This is optional; it is not required for
   current tutorial parity.
+- **RPC custom modules.** `define-module`/`undefine-module` and the
+  goal/declarative replacements work through the stock `actr.py` client.
+  Remaining gaps: synchronous `create`/`query`/`params` callbacks cannot
+  re-enter ACT-R; `search`/`offset`/`warning`/`delete` have no engine call
+  site; built-in goal/declarative buffers and initial-goal paths remain
+  hardcoded; goal replacement trace lines still differ; after-module
+  `dynamic`/`precondition` are ignored; multi-model run-start/run-end coverage
+  is incomplete. See `RPC-MODULES-WORK.md` §7.
 
 ## Exit criteria
 
