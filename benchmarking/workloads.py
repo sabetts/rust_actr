@@ -166,6 +166,14 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         helpers=("benchmarking/models/bst-ppm-helpers.lisp",),
         description="15-trial BST: vision, mouse, imaginal-action, PPM, utility",
     ),
+    ScenarioWorkload(
+        name="real-siegler",
+        model="actr7.x/tutorial/unit5/siegler-model.lisp",
+        scenario="siegler",
+        seed=(100, 0),
+        repeats=3,
+        description="six addition trials: aural, vocal, retrieval, imaginal",
+    ),
 )
 
 

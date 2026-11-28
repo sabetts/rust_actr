@@ -129,6 +129,7 @@ can resolve the model's `:sim-hook` and `imaginal-action` by name.
 | `real-semantic-dynamic` | `tutorial/unit8/semantic-dynamic-model.lisp` | g1�+'g2�+'g3�+'g2 dynamic-goal/compilation sequence |
 | `real-dynamic-compilation` | `test-models/models/dynamic-production-compilation-tests.lisp` | 15 production-compilation configurations |
 | `real-bst-ppm` | `tutorial/unit8/bst-ppm-model.lisp` | 15-trial building-sticks task (vision, mouse, imaginal-action, PPM, utility) |
+| `real-siegler` | `tutorial/unit5/siegler-model.lisp` | six addition trials (aural, vocal, retrieval, imaginal) |
 
 The scenario record distinguishes:
 
@@ -172,9 +173,10 @@ python benchmarking/parity_scenarios.py --workload real-bst-ppm
 
 `parity_scenarios.py` runs the same seed and command sequence with `:v t` and
 compares the `model-trace` streams line for line (plus trial model times and
-outcomes).  `real-bst-ppm` currently passes 8,545 trace lines.  The other real
-scenarios still have known trace-formatting differences (warning placement and
-wrapped composition messages), so they are not in the default trace gate yet.
+outcomes).  The default gate covers `real-bst-ppm` (8,545 lines) and
+`real-siegler` (429 lines).  The other real scenarios still have known
+trace-formatting differences (warning placement and wrapped composition
+messages), so they are not in the default trace gate yet.
 
 ## Methodology and caveats
 
