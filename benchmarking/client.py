@@ -304,6 +304,13 @@ class RpcApi:
     def run(self, seconds: float) -> None:
         self._check(self.actr.run(seconds), "run")
 
+    def run_full_time(self, seconds: float) -> None:
+        self._check(self.actr.run_full_time(seconds), "run-full-time")
+
+    def permute_list(self, items: list[Any]) -> list[Any]:
+        result = self.actr.permute_list(items)
+        return result if isinstance(result, list) else []
+
     def model_time(self) -> float:
         return float(self.actr.get_time())
 
@@ -646,6 +653,16 @@ class LocalApi:
             self._eval("run", seconds)
             return
         self._run_stepped("run", seconds)
+
+    def run_full_time(self, seconds: float) -> None:
+        if not (self.commands or self.monitors):
+            self._eval("run-full-time", seconds)
+            return
+        self._run_stepped("run-full-time", seconds)
+
+    def permute_list(self, items: list[Any]) -> list[Any]:
+        result = self._eval("permute-list", items)
+        return result[0] if result and isinstance(result[0], list) else []
 
     def _run_stepped(self, name: str, value: Any) -> None:
         if self.session is None:
