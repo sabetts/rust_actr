@@ -129,6 +129,7 @@ can resolve the model's `:sim-hook` and `imaginal-action` by name.
 | `real-semantic-dynamic` | `tutorial/unit8/semantic-dynamic-model.lisp` | g1�+'g2�+'g3�+'g2 dynamic-goal/compilation sequence |
 | `real-dynamic-compilation` | `test-models/models/dynamic-production-compilation-tests.lisp` | 15 production-compilation configurations |
 | `real-bst-ppm` | `tutorial/unit8/bst-ppm-model.lisp` | 15-trial building-sticks task (vision, mouse, imaginal-action, PPM, utility) |
+| `real-demo2` | `tutorial/unit2/demo2-model.lisp` | all-letter recognition task (visual search, keyboard, window callbacks) |
 | `real-siegler` | `tutorial/unit5/siegler-model.lisp` | six addition trials (aural, vocal, retrieval, imaginal) |
 
 The scenario record distinguishes:

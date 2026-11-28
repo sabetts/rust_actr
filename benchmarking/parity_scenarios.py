@@ -26,7 +26,7 @@ ENGINES = ("lisp", "rust")
 # Scenarios currently clean enough for a byte-exact model trace.  The other
 # real-model scenarios still have known trace formatting differences (warning
 # placement and wrapped composition messages); pass --workload to inspect one.
-DEFAULT_WORKLOADS = ("real-bst-ppm", "real-siegler")
+DEFAULT_WORKLOADS = ("real-bst-ppm", "real-demo2", "real-siegler")
 
 
 def run_scenario(engine: str, name: str, timeout: float) -> dict[str, Any]:
@@ -41,6 +41,7 @@ def run_scenario(engine: str, name: str, timeout: float) -> dict[str, Any]:
         "0",
         "--overhead-calls",
         "0",
+        "--parity",
         "--trace",
     ]
     with harness.Server(engine, timeout=timeout):

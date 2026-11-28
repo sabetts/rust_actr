@@ -167,6 +167,14 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="15-trial BST: vision, mouse, imaginal-action, PPM, utility",
     ),
     ScenarioWorkload(
+        name="real-demo2",
+        model="actr7.x/tutorial/unit2/demo2-model.lisp",
+        scenario="demo2",
+        seed=(123456, 0),
+        repeats=3,
+        description="letter recognition: visual search, keyboard, window callbacks",
+    ),
+    ScenarioWorkload(
         name="real-siegler",
         model="actr7.x/tutorial/unit5/siegler-model.lisp",
         scenario="siegler",

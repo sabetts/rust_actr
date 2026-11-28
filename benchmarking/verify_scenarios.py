@@ -35,6 +35,7 @@ def run_scenario(engine: str, name: str, timeout: float) -> dict[str, Any]:
         "0",
         "--overhead-calls",
         "0",
+        "--parity",
     ]
     with harness.Server(engine, timeout=timeout):
         records, _meta, _log = harness.run_client(args, timeout=timeout)

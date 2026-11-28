@@ -311,6 +311,28 @@ class RpcApi:
         result = self.actr.permute_list(items)
         return result if isinstance(result, list) else []
 
+    def random(self, limit: Any) -> Any:
+        return self.actr.random(limit)
+
+    def schedule_event_relative(
+        self,
+        delay: Any,
+        action: str,
+        params: Any = None,
+        time_in_ms: bool = False,
+        output: Any = True,
+    ) -> None:
+        self._check(
+            self.actr.schedule_event_relative(
+                delay,
+                action,
+                params=params,
+                time_in_ms=time_in_ms,
+                output=output,
+            ),
+            f"schedule-event-relative {action}",
+        )
+
     def model_time(self) -> float:
         return float(self.actr.get_time())
 
@@ -664,6 +686,31 @@ class LocalApi:
         result = self._eval("permute-list", items)
         return result[0] if result and isinstance(result[0], list) else []
 
+    def random(self, limit: Any) -> Any:
+        result = self._eval("act-r-random", limit)
+        return result[0] if result else None
+
+    def schedule_event_relative(
+        self,
+        delay: Any,
+        action: str,
+        params: Any = None,
+        time_in_ms: bool = False,
+        output: Any = True,
+    ) -> None:
+        options = [
+            ["params", list(params or [])],
+            ["module", ":NONE"],
+            ["priority", 0],
+            ["maintenance", False],
+            ["destination", None],
+            ["details", None],
+            ["output", output],
+            ["time-in-ms", time_in_ms],
+            ["precondition", None],
+        ]
+        self._eval("schedule-event-relative", delay, action, options)
+
     def _run_stepped(self, name: str, value: Any) -> None:
         if self.session is None:
             raise RuntimeError("no model loaded")
@@ -766,6 +813,7 @@ def run_scenario(
     repeats: int,
     warmup: int,
     trace: bool = False,
+    parity: bool = False,
 ) -> dict[str, Any]:
     scenario = SCENARIOS[workload.scenario]
     path = workload.resolve_model()
@@ -782,6 +830,7 @@ def run_scenario(
     load_ns = time.perf_counter_ns() - t0
 
     api.set_trace(False)
+    api.parity_mode = parity
     scenario.setup(api, workload.seed)
 
     for _ in range(warmup):
@@ -819,6 +868,7 @@ def run_scenario(
         "seed": list(workload.seed),
         "repeats": repeats,
         "warmup": warmup,
+        "parity": parity,
         "load_ns": load_ns,
         "reset_ns": resets,
         "times_ns": block_times,
@@ -847,9 +897,10 @@ def run_one(
     repeats: int,
     warmup: int,
     trace: bool = False,
+    parity: bool = False,
 ) -> dict[str, Any]:
     if isinstance(workload, ScenarioWorkload):
-        return run_scenario(api, workload, repeats, warmup, trace)
+        return run_scenario(api, workload, repeats, warmup, trace, parity)
     return run_synthetic(api, workload, repeats, warmup)
 
 
@@ -864,6 +915,11 @@ def main() -> int:
         "--trace",
         action="store_true",
         help="include the measured block's model trace in the record",
+    )
+    parser.add_argument(
+        "--parity",
+        action="store_true",
+        help="use the reduced stimulus set for parity checks",
     )
     parser.add_argument(
         "--overhead-calls",
@@ -904,7 +960,9 @@ def main() -> int:
             repeats = args.repeats if args.repeats is not None else workload.repeats
             warmup = args.warmup if args.warmup is not None else workload.warmup
             try:
-                record = run_one(api, workload, repeats, warmup, args.trace)
+                record = run_one(
+                    api, workload, repeats, warmup, args.trace, args.parity
+                )
             except Exception as exc:
                 print(
                     "BENCH_ERROR "
