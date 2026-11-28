@@ -17,7 +17,8 @@ use super::remote_module::{self, ModuleHost};
 use crate::engine::module::{ChunkSpecTable, ModuleFactory, ModuleSet};
 use crate::engine::{
     DeviceSetup, Engine, EngineError, EventHook, EventView, HookValue, NewChunk, PpmHookFn,
-    PreResult, Prio, ProductionGraphMode, StepperSnapshot, TraceKind, WindowItemDef,
+    PreResult, Prio, ProductionGraphMode, StepperSnapshot, TraceKind, WindowAddError,
+    WindowItemDef,
 };
 use crate::json::Json;
 use crate::model::{self, ChunkDesc, Model, UserDefun};
@@ -257,6 +258,7 @@ pub const BUILTINS: &[&str] = &[
     "add-items-to-exp-window",
     "remove-items-from-exp-window",
     "modify-text-for-exp-window",
+    "modify-button-for-exp-window",
     "modify-line-for-exp-window",
     "open-exp-window",
     "close-exp-window",
@@ -2498,56 +2500,39 @@ impl Session {
         let Some(def) = self.engine.as_mut().and_then(|e| e.add_window_item(key)) else {
             return false;
         };
+        self.send_window_item(key, def, remote);
+        true
+    }
+
+    fn send_window_item(&mut self, key: &str, def: WindowItemDef, remote: &mut dyn Remote) {
         let model = self.current_model.clone().unwrap_or_default();
         let title = self.vwin_title();
         if let Some(win) = self.current_window_mut() {
             win.items.push(key.to_string());
         }
-        let op = match def {
-            WindowItemDef::Text(d) => vec![
-                Json::Str("text".into()),
-                Json::Str(title),
-                Json::Str(key.to_string()),
-                Json::Int(d.x),
-                Json::Int(d.y),
-                Json::Str(d.text),
-                Json::Str(d.color),
-                Json::Int(d.font_size),
-            ],
-            WindowItemDef::Button(d) => vec![
-                Json::Str("button".into()),
-                Json::Str(title),
-                Json::Str(key.to_string()),
-                Json::Int(d.x),
-                Json::Int(d.y),
-                Json::Int(d.width),
-                Json::Int(d.height),
-                Json::Str(d.text),
-                Json::Str(d.color),
-            ],
-            WindowItemDef::Line(d) => vec![
-                Json::Str("line".into()),
-                Json::Str(title),
-                Json::Str(key.to_string()),
-                Json::Int(d.start.0),
-                Json::Int(d.start.1),
-                Json::Int(d.end.0),
-                Json::Int(d.end.1),
-                Json::Str(d.color),
-            ],
-            WindowItemDef::Image(d) => vec![
-                Json::Str("image".into()),
-                Json::Str(title),
-                Json::Str(key.to_string()),
-                Json::Int(d.x),
-                Json::Int(d.y),
-                Json::Str(d.file),
-                Json::Int(d.width),
-                Json::Int(d.height),
-            ],
-        };
+        let op = window_item_op(&title, key, def);
         self.vwin_send_to(&model, &op, remote);
-        true
+    }
+
+    /// Visible windows modify an item by removing and re-adding it
+    /// (`visible-virtual.lisp`), so the environment redraws the new geometry.
+    fn send_window_modify(&mut self, key: &str, remote: &mut dyn Remote) {
+        let Some(def) = self.engine.as_ref().and_then(|e| e.window_item_def(key)) else {
+            return;
+        };
+        let model = self.current_model.clone().unwrap_or_default();
+        let title = self.vwin_title();
+        self.vwin_send_to(
+            &model,
+            &[
+                Json::Str("remove".into()),
+                Json::Str(title.clone()),
+                Json::Str(key.to_string()),
+            ],
+            remote,
+        );
+        let op = window_item_op(&title, key, def);
+        self.vwin_send_to(&model, &op, remote);
     }
 
     /// The selected model's visible window title (or empty).
@@ -4771,11 +4756,30 @@ impl Session {
             "add-items-to-exp-window" => {
                 let keys: Vec<String> =
                     args[1.min(args.len())..].iter().map(json_to_text).collect();
-                let mut added = false;
-                for key in &keys {
-                    added |= self.add_window_item(key, remote);
+                let result = self.engine.as_mut().map(|e| e.add_window_items(&keys));
+                match result {
+                    Some(Ok(defs)) => {
+                        for (key, def) in defs {
+                            self.send_window_item(&key, def, remote);
+                        }
+                        Ok(vec![Json::Bool(true)])
+                    }
+                    Some(Err(err)) => {
+                        if let Some(eng) = &mut self.engine {
+                            let msg = match err {
+                                WindowAddError::InvalidItem => {
+                                    "One or more invalid items in call to add-items-to-exp-window.  No items added."
+                                }
+                                WindowAddError::ExistingItem => {
+                                    "One or more existing but invalid items in call to add-items-to-exp-window.  No items added."
+                                }
+                            };
+                            eng.emit_warning_always(msg);
+                        }
+                        Ok(vec![Json::Null])
+                    }
+                    None => Ok(vec![Json::Null]),
                 }
-                Ok(vec![Json::Bool(added)])
             }
             "remove-items-from-exp-window" => {
                 let keys: Vec<String> =
@@ -4804,37 +4808,63 @@ impl Session {
             "modify-text-for-exp-window" => {
                 let key = args.first().map(json_to_text).unwrap_or_default();
                 let opts = args.get(1);
+                let text = option(opts, "text").and_then(|j| j.as_str());
                 let x = option(opts, "x").and_then(|j| j.as_f64()).map(|v| v as i64);
                 let y = option(opts, "y").and_then(|j| j.as_f64()).map(|v| v as i64);
+                let color = option(opts, "color").and_then(|j| j.as_str());
+                let font = option(opts, "font-size")
+                    .and_then(|j| j.as_f64())
+                    .map(|v| v as i64);
+                let present = |k: &str| option(opts, k).is_some_and(|j| !matches!(j, Json::Null));
+                let changed = ["text", "x", "y", "height", "width", "color", "font-size"]
+                    .iter()
+                    .any(|k| present(k));
                 if let Some(eng) = &mut self.engine {
-                    eng.modify_window_text(&key, x, y);
+                    eng.modify_window_text_full(&key, text, x, y, color, font);
+                }
+                if changed {
+                    self.send_window_modify(&key, remote);
+                }
+                Ok(vec![Json::Null])
+            }
+            "modify-button-for-exp-window" => {
+                let key = args.first().map(json_to_text).unwrap_or_default();
+                let opts = args.get(1);
+                let text = option(opts, "text").and_then(|j| j.as_str());
+                let x = option(opts, "x").and_then(|j| j.as_f64()).map(|v| v as i64);
+                let y = option(opts, "y").and_then(|j| j.as_f64()).map(|v| v as i64);
+                let width = option(opts, "width")
+                    .and_then(|j| j.as_f64())
+                    .map(|v| v as i64);
+                let height = option(opts, "height")
+                    .and_then(|j| j.as_f64())
+                    .map(|v| v as i64);
+                let color = option(opts, "color").and_then(|j| j.as_str());
+                let action = parse_action(option(opts, "action"));
+                let present = |k: &str| option(opts, k).is_some_and(|j| !matches!(j, Json::Null));
+                let changed = ["text", "x", "y", "height", "width", "color", "action"]
+                    .iter()
+                    .any(|k| present(k));
+                if let Some(eng) = &mut self.engine {
+                    eng.modify_window_button_full(&key, text, x, y, width, height, color, action);
+                }
+                if changed {
+                    self.send_window_modify(&key, remote);
                 }
                 Ok(vec![Json::Null])
             }
             "modify-line-for-exp-window" => {
                 let key = args.first().map(json_to_text).unwrap_or_default();
-                let start = pair(args.get(1));
-                let end = pair(args.get(2));
+                let start = pair_opt(args.get(1));
+                let end = pair_opt(args.get(2));
                 let color = args.get(3).and_then(|a| a.as_str());
+                let changed = start.is_some() || end.is_some() || color.is_some();
                 if let Some(eng) = &mut self.engine {
-                    eng.modify_window_line(&key, start, end, color);
+                    eng.modify_window_line_optional(&key, start, end, color);
                 }
-                let model = self.current_model.clone().unwrap_or_default();
-                let title = self.vwin_title();
-                self.vwin_send_to(
-                    &model,
-                    &[
-                        Json::Str("modifyline".into()),
-                        Json::Str(title),
-                        Json::Str(key),
-                        Json::Int(start.0),
-                        Json::Int(start.1),
-                        Json::Int(end.0),
-                        Json::Int(end.1),
-                        color.map(|c| Json::Str(c.into())).unwrap_or(Json::Null),
-                    ],
-                    remote,
-                );
+                if changed {
+                    self.send_window_modify(&key, remote);
+                }
                 Ok(vec![Json::Null])
             }
             "install-device" => {
@@ -6527,6 +6557,63 @@ fn opt_str(options: Option<&Json>, key: &str, default: &str) -> String {
         .unwrap_or_else(|| default.to_string())
 }
 
+/// The visible-window op for one item (`process_env_window`, Tcl window
+/// handler). Shared by add and modify callbacks.
+fn window_item_op(title: &str, key: &str, def: WindowItemDef) -> Vec<Json> {
+    match def {
+        WindowItemDef::Text(d) => vec![
+            Json::Str("text".into()),
+            Json::Str(title.to_string()),
+            Json::Str(key.to_string()),
+            Json::Int(d.x),
+            Json::Int(d.y),
+            Json::Str(d.text),
+            Json::Str(d.color),
+            Json::Int(d.font_size),
+        ],
+        WindowItemDef::Button(d) => vec![
+            Json::Str("button".into()),
+            Json::Str(title.to_string()),
+            Json::Str(key.to_string()),
+            Json::Int(d.x),
+            Json::Int(d.y),
+            Json::Int(d.width),
+            Json::Int(d.height),
+            Json::Str(d.text),
+            Json::Str(d.color),
+        ],
+        WindowItemDef::Line(d) => vec![
+            Json::Str("line".into()),
+            Json::Str(title.to_string()),
+            Json::Str(key.to_string()),
+            Json::Int(d.start.0),
+            Json::Int(d.start.1),
+            Json::Int(d.end.0),
+            Json::Int(d.end.1),
+            Json::Str(d.color),
+        ],
+        WindowItemDef::Image(d) => vec![
+            Json::Str("image".into()),
+            Json::Str(title.to_string()),
+            Json::Str(key.to_string()),
+            Json::Int(d.x),
+            Json::Int(d.y),
+            Json::Str(d.file),
+            Json::Int(d.width),
+            Json::Int(d.height),
+        ],
+    }
+}
+/// An optional `[x, y]` pair: `nil`/absent leaves the endpoint unchanged.
+fn pair_opt(j: Option<&Json>) -> Option<(i64, i64)> {
+    let Json::Arr(a) = j? else {
+        return None;
+    };
+    Some((
+        a.first().and_then(|x| x.as_f64())? as i64,
+        a.get(1).and_then(|x| x.as_f64())? as i64,
+    ))
+}
 /// A `[x, y]` pair (a line endpoint).
 fn pair(j: Option<&Json>) -> (i64, i64) {
     match j {

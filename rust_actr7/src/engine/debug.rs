@@ -3769,23 +3769,53 @@ impl Engine {
         None
     }
 
+    /// The created item a live window key refers to.
+    pub(crate) fn window_item_def(&self, key: &str) -> Option<WindowItemDef> {
+        if let Some(d) = self.window_text_defs.get(key) {
+            Some(WindowItemDef::Text(d.clone()))
+        } else if let Some(d) = self.window_button_defs.get(key) {
+            Some(WindowItemDef::Button(d.clone()))
+        } else if let Some(d) = self.window_line_defs.get(key) {
+            Some(WindowItemDef::Line(d.clone()))
+        } else {
+            self.window_image_defs
+                .get(key)
+                .cloned()
+                .map(WindowItemDef::Image)
+        }
+    }
+
+    /// `add-items-to-exp-window` for a whole batch. Lisp validates every item
+    /// before adding any, so one bad key leaves the window unchanged.
+    pub(crate) fn add_window_items(
+        &mut self,
+        keys: &[String],
+    ) -> Result<Vec<(String, WindowItemDef)>, WindowAddError> {
+        let mut defs = Vec::with_capacity(keys.len());
+        for key in keys {
+            let Some(def) = self.window_item_def(key) else {
+                return Err(WindowAddError::InvalidItem);
+            };
+            if self.window_items.iter().any(|(k, _)| k == key)
+                || keys[..defs.len()].iter().any(|k| k == key)
+            {
+                return Err(WindowAddError::ExistingItem);
+            }
+            defs.push((key.clone(), def));
+        }
+        for (key, _) in &defs {
+            self.add_window_item(key);
+        }
+        Ok(defs)
+    }
+
     /// `add-items-to-exp-window` for one created item. Returns the definition
     /// when it was newly added; `None` for an unknown or already-added key.
     pub(crate) fn add_window_item(&mut self, key: &str) -> Option<WindowItemDef> {
         if self.window_items.iter().any(|(k, _)| k == key) {
             return None;
         }
-        let def = if let Some(d) = self.window_text_defs.get(key) {
-            WindowItemDef::Text(d.clone())
-        } else if let Some(d) = self.window_button_defs.get(key) {
-            WindowItemDef::Button(d.clone())
-        } else if let Some(d) = self.window_line_defs.get(key) {
-            WindowItemDef::Line(d.clone())
-        } else if let Some(d) = self.window_image_defs.get(key) {
-            WindowItemDef::Image(d.clone())
-        } else {
-            return None;
-        };
+        let def = self.window_item_def(key)?;
         match &def {
             WindowItemDef::Button(d) => {
                 if let Some(action) = d.action.clone() {
@@ -4471,12 +4501,33 @@ impl Engine {
         end: (i64, i64),
         color: Option<&str>,
     ) {
+        self.modify_window_line_optional(key, Some(start), Some(end), color);
+    }
+
+    /// `modify-line-for-exp-window` with Lisp-style optional endpoints: a nil
+    /// start or end leaves that endpoint unchanged.
+    pub fn modify_window_line_optional(
+        &mut self,
+        key: &str,
+        start: Option<(i64, i64)>,
+        end: Option<(i64, i64)>,
+        color: Option<&str>,
+    ) {
+        let Some(def) = self.window_line_defs.get(key).cloned() else {
+            return;
+        };
+        let start = start.unwrap_or(def.start);
+        let end = end.unwrap_or(def.end);
+        let changed = start != def.start || end != def.end || color.is_some();
         if let Some(d) = self.window_line_defs.get_mut(key) {
             d.start = start;
             d.end = end;
             if let Some(c) = color {
                 d.color = c.to_string();
             }
+        }
+        if !changed {
+            return;
         }
         let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
             return;
@@ -4497,31 +4548,6 @@ impl Engine {
                 })
                 .unwrap_or_else(|| "BLACK".to_string());
             set_line_geometry(f, start, end, origin, &color);
-        }
-        self.now_display();
-    }
-
-    /// `modify-text-for-exp-window`: move the text item's features by delta.
-    pub fn modify_window_text(&mut self, key: &str, x: Option<i64>, y: Option<i64>) {
-        if let Some(d) = self.window_text_defs.get_mut(key) {
-            if let Some(nx) = x {
-                d.x = nx;
-            }
-            if let Some(ny) = y {
-                d.y = ny;
-            }
-        }
-        let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
-            return;
-        };
-        let names = names.clone();
-        for f in self.features.iter_mut().filter(|f| names.contains(&f.name)) {
-            if let Some(nx) = x {
-                f.x = nx;
-            }
-            if let Some(ny) = y {
-                f.y = ny;
-            }
         }
         self.now_display();
     }
@@ -4554,39 +4580,34 @@ impl Engine {
                 d.font_size = f;
             }
         }
+        let Some(def) = self.window_text_defs.get(key).cloned() else {
+            return;
+        };
         let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
             return;
         };
         let names = names.clone();
         let (ox, oy) = self.window_origin;
-        let font = font_size.unwrap_or(12);
+        let value = text.unwrap_or(&def.text);
+        let base_x = x.unwrap_or(def.x);
+        let base_y = y.unwrap_or(def.y);
+        let font = font_size.unwrap_or(def.font_size);
         let char_w = round_half_even_f(font as f64 * 7.0 / 12.0).max(1);
         let text_h = round_half_even_f(font as f64 * 10.0 / 12.0).max(1);
         let line_h = round_half_even_f(text_h as f64 / 0.8).max(text_h + 1);
+        let y_screen = base_y + oy + round_half_even(line_h, 2);
         for f in self.features.iter_mut().filter(|f| names.contains(&f.name)) {
-            if let Some(t) = text {
-                f.value = t.to_string();
-                f.set_slot("VALUE", Value::Str(t.to_string()));
-                if t.is_ascii() {
-                    let wd = char_w * t.chars().count() as i64;
-                    f.width = wd;
-                    f.set_slot("WIDTH", Value::Int(wd));
-                    if let Some(nx) = x {
-                        f.x = nx + 1 + ox + round_half_even(wd, 2);
-                        f.set_slot("SCREEN-X", Value::Int(f.x));
-                    }
-                }
+            f.value = value.to_string();
+            f.set_slot("VALUE", Value::Str(value.to_string()));
+            if value.is_ascii() {
+                let wd = char_w * value.chars().count() as i64;
+                f.width = wd;
+                f.x = base_x + 1 + ox + round_half_even(wd, 2);
+                f.set_slot("WIDTH", Value::Int(wd));
+                f.set_slot("SCREEN-X", Value::Int(f.x));
             }
-            if let Some(nx) = x {
-                if text.is_none() {
-                    f.x = nx + 1 + ox;
-                    f.set_slot("SCREEN-X", Value::Int(f.x));
-                }
-            }
-            if let Some(ny) = y {
-                f.y = ny + oy + round_half_even(line_h, 2);
-                f.set_slot("SCREEN-Y", Value::Int(f.y));
-            }
+            f.y = y_screen;
+            f.set_slot("SCREEN-Y", Value::Int(f.y));
             if let Some(c) = color {
                 f.set_slot("COLOR", Value::Sym(c.to_uppercase()));
             }
@@ -4677,21 +4698,24 @@ impl Engine {
                 oval_y = f.y;
             }
         }
-        if let Some(t) = text {
+        let geom_changed = x.is_some() || y.is_some() || width.is_some() || height.is_some();
+        if text.is_some() || geom_changed {
             let char_w = 7;
             let text_h = 10;
-            let total_w = char_w * t.chars().count() as i64;
             for f in self.features.iter_mut().filter(|f| names.contains(&f.name)) {
                 if f.kind == "TEXT" {
-                    f.value = t.to_string();
+                    if let Some(t) = text {
+                        let total_w = char_w * t.chars().count() as i64;
+                        f.value = t.to_string();
+                        f.width = total_w;
+                        f.set_slot("VALUE", Value::Str(t.to_string()));
+                        f.set_slot("WIDTH", Value::Int(total_w));
+                    }
                     f.x = oval_x;
                     f.y = oval_y;
-                    f.width = total_w;
                     f.height = text_h;
-                    f.set_slot("VALUE", Value::Str(t.to_string()));
                     f.set_slot("SCREEN-X", Value::Int(f.x));
                     f.set_slot("SCREEN-Y", Value::Int(f.y));
-                    f.set_slot("WIDTH", Value::Int(total_w));
                     f.set_slot("HEIGHT", Value::Int(text_h));
                 }
             }

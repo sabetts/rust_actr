@@ -2722,6 +2722,13 @@ pub(crate) enum WindowItemDef {
     Image(WindowImageDef),
 }
 
+/// Why a batch `add-items-to-exp-window` failed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WindowAddError {
+    InvalidItem,
+    ExistingItem,
+}
+
 pub struct Engine {
     model: Model,
     /// Custom modules, one instance per engine. `None` while a callback is

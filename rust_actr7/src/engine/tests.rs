@@ -1106,6 +1106,27 @@ fn preinstall_window_items_keep_add_order_when_stable_names_nil() {
 }
 
 #[test]
+fn batch_window_add_validation_is_atomic() {
+    let mut e = probe_engine();
+    e.open_window_live(300, 300);
+    let a = e.create_window_text("A", 75, 100, 75, 20, 12, "black");
+    let b = e.create_window_button("Go", 75, 150, 60, 18, "gray", None);
+    assert!(e.add_window_items(&[a.clone(), b.clone()]).is_ok());
+    assert!(matches!(
+        e.add_window_items(&[a.clone()]),
+        Err(WindowAddError::ExistingItem)
+    ));
+    assert!(matches!(
+        e.add_window_items(&["NO-SUCH-ITEM".to_string()]),
+        Err(WindowAddError::InvalidItem)
+    ));
+    assert!(matches!(
+        e.add_window_items(&[a.clone(), a]),
+        Err(WindowAddError::ExistingItem)
+    ));
+}
+
+#[test]
 fn postinstall_window_items_keep_add_order() {
     let mut e = probe_engine();
     e.open_window_live(300, 300);

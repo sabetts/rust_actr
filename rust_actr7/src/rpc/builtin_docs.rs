@@ -195,6 +195,7 @@ pub const BUILTIN_DOCS: &[(&str, &str)] = &[
     ("add-items-to-exp-window", "Add the given items to the window provided. Params: window {item}*."),
     ("remove-items-from-exp-window", "Remove the given items from the window provided. Params: window {item}*."),
     ("modify-text-for-exp-window", "Modify a text item created for an experiment window with the new features provided. Params: text-item {< text, x, y, color, height, width, font-size >}."),
+    ("modify-button-for-exp-window", "Modify a button item created for an experiment window with the new features provided. Params: button {< text, x, y, action, height, width, color >}."),
     ("modify-line-for-exp-window", "Change the attributes of a line that was created for an experiment window. Params: line (x1 y1) (x2 y2) {color}."),
     ("open-exp-window", "Create a window for a task. Params: title {< visible, width, height, x, y >}"),
     ("close-exp-window", "Close the indicated experiment window or if none provided the only open one. Params: {window}"),
