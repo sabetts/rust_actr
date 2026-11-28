@@ -22,6 +22,7 @@ from typing import Any, Callable
 from bst_ppm import BstPpm
 from categorize import Categorize
 from demo2 import Demo2
+from full_stack import FullStack
 from paired import Paired
 from onehit import OneHit
 from pm_issues import PmIssues
@@ -228,6 +229,7 @@ def dynamic_compilation_block(api: Any) -> list[Trial]:
 
 _BST_PPM = BstPpm()
 _DEMO2 = Demo2()
+_FULL_STACK = FullStack()
 _ONEHIT = OneHit()
 _PAIRED = Paired()
 _PM_ISSUES = PmIssues()
@@ -243,6 +245,7 @@ SCENARIOS: dict[str, Scenario] = {
     "bst-ppm": Scenario(setup=_BST_PPM.setup, block=_BST_PPM.block),
     "categorize": Scenario(setup=_CATEGORIZE.setup, block=_CATEGORIZE.block),
     "demo2": Scenario(setup=_DEMO2.setup, block=_DEMO2.block),
+    "full-stack": Scenario(setup=_FULL_STACK.setup, block=_FULL_STACK.block),
     "onehit": Scenario(setup=_ONEHIT.setup, block=_ONEHIT.block),
     "paired": Scenario(setup=_PAIRED.setup, block=_PAIRED.block),
     "pm-issues": Scenario(setup=_PM_ISSUES.setup, block=_PM_ISSUES.block),

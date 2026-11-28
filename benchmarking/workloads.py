@@ -192,6 +192,15 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="visual array + tone partial report over four onsets",
     ),
     ScenarioWorkload(
+        name="full-stack-battery",
+        model="full-stack-model.lisp",
+        scenario="full-stack",
+        seed=(101, 0),
+        repeats=1,
+        warmup=0,
+        description="multi-modal battery: vision, audio, memory, practice",
+    ),
+    ScenarioWorkload(
         name="real-onehit",
         model="actr7.x/tutorial/unit5/1hit-blackjack-model.lisp",
         scenario="onehit",
