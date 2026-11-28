@@ -170,9 +170,7 @@ python benchmarking/verify_scenarios.py --workload real-fan-no-pm
 ```
 
 `verify_scenarios.py` runs each scenario in Lisp and Rust and compares trial
-count, per-trial model time, and outcome.  All scenarios pass except
-`real-sperling`, whose live text-window trace/model time still differs
-(PORTING-NOTES #380); its outcomes match.
+count, per-trial model time, and outcome.  All scenarios pass.
 
 The parity-checked scenarios also have a byte-exact model-trace gate:
 
@@ -184,10 +182,10 @@ python benchmarking/parity_scenarios.py --workload real-bst-ppm
 compares the `model-trace` streams line for line (plus trial model times and
 outcomes).  The default gate covers `real-bst-ppm` (8,545 lines), `real-categorize`
 (30), `real-demo2` (130), `real-onehit` (29), `real-paired` (89),
-`real-pm-issues` (74), and `real-siegler` (429).  The older
-`real-semantic`/`real-dynamic-compilation` scenarios still have known
+`real-pm-issues` (74), `real-siegler` (429), and `real-sperling` (87).  The
+older `real-semantic`/`real-dynamic-compilation` scenarios still have known
 trace-formatting differences (warning placement and wrapped composition
-messages), and `real-sperling` is a known vision-order follow-up.
+messages).
 
 ## Methodology and caveats
 

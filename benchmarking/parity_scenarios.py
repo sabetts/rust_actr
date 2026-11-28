@@ -34,6 +34,7 @@ DEFAULT_WORKLOADS = (
     "real-paired",
     "real-pm-issues",
     "real-siegler",
+    "real-sperling",
 )
 
 

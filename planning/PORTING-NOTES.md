@@ -6687,11 +6687,9 @@ The Sperling task exposed that `schedule-event-relative` ignored its
 as 1000 seconds, so the display never cleared during the run. `schedule_event_cmd`
 now uses the option when converting the delay.
 
-Sperling is now a full benchmark workload. Its live text-window trace still
-differs from Lisp: the auto-stuffed visual location is `VISUAL-LOCATION1` in
-Lisp and `VISUAL-LOCATION4` in Rust, and trial model time differs by about
-150 ms while outcomes match. This is a vision feature-order/selection follow-up,
-so Sperling is not yet in the default byte-exact trace gate.
+Sperling is now a full benchmark workload and is in the default byte-exact
+trace gate. Its earlier live-window difference (`VISUAL-LOCATION1` in Lisp vs
+`VISUAL-LOCATION4` in Rust) came from the window lifecycle fixed in #382.
 
 ## 381. Bounded task functions cover the categorization similarity hook
 
@@ -6701,3 +6699,23 @@ the helper can compute the real Gaussian similarity values instead of a
 lookup/mock. The benchmark loads `categorize-helpers.lisp` before the model;
 its `size-similarities` and `create-example-memories` commands resolve for
 both the Lisp and Rust model-body `call-act-r-command`.
+
+## 382. Live window items follow Lisp create/add/install lifecycle
+
+Lisp adds an item to the window immediately but creates its visicon features
+only for installed windows. `install-device` builds pre-install features in
+`subview-sort` order (`x`, then `y`, then type); items added after install keep
+add order. Rust was materializing features on every add, so Sperling's
+row-major letters were numbered row-major instead of the Lisp column-major
+order.
+
+The RPC path now models `create-*`, `add-*`, and `install-device` separately
+for text, buttons, lines, and images. Pre-install adds leave `window_items`
+with no feature names; `install_window` sorts added items and materializes
+them. Post-install adds still materialize immediately. The driver helpers keep
+their immediate installed-window behavior, and `create-text/button/line-for-
+exp-window` are now registered alongside the existing image create command.
+
+`real-sperling` is in the default trace gate; all eight default workloads and
+the new `probe-live-text-before-install` / `probe-create-window-items`
+differential probes pass.
