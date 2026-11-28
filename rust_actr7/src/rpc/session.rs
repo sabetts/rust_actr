@@ -5578,7 +5578,7 @@ impl Session {
             .engine
             .as_mut()
             .ok_or_else(|| "no model loaded".to_string())?
-            .run_chunk(limit_ms, full, Some(max_events), None)
+            .run_chunk_yielding(limit_ms, full, Some(max_events), None)
             .map_err(|e| e.to_string())?;
         if self
             .engine

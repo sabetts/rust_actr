@@ -6654,3 +6654,16 @@ Changes:
 Measured on the Windows benchmark machine (`retrieval-loop`, 9 runs, 2
 warmups): before Rust 186.1 ms / Lisp 168.8 ms; after Rust 161.0 ms / Lisp
 166.1 ms. The full suite remains green (831 passed / 12 ignored).
+
+## 378. RPC device callbacks yield immediately; buffer names work as chunks
+
+The benchmark's live BST task exposed two Rust/RPC differences:
+
+- The capped RPC run loop checked pending device actions only after an event
+  budget, so a button callback could run after the model had already searched
+  the pre-click display. `Engine::run_chunk_yielding` now yields as soon as a
+  click queues a device action, and the RPC server uses it.
+- `copy-chunk-fct` and `chunk-slot-value-fct` now accept a live buffer name
+  (`'imaginal`) as the chunk argument, so a task helper can copy/read the
+  current imaginal chunk without relying on `buffer-read` returning a name for
+  an unnamed chunk.

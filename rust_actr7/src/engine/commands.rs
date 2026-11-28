@@ -565,7 +565,16 @@ impl Engine {
                             Value::Sym(s) | Value::Str(s) => s,
                             other => return Err(format!("copy-chunk-fct chunk {}", other.show())),
                         };
-                        return Ok(Value::Str(self.copy_chunk(&name)));
+                        // A task helper may name a buffer (`'imaginal`) instead
+                        // of the live chunk; copy the buffer's current chunk.
+                        let live = self
+                            .buffers
+                            .get(&name.to_uppercase())
+                            .and_then(|buf| buf.chunk.as_ref())
+                            .and_then(|chunk| chunk.name.clone());
+                        return Ok(Value::Str(
+                            self.copy_chunk(live.as_deref().unwrap_or(&name)),
+                        ));
                     }
                     // `pprint-chunks-fct` (`chunks.lisp:736`): print the
                     // named chunks into the trace.

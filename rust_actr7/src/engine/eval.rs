@@ -452,6 +452,10 @@ impl Engine {
                 .iter()
                 .find(|c| c.name.as_deref() == Some(name.as_str()))
                 .or_else(|| self.named.get(name))
+                // `(chunk-slot-value-fct 'imaginal 'length)` reads the live
+                // buffer chunk by buffer name, matching the task helper's
+                // buffer reference.
+                .or_else(|| self.buffers.get(name).and_then(|b| b.chunk.as_ref()))
                 // A buffer's chunk may not be registered by name (an
                 // imaginal request's unnamed chunk); find it live.
                 .or_else(|| {

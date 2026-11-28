@@ -5558,6 +5558,20 @@ impl Engine {
         Ok(self.run_capped)
     }
 
+    /// A capped interactive run that also yields as soon as a click queues a
+    /// client device action. The RPC server uses this so a task callback runs
+    /// before the model searches the display it just changed.
+    pub fn run_chunk_yielding(
+        &mut self,
+        limit_ms: i64,
+        full: bool,
+        max_events: Option<u64>,
+        soft_ms: Option<i64>,
+    ) -> Result<bool, EngineError> {
+        self.run_to_limit(limit_ms, full, true, max_events, soft_ms)?;
+        Ok(self.run_capped || self.device_action_yield)
+    }
+
     /// Execute exactly one event (the Environment's single-step), without a
     /// stop terminator. Returns `false` when the queue is empty.
     pub fn step_once(&mut self) -> Result<bool, EngineError> {
