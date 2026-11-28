@@ -1635,6 +1635,7 @@ fn agi_image_commands_create_add_remove_and_readd() {
         None,
         vec![Json::Str("IMAGE-WIN".into()), Json::Null],
     );
+    c.eval_ok("install-device", None, vec![Json::Str("IMAGE-WIN".into())]);
 
     let key = c
         .eval_ok(

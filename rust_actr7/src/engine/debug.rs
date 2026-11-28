@@ -1977,6 +1977,7 @@ impl Engine {
                 }
             }
             ":OVERSTUFF-VISUAL-LOCATION" => self.cfg.overstuff_visual = truthy,
+            ":STABLE-LOC-NAMES" => self.cfg.stable_loc_names = truthy,
             ":VISUAL-ONSET-SPAN" => {
                 if let Some(secs) = num(val) {
                     self.cfg.onset_span_ms = (secs * 1000.0).round() as i64;
@@ -3695,7 +3696,258 @@ impl Engine {
     pub fn open_window(&mut self, x: i64, y: i64) {
         self.window_origin = (x, y);
         self.clear_window();
+        self.window_text_defs.clear();
+        self.window_button_defs.clear();
+        self.window_line_defs.clear();
         self.window_image_defs.clear();
+        // The driver helpers build a display and expect immediate features;
+        // the RPC path opts into the Lisp create/add/install lifecycle below.
+        self.window_installed = true;
+    }
+
+    /// RPC `open-exp-window`: a fresh window is not installed yet. Items added
+    /// before `install-device` are materialized in Lisp `subview-sort` order.
+    pub fn open_window_live(&mut self, x: i64, y: i64) {
+        self.open_window(x, y);
+        self.window_installed = false;
+    }
+
+    /// `install-device` for a live experiment window (`init-exp-window`,
+    /// `act-gui-interface.lisp:521`): create features for every item added so
+    /// far, sorted by `subview-sort` (`x`, then `y`, then type). Items added
+    /// after installation keep their add order.
+    pub fn install_window(&mut self) {
+        if self.window_installed {
+            return;
+        }
+        self.window_installed = true;
+        let mut pending: Vec<(usize, String, (i64, i64, &'static str))> = self
+            .window_items
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, names))| names.is_empty())
+            .filter_map(|(idx, (key, _))| {
+                self.window_item_layout(key)
+                    .map(|layout| (idx, key.clone(), layout))
+            })
+            .collect();
+        // `subview-sort` compares the item top-left, then its Lisp class name.
+        // Keep add order as the final tie-break (the corpus has no ties that
+        // reach this path). `:stable-loc-names nil` leaves the hash order
+        // unsorted; add order is the closest observable equivalent.
+        if self.cfg.stable_loc_names {
+            pending.sort_by(|a, b| {
+                a.2 .0
+                    .cmp(&b.2 .0)
+                    .then_with(|| a.2 .1.cmp(&b.2 .1))
+                    .then_with(|| a.2 .2.cmp(b.2 .2))
+                    .then_with(|| a.0.cmp(&b.0))
+            });
+        }
+        let mut changed = false;
+        for (_, key, _) in pending {
+            changed |= self.materialize_window_item(&key);
+        }
+        if changed {
+            self.now_display();
+        }
+    }
+
+    fn window_item_layout(&self, key: &str) -> Option<(i64, i64, &'static str)> {
+        if let Some(d) = self.window_text_defs.get(key) {
+            return Some((d.x, d.y, "STATIC-TEXT-VDI"));
+        }
+        if let Some(d) = self.window_button_defs.get(key) {
+            return Some((d.x, d.y, "BUTTON-VDI"));
+        }
+        if let Some(d) = self.window_line_defs.get(key) {
+            return Some((d.start.0, d.start.1, "V-LINER"));
+        }
+        if let Some(d) = self.window_image_defs.get(key) {
+            return Some((d.x, d.y, "IMAGE-VDI"));
+        }
+        None
+    }
+
+    /// `add-items-to-exp-window` for one created item. Returns the definition
+    /// when it was newly added; `None` for an unknown or already-added key.
+    pub(crate) fn add_window_item(&mut self, key: &str) -> Option<WindowItemDef> {
+        if self.window_items.iter().any(|(k, _)| k == key) {
+            return None;
+        }
+        let def = if let Some(d) = self.window_text_defs.get(key) {
+            WindowItemDef::Text(d.clone())
+        } else if let Some(d) = self.window_button_defs.get(key) {
+            WindowItemDef::Button(d.clone())
+        } else if let Some(d) = self.window_line_defs.get(key) {
+            WindowItemDef::Line(d.clone())
+        } else if let Some(d) = self.window_image_defs.get(key) {
+            WindowItemDef::Image(d.clone())
+        } else {
+            return None;
+        };
+        match &def {
+            WindowItemDef::Button(d) => {
+                if let Some(action) = d.action.clone() {
+                    self.window_actions.insert(key.to_string(), action);
+                }
+            }
+            WindowItemDef::Image(d) => {
+                if let Some(action) = d.action.clone() {
+                    self.window_actions.insert(key.to_string(), action);
+                }
+            }
+            _ => {}
+        }
+        self.window_items.push((key.to_string(), Vec::new()));
+        if self.window_installed {
+            self.materialize_window_item(key);
+            self.now_display();
+        }
+        Some(def)
+    }
+
+    fn materialize_window_item(&mut self, key: &str) -> bool {
+        let names = if let Some(def) = self.window_text_defs.get(key).cloned() {
+            self.materialize_window_text(&def)
+        } else if let Some(def) = self.window_button_defs.get(key).cloned() {
+            if let Some(action) = def.action.clone() {
+                self.window_actions.insert(key.to_string(), action);
+            }
+            self.materialize_window_button(&def)
+        } else if let Some(def) = self.window_line_defs.get(key).cloned() {
+            self.materialize_window_line(&def)
+        } else if let Some(def) = self.window_image_defs.get(key).cloned() {
+            if let Some(action) = def.action.clone() {
+                self.window_actions.insert(key.to_string(), action);
+            }
+            self.materialize_window_image(&def)
+        } else {
+            return false;
+        };
+        let Some((_, slot)) = self.window_items.iter_mut().find(|(k, _)| k == key) else {
+            return false;
+        };
+        *slot = names;
+        true
+    }
+
+    fn materialize_window_text(&mut self, def: &WindowTextDef) -> Vec<String> {
+        let (ox, oy) = self.window_origin;
+        let char_w = round_half_even_f(def.font_size as f64 * 7.0 / 12.0).max(1);
+        let text_h = round_half_even_f(def.font_size as f64 * 10.0 / 12.0).max(1);
+        let line_h = round_half_even_f(text_h as f64 / 0.8).max(text_h + 1);
+        let y_screen = def.y + oy + round_half_even(line_h, 2);
+        self.text_item_features(
+            &def.text,
+            def.x + 1 + ox,
+            y_screen,
+            char_w,
+            text_h,
+            &def.color,
+        )
+    }
+
+    fn materialize_window_line(&mut self, def: &WindowLineDef) -> Vec<String> {
+        let name = format!("VISUAL-LOCATION{}", self.feat_seq);
+        self.feat_seq += 1;
+        let mut f = Feature {
+            name: name.clone(),
+            kind: "LINE".to_string(),
+            value: String::new(),
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+            extra: Vec::new(),
+            spec: Vec::new(),
+            spec_pre: Vec::new(),
+            tstamp_ms: self.time_ms,
+            new_p: true,
+            finst_ms: None,
+        };
+        set_line_geometry(&mut f, def.start, def.end, self.window_origin, &def.color);
+        self.features.push(f);
+        vec![name]
+    }
+
+    fn materialize_window_button(&mut self, def: &WindowButtonDef) -> Vec<String> {
+        let (ox, oy) = self.window_origin;
+        let name = format!("VISUAL-LOCATION{}", self.feat_seq);
+        self.feat_seq += 1;
+        let oval_x = ox + def.x + round_half_even_f(def.width as f64 / 2.0) as i64;
+        let oval_y = oy + def.y + round_half_even_f(def.height as f64 / 2.0) as i64;
+        let color = def.color.to_uppercase();
+        self.features.push(Feature {
+            name: name.clone(),
+            kind: "OVAL".to_string(),
+            value: def.text.clone(),
+            x: oval_x,
+            y: oval_y,
+            width: def.width,
+            height: def.height,
+            extra: vec![("COLOR".to_string(), Value::Sym(color.clone()))],
+            spec: vec![
+                ("SCREEN-X".to_string(), Value::Int(oval_x)),
+                ("SCREEN-Y".to_string(), Value::Int(oval_y)),
+                ("WIDTH".to_string(), Value::Int(def.width)),
+                ("HEIGHT".to_string(), Value::Int(def.height)),
+                ("VALUE".to_string(), Value::Str(def.text.clone())),
+                ("COLOR".to_string(), Value::Sym(color)),
+                ("KIND".to_string(), Value::Sym("OVAL".to_string())),
+                ("OVAL".to_string(), Value::Sym("T".to_string())),
+            ],
+            spec_pre: Vec::new(),
+            tstamp_ms: self.time_ms,
+            new_p: true,
+            finst_ms: None,
+        });
+        let mut names = vec![name];
+        let char_w = round_half_even_f(12.0 * 7.0 / 12.0).max(1);
+        let text_h = round_half_even_f(12.0 * 10.0 / 12.0).max(1);
+        let total_w = char_w * def.text.chars().count() as i64;
+        names.extend(self.text_item_features(
+            &def.text,
+            oval_x - round_half_even(total_w, 2),
+            oval_y,
+            char_w,
+            text_h,
+            "black",
+        ));
+        names
+    }
+
+    fn materialize_window_image(&mut self, def: &WindowImageDef) -> Vec<String> {
+        let (ox, oy) = self.window_origin;
+        let name = format!("VISUAL-LOCATION{}", self.feat_seq);
+        self.feat_seq += 1;
+        let sx = ox + def.x + round_half_even_f(def.width as f64 / 2.0) as i64;
+        let sy = oy + def.y + round_half_even_f(def.height as f64 / 2.0) as i64;
+        let spec = vec![
+            ("VALUE".to_string(), Value::Str(def.text.clone())),
+            ("WIDTH".to_string(), Value::Int(def.width)),
+            ("HEIGHT".to_string(), Value::Int(def.height)),
+            ("KIND".to_string(), Value::Sym("IMAGE".to_string())),
+            ("IMAGE".to_string(), Value::Sym("T".to_string())),
+            ("SCREEN-X".to_string(), Value::Int(sx)),
+            ("SCREEN-Y".to_string(), Value::Int(sy)),
+        ];
+        self.features.push(Feature {
+            name: name.clone(),
+            kind: "IMAGE".to_string(),
+            value: def.text.clone(),
+            x: sx,
+            y: sy,
+            width: def.width,
+            height: def.height,
+            extra: Vec::new(),
+            spec,
+            spec_pre: Vec::new(),
+            tstamp_ms: self.time_ms,
+            new_p: true,
+            finst_ms: None,
+        });
+        vec![name]
     }
 
     /// Drop the armed scripted device timeline. The BST learning driver
@@ -3813,8 +4065,8 @@ impl Engine {
         self.add_window_text_styled(text, x, y, width, height, font_size, "black")
     }
 
-    /// Styled `add-text-to-exp-window` (the AGI task passes a color).
-    pub fn add_window_text_styled(
+    /// `create-text-for-exp-window`: remember a text item without adding it.
+    pub fn create_window_text(
         &mut self,
         text: &str,
         x: i64,
@@ -3826,18 +4078,34 @@ impl Engine {
     ) -> String {
         let key = format!("TEXT-VDI-{}", self.window_item_seq);
         self.window_item_seq += 1;
-        let (ox, oy) = self.window_origin;
-        // `char-width = (round font-size 12/7)`, `text-height = (round
-        // font-size 12/10)` (`uwi.lisp:447`).
-        let char_w = round_half_even_f(font_size as f64 * 7.0 / 12.0).max(1);
-        let text_h = round_half_even_f(font_size as f64 * 10.0 / 12.0).max(1);
-        let line_h = round_half_even_f(text_h as f64 / 0.8).max(text_h + 1);
-        // `static-text-vdi` (`uwi.lisp:459`): `start-x = (1+ (x-pos self))`,
-        // `y-pos = y-pos + round(line-height, 2)`, and no `x-fct`, so
-        // `build-string-feats` starts each line at `start-x`.
-        let y_screen = y + oy + round_half_even(line_h, 2);
-        self.push_text_item(&key, text, x + 1 + ox, y_screen, char_w, text_h, color);
-        self.now_display();
+        self.window_text_defs.insert(
+            key.clone(),
+            WindowTextDef {
+                text: text.to_string(),
+                x,
+                y,
+                font_size,
+                color: color.to_string(),
+            },
+        );
+        key
+    }
+
+    /// Styled `add-text-to-exp-window` (the AGI task passes a color). This is
+    /// the driver/immediate helper; the RPC path uses `create_window_text` +
+    /// `add_window_item` so pre-install items wait for `install-device`.
+    pub fn add_window_text_styled(
+        &mut self,
+        text: &str,
+        x: i64,
+        y: i64,
+        width: i64,
+        height: i64,
+        font_size: i64,
+        color: &str,
+    ) -> String {
+        let key = self.create_window_text(text, x, y, width, height, font_size, color);
+        self.add_window_item(&key);
         key
     }
 
@@ -3846,16 +4114,15 @@ impl Engine {
     /// `start + round(word-width, 2)` (`vision.lisp:3586`), `screen-y` is
     /// fixed for the item, and a space run advances the cursor. `start` is
     /// already in screen coordinates (the caller's `x-fct`/`x-off` folded in).
-    fn push_text_item(
+    fn text_item_features(
         &mut self,
-        key: &str,
         text: &str,
         start_screen_x: i64,
         screen_y: i64,
         char_w: i64,
         text_h: i64,
         color: &str,
-    ) {
+    ) -> Vec<String> {
         let mut names = Vec::new();
         let mut curr_x = start_screen_x;
         for tok in chop_string(text) {
@@ -3899,34 +4166,62 @@ impl Engine {
                 Chop::Spaces(n) => curr_x += n * char_w,
             }
         }
-        self.window_items.push((key.to_string(), names));
+        names
+    }
+
+    /// `create-line-for-exp-window`: remember a line item without adding it.
+    pub fn create_window_line(
+        &mut self,
+        start: (i64, i64),
+        end: (i64, i64),
+        color: &str,
+    ) -> String {
+        let key = format!("LINE-VDI-{}", self.window_item_seq);
+        self.window_item_seq += 1;
+        self.window_line_defs.insert(
+            key.clone(),
+            WindowLineDef {
+                start,
+                end,
+                color: color.to_string(),
+            },
+        );
+        key
     }
 
     /// `add-line-to-exp-window`: a `line` feature (`uwi.lisp:511`).
     pub fn add_window_line(&mut self, start: (i64, i64), end: (i64, i64), color: &str) -> String {
-        let key = format!("LINE-VDI-{}", self.window_item_seq);
+        let key = self.create_window_line(start, end, color);
+        self.add_window_item(&key);
+        key
+    }
+
+    /// `create-button-for-exp-window`: remember a button item without adding
+    /// it.
+    pub fn create_window_button(
+        &mut self,
+        text: &str,
+        x: i64,
+        y: i64,
+        width: i64,
+        height: i64,
+        color: &str,
+        action: Option<(String, Vec<Json>)>,
+    ) -> String {
+        let key = format!("BUTTON-VDI-{}", self.window_item_seq);
         self.window_item_seq += 1;
-        let name = format!("VISUAL-LOCATION{}", self.feat_seq);
-        self.feat_seq += 1;
-        let mut f = Feature {
-            name: name.clone(),
-            kind: "LINE".to_string(),
-            value: String::new(),
-            x: 0,
-            y: 0,
-            width: 0,
-            height: 0,
-            extra: Vec::new(),
-            spec: Vec::new(),
-            spec_pre: Vec::new(),
-            tstamp_ms: self.time_ms,
-            new_p: true,
-            finst_ms: None,
-        };
-        set_line_geometry(&mut f, start, end, self.window_origin, color);
-        self.features.push(f);
-        self.window_items.push((key.clone(), vec![name]));
-        self.now_display();
+        self.window_button_defs.insert(
+            key.clone(),
+            WindowButtonDef {
+                text: text.to_string(),
+                x,
+                y,
+                width,
+                height,
+                color: color.to_string(),
+                action,
+            },
+        );
         key
     }
 
@@ -3942,84 +4237,8 @@ impl Engine {
         color: &str,
         action: Option<(String, Vec<Json>)>,
     ) -> String {
-        let key = format!("BUTTON-VDI-{}", self.window_item_seq);
-        self.window_item_seq += 1;
-        let (ox, oy) = self.window_origin;
-        let name = format!("VISUAL-LOCATION{}", self.feat_seq);
-        self.feat_seq += 1;
-        // `add-button-to-exp-window`'s visicon feature (`uwi.lisp:401`):
-        // `(isa (visual-location oval) â€¦ value (oval <text>) â€¦)` â€” the button is
-        // an **oval** whose value is its text, which is how the tutorial models
-        // ask for it (`+visual-location> kind oval, value "b"`). It was built
-        // as `kind BUTTON` with the window-item key as its value, so no such
-        // request could ever match (PORTING-NOTES #229).
-        self.features.push(Feature {
-            name: name.clone(),
-            kind: "OVAL".to_string(),
-            value: text.to_string(),
-            x: ox + x + round_half_even_f(width as f64 / 2.0) as i64,
-            y: oy + y + round_half_even_f(height as f64 / 2.0) as i64,
-            width,
-            height,
-            extra: vec![("COLOR".to_string(), Value::Sym(color.to_uppercase()))],
-            // `build-vis-locs-for` for a `button-vdi` (`uwi.lisp:358`): the
-            // oval's spec order is `screen-x screen-y width height value
-            // color`, and the isa marker adds `kind` and `oval` (PORTING-NOTES #238)."
-            spec: vec![
-                (
-                    "SCREEN-X".to_string(),
-                    Value::Int(ox + x + round_half_even_f(width as f64 / 2.0) as i64),
-                ),
-                (
-                    "SCREEN-Y".to_string(),
-                    Value::Int(oy + y + round_half_even_f(height as f64 / 2.0) as i64),
-                ),
-                ("WIDTH".to_string(), Value::Int(width)),
-                ("HEIGHT".to_string(), Value::Int(height)),
-                ("VALUE".to_string(), Value::Str(text.to_string())),
-                ("COLOR".to_string(), Value::Sym(color.to_uppercase())),
-                ("KIND".to_string(), Value::Sym("OVAL".to_string())),
-                ("OVAL".to_string(), Value::Sym("T".to_string())),
-            ],
-            spec_pre: Vec::new(),
-            tstamp_ms: self.time_ms,
-            new_p: true,
-            finst_ms: None,
-        });
-        let mut names = vec![name];
-        // The button's text is a separate `text` feature at the **same**
-        // screen position as the oval. `button-vdi` (`uwi.lisp:366`) builds it
-        // with `start-x = px(view-loc)`, `y-pos = py(view-loc)` and
-        // `x-fct = (lambda (s startx obj) (- startx (round (str-width obj) 2)))`,
-        // so `build-string-feats`' `(+ curr-x x-off (round curr-width 2))`
-        // collapses to `px(top-xy) + px(view-loc)` â€” exactly the oval's own
-        // `screen-x`/`screen-y`. (A label one pixel off lands in a column of
-        // its own and changes `newest_feature`'s pick: bst-learn's ref places
-        // VISUAL-LOCATION19, a label, at a trial start.)
-        let char_w = round_half_even_f(12.0 * 7.0 / 12.0).max(1);
-        let text_h = round_half_even_f(12.0 * 10.0 / 12.0).max(1);
-        let total_w = char_w * text.chars().count() as i64;
-        let oval_x = ox + x + round_half_even_f(width as f64 / 2.0) as i64;
-        let oval_y = oy + y + round_half_even_f(height as f64 / 2.0) as i64;
-        let tkey = format!("TEXT-VDI-{}", self.window_item_seq);
-        self.window_item_seq += 1;
-        self.push_text_item(
-            &tkey,
-            text,
-            oval_x - round_half_even(total_w, 2),
-            oval_y,
-            char_w,
-            text_h,
-            "black",
-        );
-        if let Some((_, tnames)) = self.window_items.iter().find(|(k, _)| k == &tkey) {
-            names.extend(tnames.iter().cloned());
-        }
-        self.window_items.push((key.clone(), names));
-        if let Some(action) = action {
-            self.window_actions.insert(key.clone(), action);
-        }
-        self.now_display();
+        let key = self.create_window_button(text, x, y, width, height, color, action);
+        self.add_window_item(&key);
         key
     }
 
@@ -4029,49 +4248,84 @@ impl Engine {
     /// scan in reverse.
     pub(super) fn record_click_action(&mut self) {
         let (mx, my, _) = self.zz_mouse_pos;
+        // A window item has click geometry even before `install-device`
+        // materializes its visicon feature. Fall back to the item definition
+        // so visible-window clicks work on an uninstalled window, as they do
+        // in the Lisp AGI.
         let hit = self.window_items.iter().rev().find_map(|(key, names)| {
             if !self.window_actions.contains_key(key) {
                 return None;
             }
-            names.iter().find_map(|n| {
-                self.features
-                    .iter()
-                    .find(|f| {
-                        &f.name == n
-                            && (f.kind == "OVAL" || f.kind == "IMAGE")
-                            && (mx - f.x).abs() <= f.width / 2
-                            && (my - f.y).abs() <= f.height / 2
-                    })
-                    .map(|f| (key.clone(), f.clone()))
-            })
+            if let Some(f) = names.iter().find_map(|n| {
+                self.features.iter().find(|f| {
+                    &f.name == n
+                        && (f.kind == "OVAL" || f.kind == "IMAGE")
+                        && (mx - f.x).abs() <= f.width / 2
+                        && (my - f.y).abs() <= f.height / 2
+                })
+            }) {
+                return Some((
+                    key.clone(),
+                    f.kind.clone(),
+                    f.value.clone(),
+                    f.x,
+                    f.y,
+                    f.width,
+                    f.height,
+                ));
+            }
+            let (ox, oy) = self.window_origin;
+            let geom = if let Some(d) = self.window_button_defs.get(key) {
+                Some((
+                    "OVAL".to_string(),
+                    d.text.clone(),
+                    ox + d.x + round_half_even_f(d.width as f64 / 2.0) as i64,
+                    oy + d.y + round_half_even_f(d.height as f64 / 2.0) as i64,
+                    d.width,
+                    d.height,
+                ))
+            } else {
+                self.window_image_defs.get(key).map(|d| {
+                    (
+                        "IMAGE".to_string(),
+                        d.text.clone(),
+                        ox + d.x + round_half_even_f(d.width as f64 / 2.0) as i64,
+                        oy + d.y + round_half_even_f(d.height as f64 / 2.0) as i64,
+                        d.width,
+                        d.height,
+                    )
+                })
+            }?;
+            ((mx - geom.2).abs() <= geom.4 / 2 && (my - geom.3).abs() <= geom.5 / 2)
+                .then(|| (key.clone(), geom.0, geom.1, geom.2, geom.3, geom.4, geom.5))
         });
-        if let Some((key, feat)) = hit {
+        if let Some((key, kind, value, fx, fy, fw, fh)) = hit {
             if let Some((cmd, args)) = self.window_actions.get(&key).cloned() {
-                if !self.scripted_click_actions && cmd == "IMAGE-WARNING" && feat.kind == "IMAGE" {
-                    let x = mx - (feat.x - feat.width / 2);
-                    let y = my - (feat.y - feat.height / 2);
+                if !self.scripted_click_actions && cmd == "IMAGE-WARNING" && kind == "IMAGE" {
+                    let x = mx - (fx - fw / 2);
+                    let y = my - (fy - fh / 2);
                     self.emit_warning(&format!(
                         "Image {:?} with no valid action clicked at position {},{} at time {}.",
-                        feat.value,
+                        value,
                         x,
                         y,
                         lisp_s_f32(self.time_ms as f32 / 1000.0)
                     ));
                     return;
                 }
-                let action = if self.scripted_click_actions && feat.kind == "IMAGE" {
-                    let x = mx - (feat.x - feat.width / 2);
-                    let y = my - (feat.y - feat.height / 2);
+                let action = if self.scripted_click_actions && kind == "IMAGE" {
+                    let x = mx - (fx - fw / 2);
+                    let y = my - (fy - fh / 2);
                     let line = match cmd.as_str() {
                         "IMAGE-WARNING" => format!(
                             "#|Warning: Image {:?} with no valid action clicked at position {},{} at time {}. |#",
-                            feat.value,
+                            value,
                             x,
                             y,
                             lisp_s_f32(self.time_ms as f32 / 1000.0)
                         ),
                         "IMAGE-CLICK" => {
-                            format!("Clicked image {:?} at {} {}", feat.value, x, y)
+                            format!("Clicked image {:?} at {} {}", value, x, y)
                         }
                         "IMAGE-CLICK2" => format!(
                             "Clicked the second brain image given value {}",
@@ -4123,50 +4377,13 @@ impl Engine {
         key
     }
 
-    /// `add-items-to-exp-window` for an image key: create the `IMAGE` visicon
-    /// feature, remember its click action, and queue the display wave.
+    /// `add-items-to-exp-window` for an image key. Kept as the image-specific
+    /// wrapper used by the existing RPC helper.
     pub(crate) fn add_created_window_image(&mut self, key: &str) -> Option<WindowImageDef> {
-        let def = self.window_image_defs.get(key)?.clone();
-        if self.window_items.iter().any(|(k, _)| k == key) {
-            return None;
+        match self.add_window_item(key)? {
+            WindowItemDef::Image(def) => Some(def),
+            _ => None,
         }
-        let (ox, oy) = self.window_origin;
-        let name = format!("VISUAL-LOCATION{}", self.feat_seq);
-        self.feat_seq += 1;
-        let sx = ox + def.x + round_half_even_f(def.width as f64 / 2.0) as i64;
-        let sy = oy + def.y + round_half_even_f(def.height as f64 / 2.0) as i64;
-        // `image-vdi`'s `build-vis-locs-for` (`tools/image-feature.lisp:292`).
-        // The printed-table order is the reverse of the construction order.
-        let spec = vec![
-            ("VALUE".to_string(), Value::Str(def.text.clone())),
-            ("WIDTH".to_string(), Value::Int(def.width)),
-            ("HEIGHT".to_string(), Value::Int(def.height)),
-            ("KIND".to_string(), Value::Sym("IMAGE".to_string())),
-            ("IMAGE".to_string(), Value::Sym("T".to_string())),
-            ("SCREEN-X".to_string(), Value::Int(sx)),
-            ("SCREEN-Y".to_string(), Value::Int(sy)),
-        ];
-        self.features.push(Feature {
-            name: name.clone(),
-            kind: "IMAGE".to_string(),
-            value: def.text.clone(),
-            x: sx,
-            y: sy,
-            width: def.width,
-            height: def.height,
-            extra: Vec::new(),
-            spec,
-            spec_pre: Vec::new(),
-            tstamp_ms: self.time_ms,
-            new_p: true,
-            finst_ms: None,
-        });
-        self.window_items.push((key.to_string(), vec![name]));
-        if let Some(action) = def.action.clone() {
-            self.window_actions.insert(key.to_string(), action);
-        }
-        self.now_display();
-        Some(def)
     }
 
     /// `add-image-to-exp-window` (the AGI image extension): create and display
@@ -4254,6 +4471,13 @@ impl Engine {
         end: (i64, i64),
         color: Option<&str>,
     ) {
+        if let Some(d) = self.window_line_defs.get_mut(key) {
+            d.start = start;
+            d.end = end;
+            if let Some(c) = color {
+                d.color = c.to_string();
+            }
+        }
         let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
             return;
         };
@@ -4279,6 +4503,14 @@ impl Engine {
 
     /// `modify-text-for-exp-window`: move the text item's features by delta.
     pub fn modify_window_text(&mut self, key: &str, x: Option<i64>, y: Option<i64>) {
+        if let Some(d) = self.window_text_defs.get_mut(key) {
+            if let Some(nx) = x {
+                d.x = nx;
+            }
+            if let Some(ny) = y {
+                d.y = ny;
+            }
+        }
         let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
             return;
         };
@@ -4305,6 +4537,23 @@ impl Engine {
         color: Option<&str>,
         font_size: Option<i64>,
     ) {
+        if let Some(d) = self.window_text_defs.get_mut(key) {
+            if let Some(t) = text {
+                d.text = t.to_string();
+            }
+            if let Some(nx) = x {
+                d.x = nx;
+            }
+            if let Some(ny) = y {
+                d.y = ny;
+            }
+            if let Some(c) = color {
+                d.color = c.to_string();
+            }
+            if let Some(f) = font_size {
+                d.font_size = f;
+            }
+        }
         let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
             return;
         };
@@ -4360,6 +4609,32 @@ impl Engine {
         color: Option<&str>,
         action: Option<(String, Vec<Json>)>,
     ) {
+        if let Some(d) = self.window_button_defs.get_mut(key) {
+            if let Some(t) = text {
+                d.text = t.to_string();
+            }
+            if let Some(nx) = x {
+                d.x = nx;
+            }
+            if let Some(ny) = y {
+                d.y = ny;
+            }
+            if let Some(w) = width {
+                d.width = w;
+            }
+            if let Some(h) = height {
+                d.height = h;
+            }
+            if let Some(c) = color {
+                d.color = c.to_string();
+            }
+            if let Some(a) = action.clone() {
+                d.action = Some(a);
+            }
+        }
+        if let Some(a) = action.clone() {
+            self.window_actions.insert(key.to_string(), a);
+        }
         let Some((_, names)) = self.window_items.iter().find(|(k, _)| k == key) else {
             return;
         };

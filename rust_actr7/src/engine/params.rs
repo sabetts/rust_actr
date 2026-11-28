@@ -41,6 +41,7 @@ pub fn sgp_support(key: &str) -> Option<SgpSupport> {
         ":NSJI" | ":OL" | ":OVERSTUFF-AURAL-LOCATION" | ":OVERSTUFF-VISUAL-LOCATION" => {
             SgpSupport::Both
         }
+        ":STABLE-LOC-NAMES" => SgpSupport::Both,
         ":PCT" | ":PPM" | ":PPM-HOOK" | ":RANDOMIZE-TIME" => SgpSupport::Both,
         ":RECORD-TICKS" | ":RIR" | ":RT" | ":SACT" => SgpSupport::Both,
         ":SE-INTERCEPT" | ":SE-SCALE" | ":SEED" | ":SIM-HOOK" => SgpSupport::Both,

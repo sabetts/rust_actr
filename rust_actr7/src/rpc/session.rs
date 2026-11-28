@@ -17,7 +17,7 @@ use super::remote_module::{self, ModuleHost};
 use crate::engine::module::{ChunkSpecTable, ModuleFactory, ModuleSet};
 use crate::engine::{
     DeviceSetup, Engine, EngineError, EventHook, EventView, HookValue, NewChunk, PpmHookFn,
-    PreResult, Prio, ProductionGraphMode, StepperSnapshot, TraceKind,
+    PreResult, Prio, ProductionGraphMode, StepperSnapshot, TraceKind, WindowItemDef,
 };
 use crate::json::Json;
 use crate::model::{self, ChunkDesc, Model, UserDefun};
@@ -246,8 +246,11 @@ pub const BUILTINS: &[&str] = &[
     "correlation",
     "mean-deviation",
     "clear-exp-window",
+    "create-text-for-exp-window",
     "add-text-to-exp-window",
+    "create-line-for-exp-window",
     "add-line-to-exp-window",
+    "create-button-for-exp-window",
     "add-button-to-exp-window",
     "add-image-to-exp-window",
     "create-image-for-exp-window",
@@ -2488,15 +2491,11 @@ impl Session {
         }
     }
 
-    /// Add one created image item to the current window and emit its display op
+    /// Add one created window item and emit its display op
     /// (`add-items-to-exp-window`). Returns false when the key is unknown or
     /// already displayed.
-    fn add_window_image_item(&mut self, key: &str, remote: &mut dyn Remote) -> bool {
-        let Some(def) = self
-            .engine
-            .as_mut()
-            .and_then(|e| e.add_created_window_image(key))
-        else {
+    fn add_window_item(&mut self, key: &str, remote: &mut dyn Remote) -> bool {
+        let Some(def) = self.engine.as_mut().and_then(|e| e.add_window_item(key)) else {
             return false;
         };
         let model = self.current_model.clone().unwrap_or_default();
@@ -2504,20 +2503,50 @@ impl Session {
         if let Some(win) = self.current_window_mut() {
             win.items.push(key.to_string());
         }
-        self.vwin_send_to(
-            &model,
-            &[
+        let op = match def {
+            WindowItemDef::Text(d) => vec![
+                Json::Str("text".into()),
+                Json::Str(title),
+                Json::Str(key.to_string()),
+                Json::Int(d.x),
+                Json::Int(d.y),
+                Json::Str(d.text),
+                Json::Str(d.color),
+                Json::Int(d.font_size),
+            ],
+            WindowItemDef::Button(d) => vec![
+                Json::Str("button".into()),
+                Json::Str(title),
+                Json::Str(key.to_string()),
+                Json::Int(d.x),
+                Json::Int(d.y),
+                Json::Int(d.width),
+                Json::Int(d.height),
+                Json::Str(d.text),
+                Json::Str(d.color),
+            ],
+            WindowItemDef::Line(d) => vec![
+                Json::Str("line".into()),
+                Json::Str(title),
+                Json::Str(key.to_string()),
+                Json::Int(d.start.0),
+                Json::Int(d.start.1),
+                Json::Int(d.end.0),
+                Json::Int(d.end.1),
+                Json::Str(d.color),
+            ],
+            WindowItemDef::Image(d) => vec![
                 Json::Str("image".into()),
                 Json::Str(title),
                 Json::Str(key.to_string()),
-                Json::Int(def.x),
-                Json::Int(def.y),
-                Json::Str(def.file),
-                Json::Int(def.width),
-                Json::Int(def.height),
+                Json::Int(d.x),
+                Json::Int(d.y),
+                Json::Str(d.file),
+                Json::Int(d.width),
+                Json::Int(d.height),
             ],
-            remote,
-        );
+        };
+        self.vwin_send_to(&model, &op, remote);
         true
     }
 
@@ -4549,7 +4578,7 @@ impl Session {
                 // session tracks display metadata and item ids.
                 self.close_model_window(&model, remote);
                 if let Some(eng) = &mut self.engine {
-                    eng.open_window(x, y);
+                    eng.open_window_live(x, y);
                 }
                 // `open-exp-window` builds a visible-virtual window when a
                 // client handler accepts it (`check`), else a headless one.
@@ -4668,7 +4697,7 @@ impl Session {
                 }
                 Ok(vec![Json::Null])
             }
-            "add-text-to-exp-window" => {
+            "create-text-for-exp-window" | "add-text-to-exp-window" => {
                 let text = args.get(1).and_then(|a| a.as_str()).unwrap_or("");
                 let opts = args.get(2);
                 let (x, y) = (opt_i(opts, "x", 0), opt_i(opts, "y", 0));
@@ -4678,96 +4707,41 @@ impl Session {
                 let key = self
                     .engine
                     .as_mut()
-                    .map(|e| e.add_window_text_styled(text, x, y, w, h, font, &color))
+                    .map(|e| e.create_window_text(text, x, y, w, h, font, &color))
                     .unwrap_or_default();
-                if !key.is_empty() {
-                    let model = self.current_model.clone().unwrap_or_default();
-                    let title = self.vwin_title();
-                    if let Some(win) = self.current_window_mut() {
-                        win.items.push(key.clone());
-                    }
-                    self.vwin_send_to(
-                        &model,
-                        &[
-                            Json::Str("text".into()),
-                            Json::Str(title),
-                            Json::Str(key.clone()),
-                            Json::Int(x),
-                            Json::Int(y),
-                            Json::Str(text.to_string()),
-                            Json::Str(color),
-                            Json::Int(font),
-                        ],
-                        remote,
-                    );
+                if name == "add-text-to-exp-window" && !key.is_empty() {
+                    self.add_window_item(&key, remote);
                 }
                 Ok(vec![Json::Str(key)])
             }
-            "add-line-to-exp-window" => {
+            "create-line-for-exp-window" | "add-line-to-exp-window" => {
                 let start = pair(args.get(1));
                 let end = pair(args.get(2));
                 let color = args.get(3).and_then(|a| a.as_str()).unwrap_or("black");
                 let key = self
                     .engine
                     .as_mut()
-                    .map(|e| e.add_window_line(start, end, color))
+                    .map(|e| e.create_window_line(start, end, color))
                     .unwrap_or_default();
-                if !key.is_empty() {
-                    let model = self.current_model.clone().unwrap_or_default();
-                    let title = self.vwin_title();
-                    if let Some(win) = self.current_window_mut() {
-                        win.items.push(key.clone());
-                    }
-                    self.vwin_send_to(
-                        &model,
-                        &[
-                            Json::Str("line".into()),
-                            Json::Str(title),
-                            Json::Str(key.clone()),
-                            Json::Int(start.0),
-                            Json::Int(start.1),
-                            Json::Int(end.0),
-                            Json::Int(end.1),
-                            Json::Str(color.to_string()),
-                        ],
-                        remote,
-                    );
+                if name == "add-line-to-exp-window" && !key.is_empty() {
+                    self.add_window_item(&key, remote);
                 }
                 Ok(vec![Json::Str(key)])
             }
-            "add-button-to-exp-window" => {
+            "create-button-for-exp-window" | "add-button-to-exp-window" => {
                 let opts = args.get(1);
                 let text = opt_str(opts, "text", "");
                 let (x, y) = (opt_i(opts, "x", 0), opt_i(opts, "y", 0));
-                let (w, h) = (opt_i(opts, "width", 75), opt_i(opts, "height", 20));
+                let (w, h) = (opt_i(opts, "width", 60), opt_i(opts, "height", 18));
                 let color = opt_str(opts, "color", "gray");
                 let action = parse_action(option(opts, "action"));
                 let key = self
                     .engine
                     .as_mut()
-                    .map(|e| e.add_window_button(&text, x, y, w, h, &color, action))
+                    .map(|e| e.create_window_button(&text, x, y, w, h, &color, action))
                     .unwrap_or_default();
-                if !key.is_empty() {
-                    let model = self.current_model.clone().unwrap_or_default();
-                    let title = self.vwin_title();
-                    if let Some(win) = self.current_window_mut() {
-                        win.items.push(key.clone());
-                    }
-                    self.vwin_send_to(
-                        &model,
-                        &[
-                            Json::Str("button".into()),
-                            Json::Str(title),
-                            Json::Str(key.clone()),
-                            Json::Int(x),
-                            Json::Int(y),
-                            Json::Int(w),
-                            Json::Int(h),
-                            Json::Str(text),
-                            Json::Str(color),
-                        ],
-                        remote,
-                    );
+                if name == "add-button-to-exp-window" && !key.is_empty() {
+                    self.add_window_item(&key, remote);
                 }
                 Ok(vec![Json::Str(key)])
             }
@@ -4790,7 +4764,7 @@ impl Session {
                     .map(|e| e.create_window_image(text, file, x, y, w, h, action))
                     .unwrap_or_default();
                 if name == "add-image-to-exp-window" && !key.is_empty() {
-                    self.add_window_image_item(&key, remote);
+                    self.add_window_item(&key, remote);
                 }
                 Ok(vec![Json::Str(key)])
             }
@@ -4799,9 +4773,7 @@ impl Session {
                     args[1.min(args.len())..].iter().map(json_to_text).collect();
                 let mut added = false;
                 for key in &keys {
-                    if self.add_window_image_item(key, remote) {
-                        added = true;
-                    }
+                    added |= self.add_window_item(key, remote);
                 }
                 Ok(vec![Json::Bool(added)])
             }
@@ -4872,6 +4844,7 @@ impl Session {
                     self.speech_models.insert(name);
                 }
                 if let Some(eng) = &mut self.engine {
+                    eng.install_window();
                     eng.set_speech_device(true);
                 }
                 Ok(vec![Json::Null])

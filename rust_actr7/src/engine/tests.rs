@@ -1037,6 +1037,105 @@ fn visual_location_request_matches_device_feature_slots() {
     assert!(!matches(vec![("WIDTH", Value::Int(27))]));
 }
 
+fn probe_engine() -> Engine {
+    let src = r#"
+(define-model probe)
+"#;
+    let model = crate::model::load_models_from_str(src)
+        .unwrap()
+        .into_iter()
+        .next()
+        .unwrap();
+    Engine::new(model, (100, 0), 10.0, DeviceSetup::default()).unwrap()
+}
+
+fn feature_name_for(e: &Engine, value: &str) -> String {
+    e.features
+        .iter()
+        .find(|f| f.value == value)
+        .map(|f| f.name.clone())
+        .unwrap_or_else(|| panic!("no feature for {value}"))
+}
+
+#[test]
+fn preinstall_window_items_materialize_in_subview_order() {
+    let mut e = probe_engine();
+    e.open_window_live(300, 300);
+    let a = e.create_window_text("A", 150, 100, 75, 20, 12, "black");
+    let b = e.create_window_text("B", 75, 100, 75, 20, 12, "black");
+    let c = e.create_window_text("C", 225, 100, 75, 20, 12, "black");
+    let d = e.create_window_text("D", 125, 100, 75, 20, 12, "black");
+    assert!(e.add_window_item(&a).is_some());
+    assert!(e.add_window_item(&b).is_some());
+    assert!(e.add_window_item(&c).is_some());
+    assert!(e.add_window_item(&d).is_some());
+    assert!(
+        e.features.is_empty(),
+        "pre-install adds must not create features"
+    );
+
+    e.install_window();
+
+    assert_eq!(feature_name_for(&e, "B"), "VISUAL-LOCATION0");
+    assert_eq!(feature_name_for(&e, "D"), "VISUAL-LOCATION1");
+    assert_eq!(feature_name_for(&e, "A"), "VISUAL-LOCATION2");
+    assert_eq!(feature_name_for(&e, "C"), "VISUAL-LOCATION3");
+}
+
+#[test]
+fn preinstall_window_items_keep_add_order_when_stable_names_nil() {
+    let src = r#"
+(define-model probe
+  (sgp :stable-loc-names nil))
+"#;
+    let model = crate::model::load_models_from_str(src)
+        .unwrap()
+        .into_iter()
+        .next()
+        .unwrap();
+    let mut e = Engine::new(model, (100, 0), 10.0, DeviceSetup::default()).unwrap();
+    e.open_window_live(300, 300);
+    let a = e.create_window_text("A", 150, 100, 75, 20, 12, "black");
+    let b = e.create_window_text("B", 75, 100, 75, 20, 12, "black");
+    e.add_window_item(&a);
+    e.add_window_item(&b);
+    e.install_window();
+
+    assert_eq!(feature_name_for(&e, "A"), "VISUAL-LOCATION0");
+    assert_eq!(feature_name_for(&e, "B"), "VISUAL-LOCATION1");
+}
+
+#[test]
+fn postinstall_window_items_keep_add_order() {
+    let mut e = probe_engine();
+    e.open_window_live(300, 300);
+    e.install_window();
+
+    let a = e.create_window_text("A", 150, 100, 75, 20, 12, "black");
+    let b = e.create_window_text("B", 75, 100, 75, 20, 12, "black");
+    e.add_window_item(&a);
+    e.add_window_item(&b);
+
+    assert_eq!(feature_name_for(&e, "A"), "VISUAL-LOCATION0");
+    assert_eq!(feature_name_for(&e, "B"), "VISUAL-LOCATION1");
+}
+
+#[test]
+fn created_item_is_invisible_until_added_and_can_be_readded() {
+    let mut e = probe_engine();
+    e.open_window_live(300, 300);
+    let key = e.create_window_text("A", 100, 100, 75, 20, 12, "black");
+    assert!(e.features.is_empty());
+    assert!(e.add_window_item(&key).is_some());
+    e.install_window();
+    assert_eq!(feature_name_for(&e, "A"), "VISUAL-LOCATION0");
+
+    e.remove_window_items(&[key.clone()]);
+    assert!(e.features.is_empty());
+    assert!(e.add_window_item(&key).is_some());
+    assert_eq!(feature_name_for(&e, "A"), "VISUAL-LOCATION1");
+}
+
 #[test]
 fn same_time_window_ops_after_display_queue_a_new_wave() {
     let src = r#"

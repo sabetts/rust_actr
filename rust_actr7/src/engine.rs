@@ -586,6 +586,9 @@ struct Config {
     onset_span_ms: i64,
     dat_ms: i64,
     attention_ms: i64,
+    /// `:stable-loc-names` (`device-interface.lisp:910`, default t): sort a
+    /// virtual window's subviews at install so feature names line up.
+    stable_loc_names: bool,
     /// `:unstuff-visual-location` (`vision.lisp:3499`).
     unstuff_vl: UnstuffVl,
     /// `:overstuff-visual-location` (`vision.lisp:3504`, default nil): whether
@@ -1654,6 +1657,7 @@ impl Config {
             egs: sgp_single(&m.params, ":EGS")?.unwrap_or(0.0),
             dat_ms: (sgp_num(&m.params, ":DAT", 0.05)? * 1000.0).round() as i64,
             attention_ms: secs_to_ms(":VISUAL-ATTENTION-LATENCY", 0.085)?,
+            stable_loc_names: sgp_bool_opt(&m.params, ":STABLE-LOC-NAMES").unwrap_or(true),
             unstuff_vl,
             overstuff_visual: sgp_bool(&m.params, ":OVERSTUFF-VISUAL-LOCATION"),
             overstuff_aural: sgp_bool(&m.params, ":OVERSTUFF-AURAL-LOCATION"),
@@ -2678,6 +2682,46 @@ pub(crate) struct WindowImageDef {
     pub(crate) action: Option<(String, Vec<Json>)>,
 }
 
+/// A created-but-not-necessarily-added text item. Like the Lisp AGI tables,
+/// the definition lives until the window is replaced; `add-items-to-exp-window`
+/// turns it into visicon features.
+#[derive(Clone)]
+pub(crate) struct WindowTextDef {
+    pub(crate) text: String,
+    pub(crate) x: i64,
+    pub(crate) y: i64,
+    pub(crate) font_size: i64,
+    pub(crate) color: String,
+}
+
+#[derive(Clone)]
+pub(crate) struct WindowButtonDef {
+    pub(crate) text: String,
+    pub(crate) x: i64,
+    pub(crate) y: i64,
+    pub(crate) width: i64,
+    pub(crate) height: i64,
+    pub(crate) color: String,
+    pub(crate) action: Option<(String, Vec<Json>)>,
+}
+
+#[derive(Clone)]
+pub(crate) struct WindowLineDef {
+    pub(crate) start: (i64, i64),
+    pub(crate) end: (i64, i64),
+    pub(crate) color: String,
+}
+
+/// What a live window key refers to. `add-items-to-exp-window` needs the
+/// definition so it can emit the matching visible-window callback.
+#[derive(Clone)]
+pub(crate) enum WindowItemDef {
+    Text(WindowTextDef),
+    Button(WindowButtonDef),
+    Line(WindowLineDef),
+    Image(WindowImageDef),
+}
+
 pub struct Engine {
     model: Model,
     /// Custom modules, one instance per engine. `None` while a callback is
@@ -2886,11 +2930,23 @@ pub struct Engine {
     defer_display_at: Option<i64>,
     /// Live window items: item key -> the visicon feature names it created
     /// (`add-text-to-exp-window` etc.), for `remove-items-from-exp-window`.
+    /// An added-but-not-installed item has an empty name list until
+    /// `install-device` materializes the display.
     window_items: Vec<(String, Vec<String>)>,
+    /// Whether the live experiment window has been installed. Lisp creates
+    /// visicon features for pre-install items only when `install-device` runs,
+    /// sorted by `subview-sort`; items added afterwards materialize immediately
+    /// in add order.
+    window_installed: bool,
+    /// Created text/button/line items, keyed by the item key. Definitions
+    /// survive `clear-exp-window` and may be re-added.
+    window_text_defs: HashMap<String, WindowTextDef>,
+    window_button_defs: HashMap<String, WindowButtonDef>,
+    window_line_defs: HashMap<String, WindowLineDef>,
     /// Live window buttons' `:action` forms: item key -> (command, args).
     /// `add-button-to-exp-window` stores the action with the item; a click on
     /// the button queues it for the server to dispatch to the client
-    /// (`bst-button-pressed`). Only the RPC path populates this — the
+    /// (`bst-button-pressed`). Only the RPC path populates this - the
     /// scripted timeline replays the task's resulting window ops directly.
     window_actions: HashMap<String, (String, Vec<Json>)>,
     /// Created image items, including those not currently displayed.
@@ -3578,6 +3634,10 @@ impl Engine {
             display_queued_ms: None,
             defer_display_at: None,
             window_items: Vec::new(),
+            window_installed: true,
+            window_text_defs: HashMap::new(),
+            window_button_defs: HashMap::new(),
+            window_line_defs: HashMap::new(),
             window_actions: HashMap::new(),
             window_image_defs: HashMap::new(),
             pending_device_actions: Vec::new(),
