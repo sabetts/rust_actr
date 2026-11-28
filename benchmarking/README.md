@@ -118,9 +118,10 @@ scheduler events.
 These are existing models from `actr7.x`, driven through the same RPC command
 sequence their tutorial/test driver uses.  The sequence is defined once in
 `scenarios.py` and executes unchanged against Lisp, Rust, and the in-process
-binding.  Most are device-free; `real-bst-ppm` uses a virtual window, vision,
-and motor.  Its task helpers are loaded before the model so the Rust engine
-can resolve the model's `:sim-hook` and `imaginal-action` by name.
+binding.  The device and hook scenarios load task helpers before the model so
+the Rust engine can resolve `:sim-hook`, `imaginal-action`, and model-body
+`call-act-r-command` names.  `--parity` reduces the stimulus set for the
+work/trace checks while normal benchmark runs use the full tutorial set.
 
 | workload | model | scenario |
 |---|---|---|
@@ -169,9 +170,11 @@ python benchmarking/verify_scenarios.py --workload real-fan-no-pm
 ```
 
 `verify_scenarios.py` runs each scenario in Lisp and Rust and compares trial
-count, per-trial model time, and outcome.  All scenario workloads pass.
+count, per-trial model time, and outcome.  All scenarios pass except
+`real-sperling`, whose live text-window trace/model time still differs
+(PORTING-NOTES #380); its outcomes match.
 
-The device-heavy scenario also has a byte-exact model-trace gate:
+The parity-checked scenarios also have a byte-exact model-trace gate:
 
 ```sh
 python benchmarking/parity_scenarios.py --workload real-bst-ppm
@@ -179,10 +182,12 @@ python benchmarking/parity_scenarios.py --workload real-bst-ppm
 
 `parity_scenarios.py` runs the same seed and command sequence with `:v t` and
 compares the `model-trace` streams line for line (plus trial model times and
-outcomes).  The default gate covers `real-bst-ppm` (8,545 lines) and
-`real-siegler` (429 lines).  The other real scenarios still have known
+outcomes).  The default gate covers `real-bst-ppm` (8,545 lines), `real-categorize`
+(30), `real-demo2` (130), `real-onehit` (29), `real-paired` (89),
+`real-pm-issues` (74), and `real-siegler` (429).  The older
+`real-semantic`/`real-dynamic-compilation` scenarios still have known
 trace-formatting differences (warning placement and wrapped composition
-messages), so they are not in the default trace gate yet.
+messages), and `real-sperling` is a known vision-order follow-up.
 
 ## Methodology and caveats
 
@@ -298,6 +303,13 @@ benchmarking/
   workloads.py       # workload registry (synthetic + real scenarios)
   scenarios.py       # real-model RPC command sequences
   bst_ppm.py         # live building-sticks task (window, buttons, helpers)
+  categorize.py      # categorization task
+  demo2.py           # letter-recognition task
+  onehit.py          # one-hit blackjack task
+  paired.py          # paired-associate experiment
+  pm_issues.py       # perceptual-motor issues task
+  siegler.py         # addition / vocal-response task
+  sperling.py        # Sperling partial-report task
   harness.py         # Lisp/Rust server lifecycle + subprocess plumbing
   report.py          # table formatting
   gen_models.py      # generated large-DM models + clear-user-models sidecar
