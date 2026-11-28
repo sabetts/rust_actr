@@ -24,7 +24,7 @@ changes.
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
 `cargo test` passed (`129` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 16 differential cases pass with
+failed, `8` ignored model cases); all 20 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
@@ -63,13 +63,22 @@ DIFF-OK probe-audio-stack
 DIFF-OK probe-audio-trace
 DIFF-OK probe-compile-utility
 DIFF-OK probe-imaginal-indirect
+DIFF-OK probe-live-text-array
+DIFF-OK probe-motor-overlap
+DIFF-OK probe-multi-model-params
 DIFF-OK probe-retrieval-lifecycle
 DIFF-OK probe-run-control
 DIFF-OK probe-runtime-defs
-DIFF-OK probe-motor-overlap
-DIFF-OK probe-multi-model-params
+DIFF-OK probe-scheduled-window
+DIFF-OK probe-sim-hook-command
 DIFF-OK probe-vision-mutation
+DIFF-OK probe-window-keypress
 ```
+
+The four newest probes pin behaviors exposed by the tutorial benchmark:
+live `output-key` callback timing, `schedule-event-relative :time-in-ms`,
+model-body `call-act-r-command` + `:sim-hook`, and live text-window feature
+layout.
 
 ## Commits relevant to this work
 
@@ -146,12 +155,16 @@ rust_actr7/fixtures/differential/
     probe-audio-trace/client.py
     probe-compile-utility/client.py
     probe-imaginal-indirect/client.py
+    probe-live-text-array/client.py
     probe-motor-overlap/client.py
     probe-multi-model-params/client.py
     probe-retrieval-lifecycle/client.py
     probe-run-control/client.py
     probe-runtime-defs/client.py
+    probe-scheduled-window/client.py
+    probe-sim-hook-command/client.py
     probe-vision-mutation/client.py
+    probe-window-keypress/client.py
   models/
     probe-activation-combo.lisp
     probe-audio-stack.lisp
@@ -163,7 +176,11 @@ rust_actr7/fixtures/differential/
     probe-retrieval-lifecycle.lisp
     probe-run-control.lisp
     probe-runtime-defs.lisp
+    probe-scheduled-window.lisp
+    probe-sim-hook-command.lisp
+    probe-sim-hook-command-helpers.lisp
     probe-vision-mutation.lisp
+    probe-window-keypress.lisp
 ```
 
 Project-authored probe models live in `differential/models/`; the vendored
