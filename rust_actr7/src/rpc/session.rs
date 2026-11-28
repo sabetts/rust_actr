@@ -6235,13 +6235,21 @@ impl Session {
             "schedule-event-now" => (now, args.first(), args.get(1)),
             _ => {
                 let t = args.first().and_then(|a| a.as_f64()).unwrap_or(0.0);
-                let ms = (t * 1000.0).round() as i64;
+                let options = args.get(2);
+                let time_in_ms = option(options, "time-in-ms")
+                    .map(|value| !matches!(value, Json::Bool(false) | Json::Null))
+                    .unwrap_or(false);
+                let ms = if time_in_ms {
+                    t.round() as i64
+                } else {
+                    (t * 1000.0).round() as i64
+                };
                 let at = if kind == "schedule-event-relative" {
                     now + ms
                 } else {
                     ms
                 };
-                (at, args.get(1), args.get(2))
+                (at, args.get(1), options)
             }
         };
         let Some(action) = action.and_then(|a| a.as_str()) else {

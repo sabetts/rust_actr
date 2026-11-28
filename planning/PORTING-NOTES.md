@@ -6679,3 +6679,16 @@ runs the monitor immediately (`vision.lisp`'s `proc-display` lands at 0.885).
 commands, the yielding run loop stops for them, and `RunStop::FiredCommand`
 lets the RPC server drain the monitor before the next event. Demo2's model
 time and trace now match Lisp.
+
+## 380. RPC schedule-event-relative honors :time-in-ms; Sperling vision order
+
+The Sperling task exposed that `schedule-event-relative` ignored its
+`:time-in-ms` option on the Rust RPC path: a 1000 ms clear delay was treated
+as 1000 seconds, so the display never cleared during the run. `schedule_event_cmd`
+now uses the option when converting the delay.
+
+Sperling is now a full benchmark workload. Its live text-window trace still
+differs from Lisp: the auto-stuffed visual location is `VISUAL-LOCATION1` in
+Lisp and `VISUAL-LOCATION4` in Rust, and trial model time differs by about
+150 ms while outcomes match. This is a vision feature-order/selection follow-up,
+so Sperling is not yet in the default byte-exact trace gate.
