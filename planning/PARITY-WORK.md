@@ -24,7 +24,7 @@ changes.
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
 `cargo test` passed (`169` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 24 differential cases pass with
+failed, `8` ignored model cases); all 25 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
@@ -67,6 +67,7 @@ DIFF-OK probe-create-window-items
 DIFF-OK probe-live-text-array
 DIFF-OK probe-live-text-before-install
 DIFF-OK probe-modify-window-items
+DIFF-OK probe-mouse-click
 DIFF-OK probe-motor-overlap
 DIFF-OK probe-multi-model-params
 DIFF-OK probe-retrieval-lifecycle
@@ -175,6 +176,7 @@ rust_actr7/fixtures/differential/
     probe-audio-trace.lisp
     probe-compile-utility.lisp
     probe-imaginal-indirect.lisp
+    probe-mouse-click.lisp
     probe-motor-overlap.lisp
     probe-multi-model-params.lisp
     probe-retrieval-lifecycle.lisp

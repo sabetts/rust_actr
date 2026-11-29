@@ -67,11 +67,19 @@ python rust_actr7\fixtures\differential\run_cases.py --server both --isolate --c
 
 Decision tree:
 
-- Both callbacks fire at the same model time: only the model was missing
-  `:needs-mouse t`; integrate the trial.
-- Lisp fires and Rust does not: add real Rust `:needs-mouse` support.
-- Both fire but timings differ: compare cursor initialization, hand position,
-  and punch/click completion.
+**Result (current).** `probe-mouse-click` passes with `:needs-mouse t`:
+both engines print `CLICK b <same model time>` and finish at the same model
+time. The callback and cursor setup were the original functional blockers.
+
+However, integrating the click trial into `full-stack-battery` still fails the
+model-trace gate. At high detail Lisp has one extra
+`CONFLICT-RESOLUTION` immediately after the `MOUSE click-mouse` notification
+(`0.863`), while Rust does not. The callback time itself matches (`0.953`).
+This is a separate base-module notification/conflict event difference, not a
+cursor or `:needs-mouse` failure.
+
+Current status: `probe-mouse-click` is green and committed; full-stack remains
+keyboard-only until the extra conflict event is understood.
 
 If Rust needs the parameter, the likely files are:
 
@@ -91,10 +99,16 @@ cargo test --manifest-path rust_actr7/Cargo.toml
 `real-bst-ppm` also sets `:needs-mouse t`, so it is the canary for changing
 cursor initialization.
 
-**Integration if green.** Put `click` first in `full_stack.py`, build a
-button-only display at block start, click it, then add the visual text target
-for the later `visual` trial. Do not call `clear-exp-window` between trials.
-Update `planning/FULL-STACK-MODEL.md` to remove the mouse deferral.
+**Integration status: blocked on the extra conflict event.** The attempted
+integration put `click` first in `full_stack.py`, built a button-only display
+at block start, and added the visual text target afterward without clearing.
+The click itself works, but the trace diverges at the extra Lisp
+`CONFLICT-RESOLUTION` after `MOUSE click-mouse`.
+
+Next step for this thread: inspect the Lisp `handle-simple-command-request` /
+`notify-motor-device` path for `click-mouse` and decide whether Rust must
+schedule an equivalent conflict event. Regression-check `real-bst-ppm`, which
+also clicks with `:needs-mouse t`, before integrating the battery trial.
 
 ### 2. Blending candidate and noise order
 
