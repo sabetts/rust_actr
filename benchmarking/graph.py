@@ -587,7 +587,7 @@ def _scale_chart(
 ) -> str:
     buttons = []
     variants = []
-    for scale in ("log", "linear"):
+    for scale in ("linear", "log"):
         active = "active" if scale == default else ""
         pressed = "true" if scale == default else "false"
         buttons.append(
@@ -999,7 +999,10 @@ def generate(
             "</div>",
             "</div>",
             '<div class="card"><h2>Native per-trial latency</h2>',
-            '<p>P50 and P95 trial-run wall time for the native pair.</p>',
+            "<p>P50 is the median trial-run time: half of trials were faster and half slower.</p>"
+            "<p>P95 is the 95th percentile: 95% of trials were at or below this time, showing "
+            "tail latency. Each sample measures the trial's model run call, excluding reset, "
+            "setup, and post-run handling.</p>",
             _scale_chart(svg, "native-latency", "Native per-trial latency chart"),
             _details_table(latency_table),
             "</div>",
