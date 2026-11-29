@@ -391,7 +391,7 @@ def _speedup_chart(
                               f"{value:.2f}x", 10, anchor=anchor,
                               fill="#344054"))
 
-    legend = [("faster than base", color_positive), ("slower than base", color_negative)]
+    legend = [("faster than Lisp", color_positive), ("slower than Lisp", color_negative)]
     return _chart_frame(title, subtitle, width, int(height), body, legend)
 
 
@@ -868,7 +868,7 @@ def generate(
     )
     add_time(
         "times-full",
-        "Full scenario: all four engines",
+        "Full scenario",
         "includes reset, setup, run, and outcome handling.",
         full_groups,
         combined_series,
@@ -876,16 +876,16 @@ def generate(
     )
     add_time(
         "times-run",
-        "Run phase: all four engines",
-        "RPC pair first, then native pair; sum of run calls only.",
+        "Run phase",
+        "Sum of run calls only.",
         run_groups,
         combined_series,
     )
     add(
         "rpc-speedup",
         _speedup_chart(
-            "RPC pair: full-scenario speedup",
-            "Lisp RPC time divided by Rust RPC time. Right of 1.0 means Rust is faster.",
+            "RPC full-scenario comparison",
+            "Lisp RPC time divided by Rust RPC time.",
             _pair_speedups(data, rpc, "times_ns"),
             rpc["other_color"],
             rpc["base_color"],
@@ -894,8 +894,8 @@ def generate(
     add(
         "native-speedup",
         _speedup_chart(
-            "Native pair: full-scenario speedup",
-            "Lisp-native time divided by Rust-Python time. Right of 1.0 means Rust-Python is faster.",
+            "Native full-scenario comparison",
+            "Lisp-native time divided by Rust-Python time.",
             _pair_speedups(data, native, "times_ns"),
             native["other_color"],
             native["base_color"],
@@ -956,9 +956,9 @@ def generate(
 
     html_parts.extend(
         [
-            '<div class="card"><h2>Real-model time comparison</h2>',
-            '<p>Bars are ordered as <strong>Lisp RPC, Rust RPC, Lisp native, Rust Python</strong>. '
-            "Switch between full-scenario and run-phase views below.</p>",
+            '<div class="card"><h2>Scenario Time Comparison</h2>',
+            "<p>Scenarios are end-to-end tasks including ACT-R tutorials, "
+            "test tasks, and a full-stack multimodal battery.</p>",
             '<div class="time-tabs">',
             '<div class="tabs" role="tablist" aria-label="Time comparison view">',
             '<button type="button" class="tab-button active" data-tab="full" role="tab" '
@@ -978,12 +978,9 @@ def generate(
             "</div>",
             "</div>",
             "</div>",
-            '<div class="card"><h2>Paired speedups</h2>',
-            '<p>Ratios are base time divided by comparison time. Values above 1.00x mean the '
-            "comparison engine is faster.</p>",
-            '<h3>RPC pair: Lisp vs Rust</h3>',
+            '<div class="card"><h2>Relative Speed Comparison</h2>',
+            "<p>Values above 1.00x mean Rust is faster.</p>",
             inline_svg("rpc-speedup", "RPC speedup chart"),
-            '<h3>Native pair: Lisp-native vs Rust-Python</h3>',
             inline_svg("native-speedup", "Native speedup chart"),
             "</div>",
             '<div class="card"><h2>Native per-trial latency</h2>',
