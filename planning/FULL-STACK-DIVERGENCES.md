@@ -105,6 +105,13 @@ at block start, and added the visual text target afterward without clearing.
 The click itself works, but the trace diverges at the extra Lisp
 `CONFLICT-RESOLUTION` after `MOUSE click-mouse`.
 
+Further isolation: the minimal probe reproduces the extra conflict even when
+the button has no action and no task callback, so it is not the callback's
+command. Adding `:ul t`, `:egs`, or `:show-focus t` does not remove it. The
+extra line appears with the `MOUSE click-mouse` notification itself. A global
+Rust conflict fix broke `real-bst-ppm`, which does not show the extra line in
+its normal trace, so the trigger is contextual, not simply every click.
+
 An attempted fix added a `CONFLICT-RESOLUTION` after every
 `ZzMouseNotify` for `CLICK-MOUSE`. It did not match Lisp: `real-bst-ppm`
 failed at trace line 94 (`VISION visicon-update` vs the added
