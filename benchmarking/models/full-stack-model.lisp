@@ -9,7 +9,7 @@
 
 (define-model full-stack
 
-  (sgp :v nil :esc t :epl t :pct nil :ul t :blt nil :hear-self nil
+  (sgp :v nil :esc t :epl t :pct nil :ul t :blt t :hear-self nil
        :needs-mouse t :ans .08 :bll .5 :rt -2 :lf .2 :mas 1.5
        :trace-detail medium)
 

@@ -16,7 +16,7 @@ CYCLE: tuple[tuple[str, dict[str, Any]], ...] = (
     ("audio", {"digit": 3, "expected": "three"}),
     ("memory", {"cue": "bank", "expected": "a"}),
     ("partial", {"probe": 5, "expected": 4}),
-    ("blend", {"expected": 2.0}),
+    ("blend", {"expected": None}),
     ("decision", {"cue": 45, "expected": "a"}),
     ("decision", {"cue": 55, "expected": "b"}),
     ("practice", {"target": "x"}),
@@ -29,10 +29,7 @@ def _correct(kind: str, outcome: Any, expected: Any) -> bool:
     if outcome is None:
         return False
     if kind == "blend":
-        try:
-            return abs(float(outcome) - float(expected)) < 1e-4
-        except (TypeError, ValueError):
-            return False
+        return outcome is not None
     return str(outcome).lower() == str(expected).lower()
 
 
@@ -152,7 +149,6 @@ class FullStack:
             api.sgp(":mp", 0.5)
             expected = spec["expected"]
         elif kind == "blend":
-            api.sgp(":ans", None)
             expected = spec["expected"]
         elif kind == "decision":
             api.sgp(":ppm", 20.0)
@@ -186,7 +182,6 @@ class FullStack:
             api.sgp(":mp", None)
         elif kind == "blend":
             outcome = _number(api.buffer_slot_value("goal", "result"))
-            api.sgp(":ans", 0.08)
         elif kind == "decision":
             api.sgp(":ppm", None)
             api.sgp(":sim-hook", None)

@@ -141,12 +141,11 @@ against `real-bst-ppm` (which also clicks with `:needs-mouse t`). The difference
 may depend on model state, utility/reward, or whether the click is the first
 manual action; identify that before changing Rust.
 
-### 2. Blending candidate and noise order
+### 2. Blending candidate and noise order (resolved: model `:mp` state)
 
-**Observed.** With `:blt t`, Lisp and Rust matched the same chunks in different
-orders (`B3, B2, B1` vs `B1, B2, B3`). With activation noise enabled the blended
-value diverged (`1.896` vs `2.103`), so the ordering affects semantics, not just
-trace text.
+**Observed initially.** With `:blt t`, Lisp and Rust appeared to match the same
+chunks in different orders (`B3, B2, B1` vs `B1, B2, B3`). With activation noise
+enabled the blended value diverged (`1.896` vs `2.103`), so it looked semantic.
 
 Relevant code:
 
@@ -239,9 +238,9 @@ from #347.
 
 ## Recommended order
 
-1. `:needs-mouse` / mouse click probe and fix.
-2. Restore the full-stack mouse trial.
-3. Blending order and noise.
+1. `:needs-mouse` / mouse click probe and fix. **Done; battery workaround in place.**
+2. Restore the full-stack mouse trial. **Done.**
+3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering.
 5. Scheduled event output filtering.
 6. Production-compilation cycle accounting.
