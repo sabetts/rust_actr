@@ -221,16 +221,16 @@ across trial boundaries.
 
 Current workaround: one cycle only.
 
-Next step: add `probe-compilation-cycle` that runs the same two-production
-chain twice without reset, with `:pct t`, then compares:
+`probe-compilation-cycle` now runs a two-production chain repeatedly without a
+reset. The simple chain compiles and fires identically with `:pct t` disabled;
+the probe is in the differential corpus. It does not reproduce the full-stack
+multi-cycle divergence, which now first differs on visual feature numbering
+(`VISUAL-LOCATION2` vs `VISUAL-LOCATION0`) during the second click trial.
 
-- generated production names and bodies
-- `all_productions`
-- utility/noise draws
-- the first fired compiled production
-
-Inspect `rust_actr7/src/engine/compilation.rs` and the duplicate-detection path
-from #347.
+The full-stack battery therefore stays one cycle. The next useful probe is a
+full-stack-specific two-cycle trace comparison; `:pct t` detailed output still
+has the known multi-line formatting difference, so use `:pct nil` and compare
+fired production names plus visual feature counters.
 
 ## Not divergences
 

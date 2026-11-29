@@ -24,7 +24,7 @@ changes.
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
 `cargo test` passed (`169` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 28 differential cases pass with
+failed, `8` ignored model cases); all 29 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
