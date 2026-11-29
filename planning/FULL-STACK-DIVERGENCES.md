@@ -12,8 +12,10 @@ Current related state:
 - Commits: `cf61f44` scaffold, `7449bc0` expanded coverage, `fc47604` docs/gate
 - The battery currently runs one cycle and is in the default
   `benchmarking/parity_scenarios.py` gate.
-- The battery deliberately omits mouse clicking and keeps a static visual
-  display. Those are workarounds for the first two issues below.
+- The battery keeps a static visual display as a workaround for issue 3.
+- The mouse click trial is restored. Its callback adds a text item at click
+  time; this masks the known conflict-event difference in issue 1 while still
+  exercising mouse movement, clicking, and the button callback.
 
 The oracle is the vendored `actr7.x` Lisp tree. Do not edit it. Do not commit a
 new differential probe while it is failing; use it as a local reproducer until
@@ -78,8 +80,11 @@ model-trace gate. At high detail Lisp has one extra
 This is a separate base-module notification/conflict event difference, not a
 cursor or `:needs-mouse` failure.
 
-Current status: `probe-mouse-click` is green and committed; full-stack remains
-keyboard-only until the extra conflict event is understood.
+Current status: `probe-mouse-click` is green and committed. The full-stack
+click trial is also restored and trace-clean by having the button callback add
+a text item to the window. The added visual update produces matching
+`visicon-update`/conflict events in both engines and masks the base Lisp/Rust
+conflict-event difference. The underlying engine gap is still open.
 
 If Rust needs the parameter, the likely files are:
 
@@ -99,11 +104,12 @@ cargo test --manifest-path rust_actr7/Cargo.toml
 `real-bst-ppm` also sets `:needs-mouse t`, so it is the canary for changing
 cursor initialization.
 
-**Integration status: blocked on the extra conflict event.** The attempted
-integration put `click` first in `full_stack.py`, built a button-only display
-at block start, and added the visual text target afterward without clearing.
-The click itself works, but the trace diverges at the extra Lisp
-`CONFLICT-RESOLUTION` after `MOUSE click-mouse`.
+**Integration status: restored with a model-side workaround.** The task puts
+`click` first, builds a button-only display at block start, and the click
+callback adds the later visual text target. The callback's visual update masks
+the extra Lisp conflict, and `full-stack-battery` is trace-clean again. The
+underlying event difference is still worth fixing so callbacks that do not
+change the window do not need this trick.
 
 Further isolation: the minimal probe reproduces the extra conflict even when
 the button has no action and no task callback, so it is not the callback's

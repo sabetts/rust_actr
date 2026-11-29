@@ -14,7 +14,7 @@ Files:
 
 ## Design
 
-One block resets once, then runs one cycle of eight trials without resetting.
+One block resets once, then runs one cycle of nine trials without resetting.
 The task runner owns the window, sounds, deadlines, responses, reward calls,
 and trial sequencing. The model owns buffers, productions, DM, subsymbolic
 parameters, utility learning, and compilation.
@@ -26,6 +26,7 @@ workload uses `repeats=1`, `warmup=0`.
 
 | Trial | Engine surface |
 |---|---|
+| `click` | Window button, visual-location, move-attention, cursor movement, `click-mouse`, button callback |
 | `visual` | Text window, visual-location, move-attention, manual `press-key`, scheduled deadline |
 | `audio` | Digit sound, aural-location/aural, retrieval, vocal `speak` |
 | `memory` | Paired-associate retrieval, spreading activation, imaginal, manual key response |
@@ -41,6 +42,8 @@ workload uses `repeats=1`, `warmup=0`.
 | Goal buffer, retrieval, imaginal | memory, partial, practice |
 | Vision: text/location/attention | visual |
 | Manual: keypress | visual, memory, decision, practice |
+| Manual: mouse cursor/click | click |
+| Window button callback | click |
 | Audio: digit/location/attention | audio |
 | Vocal: speak | audio |
 | Window and scheduled timing | visual deadline via `run-full-time` |
@@ -56,10 +59,10 @@ workload uses `repeats=1`, `warmup=0`.
 
 ## Deliberate limits
 
-- Mouse/window button clicking was prototyped and removed from the parity
-  battery: Lisp and Rust differed by roughly 224 ms in manual click completion,
-  and the first trace divergence was before any semantic difference. Keyboard
-  manual actions cover the manual module for now.
+- The click callback adds a text item to the window. This is deliberate: it
+  gives both engines a matching visual update at click time and masks a known
+  base-module conflict-event difference. The click itself, callback, and model
+  time match; see `planning/FULL-STACK-DIVERGENCES.md`.
 - `:pct nil` suppresses production-compilation detail. Compilation still runs
   and is exercised by the practice chain, but the detailed `(P NAME ...)`
   message wrapping is a known Lisp/Rust trace-format difference.
