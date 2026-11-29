@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT-R benchmark comparison</title>
+<style>
+:root {
+  --ink: #172033;
+  --muted: #5d6677;
+  --line: #d9dee8;
+  --soft: #f3f5f9;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #eef1f6;
+  color: var(--ink);
+  font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 28px 22px 60px; }
+h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.02em; }
+h2 { margin: 0 0 8px; font-size: 21px; }
+h3 { margin: 0 0 6px; font-size: 16px; }
+p { margin: 6px 0; color: var(--muted); }
+.card {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px; margin: 18px 0; box-shadow: 0 1px 2px rgba(20, 30, 50, .04);
+}
+.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); }
+.meta strong { color: var(--ink); font-weight: 600; }
+.chart { width: 100%; height: auto; display: block; margin-top: 8px; }
+.svg-wrap svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.chart-block { margin-top: 8px; }
+.scale-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.scale-toggle button { border: 0; background: var(--paper); color: var(--muted); padding: 4px 11px; font: inherit; font-size: 12px; cursor: pointer; }
+.scale-toggle button + button { border-left: 1px solid var(--line); }
+.scale-toggle button.active { background: var(--ink); color: var(--paper); }
+.svg-variant[hidden] { display: none; }
+details.values { margin-top: 8px; }
+details.values summary { font-size: 12px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 10px; }
+.tab-button { border: 0; background: transparent; padding: 8px 13px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; font: inherit; }
+.tab-button.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.tab-panel[hidden] { display: none; }
+.note { font-size: 12px; color: var(--muted); }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; background: var(--soft); }
+code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12px; }
+.swatch { width: 10px; height: 10px; display: inline-block; border-radius: 2px; margin-right: 5px; }
+</style></head><body><main>
+<h1>ACT-R benchmark comparison</h1>
+<p>Four engines are shown together in the time charts, grouped by RPC pair and native pair. Use the scale control on each time chart to switch between log and linear axes.</p>
+<div class="meta"><span><strong>Run:</strong> 2026-11-29T23:51:29.068431+00:00</span><span><strong>Commit:</strong> 09869ec</span><span><strong>Platform:</strong> Linux-7.2.15-200.fc44.x86_64-x86_64-with-glibc2.43</span><span><strong>CPU:</strong> AMD Ryzen AI 7 350 w/ Radeon 860M</span><span><strong>SBCL:</strong> SBCL 2.6.9-1.fc44</span><span><strong>rustc:</strong> rustc 1.99.1 (58cf8f9c3 2026-10-13)</span><span><strong>Python:</strong> 3.14.6</span></div>
+<div class="card"><h2>Engine feature workloads</h2>
+<p>The engine workloads are controlled kernel microbenchmarks with fixed event counts covering production firing, retrieval, declarative-memory scans, and partial matching.</p>
+<div class="chart-block" data-chart="engine-features"><div class="scale-toggle" role="group" aria-label="Time scale"><button type="button" data-scale="linear" class="active" aria-pressed="true">Linear</button><button type="button" data-scale="log" class="" aria-pressed="false">Log</button></div><div class="svg-variant" data-scale="linear"><div class="svg-wrap" role="img" aria-label="Engine feature workload chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 491" width="1080" height="491" role="img">
+<rect width="1080" height="491" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Engine Features</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Median wall time per workload. Linear scale.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">lisp</text>
+<rect x="114" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">rust</text>
+<rect x="204" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="219.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">python</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.00</text>
+<line x1="416.0" y1="82.0" x2="416.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="416.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">419</text>
+<line x1="600.0" y1="82.0" x2="600.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="600.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">838</text>
+<line x1="784.0" y1="82.0" x2="784.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="784.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1,257</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1,676</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="433.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="477.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="126.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">production-loop</text>
+<rect x="232.0" y="94.0" width="82.9" height="15.0" rx="2" fill="#d97706"><title>lisp: 189 ms</title></rect>
+<text x="319.9" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">189 ms</text>
+<rect x="232.0" y="113.0" width="30.4" height="15.0" rx="2" fill="#2563eb"><title>rust: 69.2 ms</title></rect>
+<text x="267.4" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">69.2 ms</text>
+<rect x="232.0" y="132.0" width="30.6" height="15.0" rx="2" fill="#7c3aed"><title>python: 69.7 ms</title></rect>
+<text x="267.6" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">69.7 ms</text>
+<text x="220.0" y="195.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">retrieval-loop</text>
+<rect x="232.0" y="163.0" width="56.3" height="15.0" rx="2" fill="#d97706"><title>lisp: 128 ms</title></rect>
+<text x="293.3" y="175.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">128 ms</text>
+<rect x="232.0" y="182.0" width="34.1" height="15.0" rx="2" fill="#2563eb"><title>rust: 77.6 ms</title></rect>
+<text x="271.1" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">77.6 ms</text>
+<rect x="232.0" y="201.0" width="34.1" height="15.0" rx="2" fill="#7c3aed"><title>python: 77.6 ms</title></rect>
+<text x="271.1" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">77.6 ms</text>
+<text x="220.0" y="264.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">dm-scan-200</text>
+<rect x="232.0" y="232.0" width="93.9" height="15.0" rx="2" fill="#d97706"><title>lisp: 214 ms</title></rect>
+<text x="330.9" y="244.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">214 ms</text>
+<rect x="232.0" y="251.0" width="15.1" height="15.0" rx="2" fill="#2563eb"><title>rust: 34.3 ms</title></rect>
+<text x="252.1" y="263.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">34.3 ms</text>
+<rect x="232.0" y="270.0" width="17.7" height="15.0" rx="2" fill="#7c3aed"><title>python: 40.3 ms</title></rect>
+<text x="254.7" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">40.3 ms</text>
+<text x="220.0" y="333.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">dm-scan-2000</text>
+<rect x="232.0" y="301.0" width="657.1" height="15.0" rx="2" fill="#d97706"><title>lisp: 1,497 ms</title></rect>
+<text x="894.1" y="313.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1,497 ms</text>
+<rect x="232.0" y="320.0" width="50.5" height="15.0" rx="2" fill="#2563eb"><title>rust: 115 ms</title></rect>
+<text x="287.5" y="332.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">115 ms</text>
+<rect x="232.0" y="339.0" width="44.5" height="15.0" rx="2" fill="#7c3aed"><title>python: 101 ms</title></rect>
+<text x="281.5" y="351.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">101 ms</text>
+<text x="220.0" y="402.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">partial-matching-2000</text>
+<rect x="232.0" y="370.0" width="274.8" height="15.0" rx="2" fill="#d97706"><title>lisp: 626 ms</title></rect>
+<text x="511.8" y="382.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">626 ms</text>
+<rect x="232.0" y="389.0" width="29.8" height="15.0" rx="2" fill="#2563eb"><title>rust: 67.9 ms</title></rect>
+<text x="266.8" y="401.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">67.9 ms</text>
+<rect x="232.0" y="408.0" width="29.4" height="15.0" rx="2" fill="#7c3aed"><title>python: 67.1 ms</title></rect>
+<text x="266.4" y="420.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">67.1 ms</text>
+</svg></div></div><div class="svg-variant" data-scale="log" hidden><div class="svg-wrap" role="img" aria-label="Engine feature workload chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 491" width="1080" height="491" role="img">
+<rect width="1080" height="491" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Engine Features</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Median wall time per workload. Log scale.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">lisp</text>
+<rect x="114" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">rust</text>
+<rect x="204" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="219.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">python</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">10.0</text>
+<line x1="477.3" y1="82.0" x2="477.3" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="477.3" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">100</text>
+<line x1="722.7" y1="82.0" x2="722.7" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="722.7" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1,000</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="433.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="453.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">10,000</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="433.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="477.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="126.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">production-loop</text>
+<rect x="232.0" y="94.0" width="313.0" height="15.0" rx="2" fill="#d97706"><title>lisp: 189 ms</title></rect>
+<text x="550.0" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">189 ms</text>
+<rect x="232.0" y="113.0" width="206.1" height="15.0" rx="2" fill="#2563eb"><title>rust: 69.2 ms</title></rect>
+<text x="443.1" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">69.2 ms</text>
+<rect x="232.0" y="132.0" width="206.9" height="15.0" rx="2" fill="#7c3aed"><title>python: 69.7 ms</title></rect>
+<text x="443.9" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">69.7 ms</text>
+<text x="220.0" y="195.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">retrieval-loop</text>
+<rect x="232.0" y="163.0" width="271.8" height="15.0" rx="2" fill="#d97706"><title>lisp: 128 ms</title></rect>
+<text x="508.8" y="175.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">128 ms</text>
+<rect x="232.0" y="182.0" width="218.4" height="15.0" rx="2" fill="#2563eb"><title>rust: 77.6 ms</title></rect>
+<text x="455.4" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">77.6 ms</text>
+<rect x="232.0" y="201.0" width="218.4" height="15.0" rx="2" fill="#7c3aed"><title>python: 77.6 ms</title></rect>
+<text x="455.4" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">77.6 ms</text>
+<text x="220.0" y="264.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">dm-scan-200</text>
+<rect x="232.0" y="232.0" width="326.4" height="15.0" rx="2" fill="#d97706"><title>lisp: 214 ms</title></rect>
+<text x="563.4" y="244.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">214 ms</text>
+<rect x="232.0" y="251.0" width="131.5" height="15.0" rx="2" fill="#2563eb"><title>rust: 34.3 ms</title></rect>
+<text x="368.5" y="263.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">34.3 ms</text>
+<rect x="232.0" y="270.0" width="148.5" height="15.0" rx="2" fill="#7c3aed"><title>python: 40.3 ms</title></rect>
+<text x="385.5" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">40.3 ms</text>
+<text x="220.0" y="333.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">dm-scan-2000</text>
+<rect x="232.0" y="301.0" width="533.6" height="15.0" rx="2" fill="#d97706"><title>lisp: 1,497 ms</title></rect>
+<text x="770.6" y="313.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1,497 ms</text>
+<rect x="232.0" y="320.0" width="260.3" height="15.0" rx="2" fill="#2563eb"><title>rust: 115 ms</title></rect>
+<text x="497.3" y="332.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">115 ms</text>
+<rect x="232.0" y="339.0" width="246.8" height="15.0" rx="2" fill="#7c3aed"><title>python: 101 ms</title></rect>
+<text x="483.8" y="351.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">101 ms</text>
+<text x="220.0" y="402.5" font-size="11" text-anchor="end" fill="#344054" font-weight="400">partial-matching-2000</text>
+<rect x="232.0" y="370.0" width="440.7" height="15.0" rx="2" fill="#d97706"><title>lisp: 626 ms</title></rect>
+<text x="677.7" y="382.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">626 ms</text>
+<rect x="232.0" y="389.0" width="204.1" height="15.0" rx="2" fill="#2563eb"><title>rust: 67.9 ms</title></rect>
+<text x="441.1" y="401.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">67.9 ms</text>
+<rect x="232.0" y="408.0" width="202.8" height="15.0" rx="2" fill="#7c3aed"><title>python: 67.1 ms</title></rect>
+<text x="439.8" y="420.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">67.1 ms</text>
+</svg></div></div></div>
+<details class="values"><summary>Show values</summary><table><thead><tr><th>workload</th><th>lisp</th><th>rust</th><th>python</th></tr></thead><tbody><tr><td>production-loop</td><td>189</td><td>69.2</td><td>69.7</td></tr><tr><td>retrieval-loop</td><td>128</td><td>77.6</td><td>77.6</td></tr><tr><td>dm-scan-200</td><td>214</td><td>34.3</td><td>40.3</td></tr><tr><td>dm-scan-2000</td><td>1,497</td><td>115</td><td>101</td></tr><tr><td>partial-matching-2000</td><td>626</td><td>67.9</td><td>67.1</td></tr></tbody></table></details>
+</div>
+<div class="card"><h2>Scenario Time Comparison</h2>
+<p>Scenarios are end-to-end tasks including ACT-R tutorials, test tasks, and a full-stack multimodal battery.</p>
+<div class="tab-group">
+<div class="tabs" role="tablist" aria-label="Time comparison view">
+<button type="button" class="tab-button active" data-tab="full" role="tab" aria-selected="true" aria-controls="tab-full">Full scenario</button>
+<button type="button" class="tab-button" data-tab="run" role="tab" aria-selected="false" aria-controls="tab-run">Run phase</button>
+</div>
+<div class="tab-panel" id="tab-full" data-tab="full" role="tabpanel">
+<p>Includes reset, setup, run, and outcome handling.</p>
+<div class="chart-block" data-chart="times-full"><div class="scale-toggle" role="group" aria-label="Time scale"><button type="button" data-scale="linear" class="active" aria-pressed="true">Linear</button><button type="button" data-scale="log" class="" aria-pressed="false">Log</button></div><div class="svg-variant" data-scale="linear"><div class="svg-wrap" role="img" aria-label="Full-scenario four-engine chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1466" width="1080" height="1466" role="img">
+<rect width="1080" height="1466" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Full scenario</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">includes reset, setup, run, and outcome handling.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp RPC</text>
+<rect x="114" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust RPC</text>
+<rect x="204" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="219.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native</text>
+<rect x="294" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="309.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.00</text>
+<line x1="416.0" y1="82.0" x2="416.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="416.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">58.2</text>
+<line x1="600.0" y1="82.0" x2="600.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="600.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">116</text>
+<line x1="784.0" y1="82.0" x2="784.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="784.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">175</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">233</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="1452.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="136.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="232.0" y="94.0" width="657.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 208 ms</title></rect>
+<text x="894.1" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">208 ms</text>
+<rect x="232.0" y="113.0" width="328.0" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 104 ms</title></rect>
+<text x="565.0" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">104 ms</text>
+<rect x="232.0" y="132.0" width="388.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 123 ms</title></rect>
+<text x="625.8" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">123 ms</text>
+<rect x="232.0" y="151.0" width="127.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 40.5 ms</title></rect>
+<text x="364.9" y="163.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">40.5 ms</text>
+<text x="220.0" y="224.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="232.0" y="182.0" width="497.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 157 ms</title></rect>
+<text x="734.2" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">157 ms</text>
+<rect x="232.0" y="201.0" width="36.6" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 11.6 ms</title></rect>
+<text x="273.6" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">11.6 ms</text>
+<rect x="232.0" y="220.0" width="398.3" height="15.0" rx="2" fill="#059669"><title>Lisp native: 126 ms</title></rect>
+<text x="635.3" y="232.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">126 ms</text>
+<rect x="232.0" y="239.0" width="15.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.85 ms</title></rect>
+<text x="252.3" y="251.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.85 ms</text>
+<text x="220.0" y="312.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="232.0" y="270.0" width="481.8" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 152 ms</title></rect>
+<text x="718.8" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">152 ms</text>
+<rect x="232.0" y="289.0" width="45.0" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 14.2 ms</title></rect>
+<text x="282.0" y="301.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">14.2 ms</text>
+<rect x="232.0" y="308.0" width="382.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 121 ms</title></rect>
+<text x="619.5" y="320.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">121 ms</text>
+<rect x="232.0" y="327.0" width="13.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.11 ms</title></rect>
+<text x="250.0" y="339.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.11 ms</text>
+<text x="220.0" y="400.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="232.0" y="358.0" width="368.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 116 ms</title></rect>
+<text x="605.1" y="370.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">116 ms</text>
+<rect x="232.0" y="377.0" width="502.8" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 159 ms</title></rect>
+<text x="739.8" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">159 ms</text>
+<rect x="232.0" y="396.0" width="132.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 42.0 ms</title></rect>
+<text x="369.8" y="408.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">42.0 ms</text>
+<rect x="232.0" y="415.0" width="478.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 151 ms</title></rect>
+<text x="715.5" y="427.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">151 ms</text>
+<text x="220.0" y="488.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="232.0" y="446.0" width="189.8" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 60.0 ms</title></rect>
+<text x="426.8" y="458.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">60.0 ms</text>
+<rect x="232.0" y="465.0" width="43.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 13.8 ms</title></rect>
+<text x="280.5" y="477.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.8 ms</text>
+<rect x="232.0" y="484.0" width="170.7" height="15.0" rx="2" fill="#059669"><title>Lisp native: 54.0 ms</title></rect>
+<text x="407.7" y="496.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">54.0 ms</text>
+<rect x="232.0" y="503.0" width="7.6" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.41 ms</title></rect>
+<text x="244.6" y="515.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.41 ms</text>
+<text x="220.0" y="576.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="232.0" y="534.0" width="179.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 56.7 ms</title></rect>
+<text x="416.2" y="546.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">56.7 ms</text>
+<rect x="232.0" y="553.0" width="27.8" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 8.79 ms</title></rect>
+<text x="264.8" y="565.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">8.79 ms</text>
+<rect x="232.0" y="572.0" width="28.4" height="15.0" rx="2" fill="#059669"><title>Lisp native: 9.00 ms</title></rect>
+<text x="265.4" y="584.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">9.00 ms</text>
+<rect x="232.0" y="591.0" width="8.4" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.65 ms</title></rect>
+<text x="245.4" y="603.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.65 ms</text>
+<text x="220.0" y="664.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="232.0" y="622.0" width="82.0" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 25.9 ms</title></rect>
+<text x="319.0" y="634.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">25.9 ms</text>
+<rect x="232.0" y="641.0" width="65.6" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 20.7 ms</title></rect>
+<text x="302.6" y="653.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">20.7 ms</text>
+<rect x="232.0" y="660.0" width="34.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 11.0 ms</title></rect>
+<text x="271.8" y="672.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">11.0 ms</text>
+<rect x="232.0" y="679.0" width="14.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.73 ms</title></rect>
+<text x="251.9" y="691.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.73 ms</text>
+<text x="220.0" y="752.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="232.0" y="710.0" width="73.8" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 23.3 ms</title></rect>
+<text x="310.8" y="722.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">23.3 ms</text>
+<rect x="232.0" y="729.0" width="41.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 13.1 ms</title></rect>
+<text x="278.4" y="741.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.1 ms</text>
+<rect x="232.0" y="748.0" width="41.1" height="15.0" rx="2" fill="#059669"><title>Lisp native: 13.0 ms</title></rect>
+<text x="278.1" y="760.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.0 ms</text>
+<rect x="232.0" y="767.0" width="14.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.52 ms</title></rect>
+<text x="251.3" y="779.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.52 ms</text>
+<text x="220.0" y="840.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="232.0" y="798.0" width="67.3" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 21.3 ms</title></rect>
+<text x="304.3" y="810.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">21.3 ms</text>
+<rect x="232.0" y="817.0" width="34.3" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 10.9 ms</title></rect>
+<text x="271.3" y="829.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.9 ms</text>
+<rect x="232.0" y="836.0" width="31.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 10.00 ms</title></rect>
+<text x="268.6" y="848.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.00 ms</text>
+<rect x="232.0" y="855.0" width="11.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.57 ms</title></rect>
+<text x="248.3" y="867.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.57 ms</text>
+<text x="220.0" y="928.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="232.0" y="886.0" width="46.0" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 14.5 ms</title></rect>
+<text x="283.0" y="898.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">14.5 ms</text>
+<rect x="232.0" y="905.0" width="20.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 6.49 ms</title></rect>
+<text x="257.5" y="917.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.49 ms</text>
+<rect x="232.0" y="924.0" width="15.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="252.8" y="936.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="943.0" width="4.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 1.42 ms</title></rect>
+<text x="241.5" y="955.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.42 ms</text>
+<text x="220.0" y="1016.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="232.0" y="974.0" width="32.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 10.2 ms</title></rect>
+<text x="269.2" y="986.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.2 ms</text>
+<rect x="232.0" y="993.0" width="40.0" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 12.6 ms</title></rect>
+<text x="277.0" y="1005.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">12.6 ms</text>
+<rect x="232.0" y="1012.0" width="15.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="252.8" y="1024.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="1031.0" width="10.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.37 ms</title></rect>
+<text x="247.7" y="1043.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.37 ms</text>
+<text x="220.0" y="1104.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="232.0" y="1062.0" width="17.6" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 5.55 ms</title></rect>
+<text x="254.6" y="1074.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.55 ms</text>
+<rect x="232.0" y="1081.0" width="6.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 2.03 ms</title></rect>
+<text x="243.4" y="1093.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.03 ms</text>
+<rect x="232.0" y="1100.0" width="9.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="246.5" y="1112.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1119.0" width="1.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.59 ms</title></rect>
+<text x="238.9" y="1131.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.59 ms</text>
+<text x="220.0" y="1192.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="232.0" y="1150.0" width="16.0" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 5.05 ms</title></rect>
+<text x="253.0" y="1162.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.05 ms</text>
+<rect x="232.0" y="1169.0" width="9.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 3.02 ms</title></rect>
+<text x="246.5" y="1181.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.02 ms</text>
+<rect x="232.0" y="1188.0" width="9.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="246.5" y="1200.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1207.0" width="5.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 1.64 ms</title></rect>
+<text x="242.2" y="1219.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.64 ms</text>
+<text x="220.0" y="1280.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="232.0" y="1238.0" width="4.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 1.48 ms</title></rect>
+<text x="241.7" y="1250.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.48 ms</text>
+<rect x="232.0" y="1257.0" width="1.8" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.56 ms</title></rect>
+<text x="238.8" y="1269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.56 ms</text>
+<rect x="232.0" y="1276.0" width="3.2" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="240.2" y="1288.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1295.0" width="0.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.29 ms</title></rect>
+<text x="237.9" y="1307.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.29 ms</text>
+<text x="220.0" y="1368.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="232.0" y="1326.0" width="4.3" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 1.36 ms</title></rect>
+<text x="241.3" y="1338.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.36 ms</text>
+<rect x="232.0" y="1345.0" width="3.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 1.18 ms</title></rect>
+<text x="240.7" y="1357.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.18 ms</text>
+<rect x="232.0" y="1364.0" width="3.2" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="240.2" y="1376.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1383.0" width="2.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.65 ms</title></rect>
+<text x="239.0" y="1395.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.65 ms</text>
+</svg></div></div><div class="svg-variant" data-scale="log" hidden><div class="svg-wrap" role="img" aria-label="Full-scenario four-engine chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1466" width="1080" height="1466" role="img">
+<rect width="1080" height="1466" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Full scenario</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">includes reset, setup, run, and outcome handling.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp RPC</text>
+<rect x="114" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust RPC</text>
+<rect x="204" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="219.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native</text>
+<rect x="294" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="309.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.10</text>
+<line x1="416.0" y1="82.0" x2="416.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="416.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1.00</text>
+<line x1="600.0" y1="82.0" x2="600.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="600.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">10.0</text>
+<line x1="784.0" y1="82.0" x2="784.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="784.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">100</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1,000</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="1452.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="136.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="232.0" y="94.0" width="610.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 208 ms</title></rect>
+<text x="847.5" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">208 ms</text>
+<rect x="232.0" y="113.0" width="555.0" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 104 ms</title></rect>
+<text x="792.0" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">104 ms</text>
+<rect x="232.0" y="132.0" width="568.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 123 ms</title></rect>
+<text x="805.5" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">123 ms</text>
+<rect x="232.0" y="151.0" width="479.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 40.5 ms</title></rect>
+<text x="716.7" y="163.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">40.5 ms</text>
+<text x="220.0" y="224.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="232.0" y="182.0" width="588.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 157 ms</title></rect>
+<text x="825.2" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">157 ms</text>
+<rect x="232.0" y="201.0" width="379.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 11.6 ms</title></rect>
+<text x="616.7" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">11.6 ms</text>
+<rect x="232.0" y="220.0" width="570.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 126 ms</title></rect>
+<text x="807.5" y="232.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">126 ms</text>
+<rect x="232.0" y="239.0" width="310.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.85 ms</title></rect>
+<text x="547.2" y="251.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.85 ms</text>
+<text x="220.0" y="312.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="232.0" y="270.0" width="585.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 152 ms</title></rect>
+<text x="822.7" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">152 ms</text>
+<rect x="232.0" y="289.0" width="396.3" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 14.2 ms</title></rect>
+<text x="633.3" y="301.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">14.2 ms</text>
+<rect x="232.0" y="308.0" width="567.2" height="15.0" rx="2" fill="#059669"><title>Lisp native: 121 ms</title></rect>
+<text x="804.2" y="320.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">121 ms</text>
+<rect x="232.0" y="327.0" width="297.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.11 ms</title></rect>
+<text x="534.0" y="339.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.11 ms</text>
+<text x="220.0" y="400.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="232.0" y="358.0" width="564.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 116 ms</title></rect>
+<text x="801.2" y="370.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">116 ms</text>
+<rect x="232.0" y="377.0" width="589.1" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 159 ms</title></rect>
+<text x="826.1" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">159 ms</text>
+<rect x="232.0" y="396.0" width="482.7" height="15.0" rx="2" fill="#059669"><title>Lisp native: 42.0 ms</title></rect>
+<text x="719.7" y="408.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">42.0 ms</text>
+<rect x="232.0" y="415.0" width="585.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 151 ms</title></rect>
+<text x="822.1" y="427.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">151 ms</text>
+<text x="220.0" y="488.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="232.0" y="446.0" width="511.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 60.0 ms</title></rect>
+<text x="748.2" y="458.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">60.0 ms</text>
+<rect x="232.0" y="465.0" width="393.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 13.8 ms</title></rect>
+<text x="630.5" y="477.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.8 ms</text>
+<rect x="232.0" y="484.0" width="502.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 54.0 ms</title></rect>
+<text x="739.8" y="496.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">54.0 ms</text>
+<rect x="232.0" y="503.0" width="254.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.41 ms</title></rect>
+<text x="491.3" y="515.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.41 ms</text>
+<text x="220.0" y="576.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="232.0" y="534.0" width="506.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 56.7 ms</title></rect>
+<text x="743.7" y="546.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">56.7 ms</text>
+<rect x="232.0" y="553.0" width="357.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 8.79 ms</title></rect>
+<text x="594.7" y="565.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">8.79 ms</text>
+<rect x="232.0" y="572.0" width="359.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 9.00 ms</title></rect>
+<text x="596.6" y="584.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">9.00 ms</text>
+<rect x="232.0" y="591.0" width="261.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.65 ms</title></rect>
+<text x="498.9" y="603.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.65 ms</text>
+<text x="220.0" y="664.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="232.0" y="622.0" width="444.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 25.9 ms</title></rect>
+<text x="681.1" y="634.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">25.9 ms</text>
+<rect x="232.0" y="641.0" width="426.3" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 20.7 ms</title></rect>
+<text x="663.3" y="653.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">20.7 ms</text>
+<rect x="232.0" y="660.0" width="375.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 11.0 ms</title></rect>
+<text x="612.6" y="672.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">11.0 ms</text>
+<rect x="232.0" y="679.0" width="308.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.73 ms</title></rect>
+<text x="545.1" y="691.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.73 ms</text>
+<text x="220.0" y="752.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="232.0" y="710.0" width="435.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 23.3 ms</title></rect>
+<text x="672.7" y="722.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">23.3 ms</text>
+<rect x="232.0" y="729.0" width="389.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 13.1 ms</title></rect>
+<text x="626.5" y="741.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.1 ms</text>
+<rect x="232.0" y="748.0" width="389.0" height="15.0" rx="2" fill="#059669"><title>Lisp native: 13.0 ms</title></rect>
+<text x="626.0" y="760.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.0 ms</text>
+<rect x="232.0" y="767.0" width="304.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.52 ms</title></rect>
+<text x="541.5" y="779.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.52 ms</text>
+<text x="220.0" y="840.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="232.0" y="798.0" width="428.4" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 21.3 ms</title></rect>
+<text x="665.4" y="810.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">21.3 ms</text>
+<rect x="232.0" y="817.0" width="374.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 10.9 ms</title></rect>
+<text x="611.5" y="829.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.9 ms</text>
+<rect x="232.0" y="836.0" width="368.0" height="15.0" rx="2" fill="#059669"><title>Lisp native: 10.00 ms</title></rect>
+<text x="605.0" y="848.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.00 ms</text>
+<rect x="232.0" y="855.0" width="285.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.57 ms</title></rect>
+<text x="522.8" y="867.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.57 ms</text>
+<text x="220.0" y="928.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="232.0" y="886.0" width="398.0" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 14.5 ms</title></rect>
+<text x="635.0" y="898.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">14.5 ms</text>
+<rect x="232.0" y="905.0" width="333.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 6.49 ms</title></rect>
+<text x="570.4" y="917.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.49 ms</text>
+<rect x="232.0" y="924.0" width="312.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="549.6" y="936.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="943.0" width="211.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 1.42 ms</title></rect>
+<text x="448.8" y="955.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.42 ms</text>
+<text x="220.0" y="1016.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="232.0" y="974.0" width="369.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 10.2 ms</title></rect>
+<text x="606.5" y="986.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.2 ms</text>
+<rect x="232.0" y="993.0" width="386.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 12.6 ms</title></rect>
+<text x="623.7" y="1005.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">12.6 ms</text>
+<rect x="232.0" y="1012.0" width="312.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="549.6" y="1024.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="1031.0" width="281.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.37 ms</title></rect>
+<text x="518.1" y="1043.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.37 ms</text>
+<text x="220.0" y="1104.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="232.0" y="1062.0" width="321.0" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 5.55 ms</title></rect>
+<text x="558.0" y="1074.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.55 ms</text>
+<rect x="232.0" y="1081.0" width="240.6" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 2.03 ms</title></rect>
+<text x="477.6" y="1093.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.03 ms</text>
+<rect x="232.0" y="1100.0" width="271.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="508.8" y="1112.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1119.0" width="141.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.59 ms</title></rect>
+<text x="378.5" y="1131.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.59 ms</text>
+<text x="220.0" y="1192.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="232.0" y="1150.0" width="313.4" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 5.05 ms</title></rect>
+<text x="550.4" y="1162.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.05 ms</text>
+<rect x="232.0" y="1169.0" width="272.2" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 3.02 ms</title></rect>
+<text x="509.2" y="1181.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.02 ms</text>
+<rect x="232.0" y="1188.0" width="271.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="508.8" y="1200.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1207.0" width="223.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 1.64 ms</title></rect>
+<text x="460.5" y="1219.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.64 ms</text>
+<text x="220.0" y="1280.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="232.0" y="1238.0" width="215.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 1.48 ms</title></rect>
+<text x="452.1" y="1250.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.48 ms</text>
+<rect x="232.0" y="1257.0" width="137.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.56 ms</title></rect>
+<text x="374.4" y="1269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.56 ms</text>
+<rect x="232.0" y="1276.0" width="184.0" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="421.0" y="1288.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1295.0" width="84.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.29 ms</title></rect>
+<text x="321.2" y="1307.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.29 ms</text>
+<text x="220.0" y="1368.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="232.0" y="1326.0" width="208.8" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 1.36 ms</title></rect>
+<text x="445.8" y="1338.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.36 ms</text>
+<rect x="232.0" y="1345.0" width="197.0" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 1.18 ms</title></rect>
+<text x="434.0" y="1357.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.18 ms</text>
+<rect x="232.0" y="1364.0" width="184.0" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="421.0" y="1376.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1383.0" width="149.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.65 ms</title></rect>
+<text x="386.3" y="1395.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.65 ms</text>
+</svg></div></div></div>
+<details class="values"><summary>Show values</summary><table><thead><tr><th>scenario</th><th>trials</th><th>Lisp RPC full ms</th><th>Rust RPC full ms</th><th>RPC ratio</th><th>Lisp native full ms</th><th>Rust Python full ms</th><th>native ratio</th></tr></thead><tbody><tr><td>real-paired</td><td>160</td><td>208</td><td>104</td><td>2.00x</td><td>123</td><td>40.5</td><td>3.04x</td></tr><tr><td>full-stack-multicycle-full</td><td>18</td><td>157</td><td>11.6</td><td>13.59x</td><td>126</td><td>4.85</td><td>25.98x</td></tr><tr><td>full-stack-multicycle</td><td>16</td><td>152</td><td>14.2</td><td>10.70x</td><td>121</td><td>4.11</td><td>29.41x</td></tr><tr><td>real-bst-ppm</td><td>15</td><td>116</td><td>159</td><td>0.73x</td><td>42.0</td><td>151</td><td>0.28x</td></tr><tr><td>real-onehit</td><td>20</td><td>60.0</td><td>13.8</td><td>4.37x</td><td>54.0</td><td>2.41</td><td>22.41x</td></tr><tr><td>full-stack-battery</td><td>9</td><td>56.7</td><td>8.79</td><td>6.45x</td><td>9.00</td><td>2.65</td><td>3.40x</td></tr><tr><td>real-pm-issues</td><td>26</td><td>25.9</td><td>20.7</td><td>1.25x</td><td>11.0</td><td>4.73</td><td>2.33x</td></tr><tr><td>real-fan-no-pm</td><td>36</td><td>23.3</td><td>13.1</td><td>1.78x</td><td>13.0</td><td>4.52</td><td>2.88x</td></tr><tr><td>real-demo2</td><td>21</td><td>21.3</td><td>10.9</td><td>1.96x</td><td>10.00</td><td>3.57</td><td>2.80x</td></tr><tr><td>real-categorize</td><td>14</td><td>14.5</td><td>6.49</td><td>2.24x</td><td>5.00</td><td>1.42</td><td>3.53x</td></tr><tr><td>real-sperling</td><td>4</td><td>10.2</td><td>12.6</td><td>0.81x</td><td>5.00</td><td>3.37</td><td>1.48x</td></tr><tr><td>real-dynamic-compilation</td><td>15</td><td>5.55</td><td>2.03</td><td>2.73x</td><td>3.00</td><td>0.59</td><td>5.11x</td></tr><tr><td>real-siegler</td><td>6</td><td>5.05</td><td>3.02</td><td>1.67x</td><td>3.00</td><td>1.64</td><td>1.83x</td></tr><tr><td>real-semantic</td><td>3</td><td>1.48</td><td>0.56</td><td>2.64x</td><td>1.00</td><td>0.29</td><td>3.49x</td></tr><tr><td>real-semantic-dynamic</td><td>4</td><td>1.36</td><td>1.18</td><td>1.16x</td><td>1.00</td><td>0.65</td><td>1.54x</td></tr></tbody></table></details>
+</div>
+<div class="tab-panel" id="tab-run" data-tab="run" role="tabpanel" hidden>
+<p>Sum of run calls only; diagnostic view including the run-command boundary.</p>
+<div class="chart-block" data-chart="times-run"><div class="scale-toggle" role="group" aria-label="Time scale"><button type="button" data-scale="linear" class="active" aria-pressed="true">Linear</button><button type="button" data-scale="log" class="" aria-pressed="false">Log</button></div><div class="svg-variant" data-scale="linear"><div class="svg-wrap" role="img" aria-label="Run-phase four-engine chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1466" width="1080" height="1466" role="img">
+<rect width="1080" height="1466" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Run phase</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Sum of run calls only. Linear scale.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp RPC</text>
+<rect x="114" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust RPC</text>
+<rect x="204" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="219.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native</text>
+<rect x="294" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="309.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.00</text>
+<line x1="416.0" y1="82.0" x2="416.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="416.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">48.2</text>
+<line x1="600.0" y1="82.0" x2="600.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="600.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">96.3</text>
+<line x1="784.0" y1="82.0" x2="784.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="784.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">144</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">193</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="1452.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="136.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="232.0" y="94.0" width="657.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 172 ms</title></rect>
+<text x="894.1" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">172 ms</text>
+<rect x="232.0" y="113.0" width="349.1" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 91.4 ms</title></rect>
+<text x="586.1" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">91.4 ms</text>
+<rect x="232.0" y="132.0" width="416.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 109 ms</title></rect>
+<text x="653.5" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">109 ms</text>
+<rect x="232.0" y="151.0" width="148.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 39.0 ms</title></rect>
+<text x="385.9" y="163.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">39.0 ms</text>
+<text x="220.0" y="224.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="232.0" y="182.0" width="432.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 113 ms</title></rect>
+<text x="669.2" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">113 ms</text>
+<rect x="232.0" y="201.0" width="29.8" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 7.80 ms</title></rect>
+<text x="266.8" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">7.80 ms</text>
+<rect x="232.0" y="220.0" width="320.9" height="15.0" rx="2" fill="#059669"><title>Lisp native: 84.0 ms</title></rect>
+<text x="557.9" y="232.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">84.0 ms</text>
+<rect x="232.0" y="239.0" width="16.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.39 ms</title></rect>
+<text x="253.8" y="251.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.39 ms</text>
+<text x="220.0" y="312.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="232.0" y="270.0" width="423.4" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 111 ms</title></rect>
+<text x="660.4" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">111 ms</text>
+<rect x="232.0" y="289.0" width="30.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 8.08 ms</title></rect>
+<text x="267.9" y="301.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">8.08 ms</text>
+<rect x="232.0" y="308.0" width="305.7" height="15.0" rx="2" fill="#059669"><title>Lisp native: 80.0 ms</title></rect>
+<text x="542.7" y="320.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">80.0 ms</text>
+<rect x="232.0" y="327.0" width="14.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.72 ms</title></rect>
+<text x="251.2" y="339.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.72 ms</text>
+<text x="220.0" y="400.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="232.0" y="358.0" width="386.3" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 101 ms</title></rect>
+<text x="623.3" y="370.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">101 ms</text>
+<rect x="232.0" y="377.0" width="541.6" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 142 ms</title></rect>
+<text x="778.6" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">142 ms</text>
+<rect x="232.0" y="396.0" width="137.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 36.0 ms</title></rect>
+<text x="374.5" y="408.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">36.0 ms</text>
+<rect x="232.0" y="415.0" width="572.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 150 ms</title></rect>
+<text x="809.8" y="427.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">150 ms</text>
+<text x="220.0" y="488.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="232.0" y="446.0" width="215.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 56.4 ms</title></rect>
+<text x="452.5" y="458.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">56.4 ms</text>
+<rect x="232.0" y="465.0" width="41.1" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 10.7 ms</title></rect>
+<text x="278.1" y="477.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.7 ms</text>
+<rect x="232.0" y="484.0" width="206.3" height="15.0" rx="2" fill="#059669"><title>Lisp native: 54.0 ms</title></rect>
+<text x="443.3" y="496.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">54.0 ms</text>
+<rect x="232.0" y="503.0" width="8.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.13 ms</title></rect>
+<text x="245.1" y="515.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.13 ms</text>
+<text x="220.0" y="576.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="232.0" y="534.0" width="37.3" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 9.76 ms</title></rect>
+<text x="274.3" y="546.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">9.76 ms</text>
+<rect x="232.0" y="553.0" width="22.2" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 5.80 ms</title></rect>
+<text x="259.2" y="565.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.80 ms</text>
+<rect x="232.0" y="572.0" width="19.1" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="256.1" y="584.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="591.0" width="9.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.38 ms</title></rect>
+<text x="246.1" y="603.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.38 ms</text>
+<text x="220.0" y="664.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="232.0" y="622.0" width="50.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 13.2 ms</title></rect>
+<text x="287.5" y="634.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.2 ms</text>
+<rect x="232.0" y="641.0" width="40.3" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 10.5 ms</title></rect>
+<text x="277.3" y="653.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.5 ms</text>
+<rect x="232.0" y="660.0" width="22.9" height="15.0" rx="2" fill="#059669"><title>Lisp native: 6.00 ms</title></rect>
+<text x="259.9" y="672.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.00 ms</text>
+<rect x="232.0" y="679.0" width="12.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.31 ms</title></rect>
+<text x="249.7" y="691.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.31 ms</text>
+<text x="220.0" y="752.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="232.0" y="710.0" width="27.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 7.11 ms</title></rect>
+<text x="264.2" y="722.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">7.11 ms</text>
+<rect x="232.0" y="729.0" width="15.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 4.15 ms</title></rect>
+<text x="252.9" y="741.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.15 ms</text>
+<rect x="232.0" y="748.0" width="22.9" height="15.0" rx="2" fill="#059669"><title>Lisp native: 6.00 ms</title></rect>
+<text x="259.9" y="760.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.00 ms</text>
+<rect x="232.0" y="767.0" width="11.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.90 ms</title></rect>
+<text x="248.1" y="779.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.90 ms</text>
+<text x="220.0" y="840.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="232.0" y="798.0" width="44.6" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 11.7 ms</title></rect>
+<text x="281.6" y="810.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">11.7 ms</text>
+<rect x="232.0" y="817.0" width="25.3" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 6.63 ms</title></rect>
+<text x="262.3" y="829.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.63 ms</text>
+<rect x="232.0" y="836.0" width="19.1" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="256.1" y="848.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="855.0" width="11.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.05 ms</title></rect>
+<text x="248.7" y="867.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.05 ms</text>
+<text x="220.0" y="928.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="232.0" y="886.0" width="3.0" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 0.78 ms</title></rect>
+<text x="240.0" y="898.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.78 ms</text>
+<rect x="232.0" y="905.0" width="1.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.37 ms</title></rect>
+<text x="238.4" y="917.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.37 ms</text>
+<rect x="232.0" y="924.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 0.00 ms</title></rect>
+<text x="237.0" y="936.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="943.0" width="0.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.06 ms</title></rect>
+<text x="237.2" y="955.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.06 ms</text>
+<text x="220.0" y="1016.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="232.0" y="974.0" width="17.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 4.63 ms</title></rect>
+<text x="254.7" y="986.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.63 ms</text>
+<rect x="232.0" y="993.0" width="22.5" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 5.90 ms</title></rect>
+<text x="259.5" y="1005.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.90 ms</text>
+<rect x="232.0" y="1012.0" width="11.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="248.5" y="1024.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1031.0" width="11.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.87 ms</title></rect>
+<text x="248.0" y="1043.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.87 ms</text>
+<text x="220.0" y="1104.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="232.0" y="1062.0" width="6.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 1.62 ms</title></rect>
+<text x="243.2" y="1074.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.62 ms</text>
+<rect x="232.0" y="1081.0" width="2.8" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.72 ms</title></rect>
+<text x="239.8" y="1093.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.72 ms</text>
+<rect x="232.0" y="1100.0" width="3.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="240.8" y="1112.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1119.0" width="1.4" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.37 ms</title></rect>
+<text x="238.4" y="1131.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.37 ms</text>
+<text x="220.0" y="1192.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="232.0" y="1150.0" width="10.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 2.66 ms</title></rect>
+<text x="247.2" y="1162.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.66 ms</text>
+<rect x="232.0" y="1169.0" width="6.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 1.77 ms</title></rect>
+<text x="243.7" y="1181.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.77 ms</text>
+<rect x="232.0" y="1188.0" width="11.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="248.5" y="1200.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1207.0" width="5.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 1.30 ms</title></rect>
+<text x="242.0" y="1219.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.30 ms</text>
+<text x="220.0" y="1280.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="232.0" y="1238.0" width="1.6" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 0.41 ms</title></rect>
+<text x="238.6" y="1250.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.41 ms</text>
+<rect x="232.0" y="1257.0" width="0.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.24 ms</title></rect>
+<text x="237.9" y="1269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.24 ms</text>
+<rect x="232.0" y="1276.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 0.00 ms</title></rect>
+<text x="237.0" y="1288.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1295.0" width="0.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.18 ms</title></rect>
+<text x="237.7" y="1307.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.18 ms</text>
+<text x="220.0" y="1368.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="232.0" y="1326.0" width="2.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 0.70 ms</title></rect>
+<text x="239.7" y="1338.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.70 ms</text>
+<rect x="232.0" y="1345.0" width="2.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.75 ms</title></rect>
+<text x="239.9" y="1357.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.75 ms</text>
+<rect x="232.0" y="1364.0" width="3.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="240.8" y="1376.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1383.0" width="2.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.59 ms</title></rect>
+<text x="239.2" y="1395.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.59 ms</text>
+</svg></div></div><div class="svg-variant" data-scale="log" hidden><div class="svg-wrap" role="img" aria-label="Run-phase four-engine chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1466" width="1080" height="1466" role="img">
+<rect width="1080" height="1466" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Run phase</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Sum of run calls only. Log scale.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp RPC</text>
+<rect x="114" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust RPC</text>
+<rect x="204" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="219.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native</text>
+<rect x="294" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="309.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.01</text>
+<line x1="379.2" y1="82.0" x2="379.2" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="379.2" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.10</text>
+<line x1="526.4" y1="82.0" x2="526.4" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="526.4" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1.00</text>
+<line x1="673.6" y1="82.0" x2="673.6" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="673.6" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">10.0</text>
+<line x1="820.8" y1="82.0" x2="820.8" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="820.8" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">100</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1,000</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="1452.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="136.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="232.0" y="94.0" width="623.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 172 ms</title></rect>
+<text x="860.5" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">172 ms</text>
+<rect x="232.0" y="113.0" width="583.0" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 91.4 ms</title></rect>
+<text x="820.0" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">91.4 ms</text>
+<rect x="232.0" y="132.0" width="594.3" height="15.0" rx="2" fill="#059669"><title>Lisp native: 109 ms</title></rect>
+<text x="831.3" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">109 ms</text>
+<rect x="232.0" y="151.0" width="528.6" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 39.0 ms</title></rect>
+<text x="765.6" y="163.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">39.0 ms</text>
+<text x="220.0" y="224.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="232.0" y="182.0" width="596.7" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 113 ms</title></rect>
+<text x="833.7" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">113 ms</text>
+<rect x="232.0" y="201.0" width="425.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 7.80 ms</title></rect>
+<text x="662.7" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">7.80 ms</text>
+<rect x="232.0" y="220.0" width="577.7" height="15.0" rx="2" fill="#059669"><title>Lisp native: 84.0 ms</title></rect>
+<text x="814.7" y="232.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">84.0 ms</text>
+<rect x="232.0" y="239.0" width="389.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 4.39 ms</title></rect>
+<text x="626.0" y="251.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.39 ms</text>
+<text x="220.0" y="312.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="232.0" y="270.0" width="595.4" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 111 ms</title></rect>
+<text x="832.4" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">111 ms</text>
+<rect x="232.0" y="289.0" width="427.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 8.08 ms</title></rect>
+<text x="664.9" y="301.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">8.08 ms</text>
+<rect x="232.0" y="308.0" width="574.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 80.0 ms</title></rect>
+<text x="811.5" y="320.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">80.0 ms</text>
+<rect x="232.0" y="327.0" width="378.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.72 ms</title></rect>
+<text x="615.3" y="339.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.72 ms</text>
+<text x="220.0" y="400.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="232.0" y="358.0" width="589.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 101 ms</title></rect>
+<text x="826.5" y="370.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">101 ms</text>
+<rect x="232.0" y="377.0" width="611.1" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 142 ms</title></rect>
+<text x="848.1" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">142 ms</text>
+<rect x="232.0" y="396.0" width="523.5" height="15.0" rx="2" fill="#059669"><title>Lisp native: 36.0 ms</title></rect>
+<text x="760.5" y="408.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">36.0 ms</text>
+<rect x="232.0" y="415.0" width="614.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 150 ms</title></rect>
+<text x="851.7" y="427.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">150 ms</text>
+<text x="220.0" y="488.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="232.0" y="446.0" width="552.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 56.4 ms</title></rect>
+<text x="789.2" y="458.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">56.4 ms</text>
+<rect x="232.0" y="465.0" width="446.2" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 10.7 ms</title></rect>
+<text x="683.2" y="477.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.7 ms</text>
+<rect x="232.0" y="484.0" width="549.4" height="15.0" rx="2" fill="#059669"><title>Lisp native: 54.0 ms</title></rect>
+<text x="786.4" y="496.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">54.0 ms</text>
+<rect x="232.0" y="503.0" width="342.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.13 ms</title></rect>
+<text x="579.8" y="515.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.13 ms</text>
+<text x="220.0" y="576.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="232.0" y="534.0" width="440.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 9.76 ms</title></rect>
+<text x="677.1" y="546.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">9.76 ms</text>
+<rect x="232.0" y="553.0" width="406.8" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 5.80 ms</title></rect>
+<text x="643.8" y="565.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.80 ms</text>
+<rect x="232.0" y="572.0" width="397.3" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="634.3" y="584.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="591.0" width="349.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.38 ms</title></rect>
+<text x="586.7" y="603.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.38 ms</text>
+<text x="220.0" y="664.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="232.0" y="622.0" width="459.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 13.2 ms</title></rect>
+<text x="696.5" y="634.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.2 ms</text>
+<rect x="232.0" y="641.0" width="444.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 10.5 ms</title></rect>
+<text x="681.9" y="653.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.5 ms</text>
+<rect x="232.0" y="660.0" width="408.9" height="15.0" rx="2" fill="#059669"><title>Lisp native: 6.00 ms</title></rect>
+<text x="645.9" y="672.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.00 ms</text>
+<rect x="232.0" y="679.0" width="371.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.31 ms</title></rect>
+<text x="608.0" y="691.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.31 ms</text>
+<text x="220.0" y="752.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="232.0" y="710.0" width="419.8" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 7.11 ms</title></rect>
+<text x="656.8" y="722.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">7.11 ms</text>
+<rect x="232.0" y="729.0" width="385.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 4.15 ms</title></rect>
+<text x="622.4" y="741.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.15 ms</text>
+<rect x="232.0" y="748.0" width="408.9" height="15.0" rx="2" fill="#059669"><title>Lisp native: 6.00 ms</title></rect>
+<text x="645.9" y="760.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.00 ms</text>
+<rect x="232.0" y="767.0" width="362.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.90 ms</title></rect>
+<text x="599.5" y="779.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.90 ms</text>
+<text x="220.0" y="840.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="232.0" y="798.0" width="451.5" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 11.7 ms</title></rect>
+<text x="688.5" y="810.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">11.7 ms</text>
+<rect x="232.0" y="817.0" width="415.4" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 6.63 ms</title></rect>
+<text x="652.4" y="829.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.63 ms</text>
+<rect x="232.0" y="836.0" width="397.3" height="15.0" rx="2" fill="#059669"><title>Lisp native: 5.00 ms</title></rect>
+<text x="634.3" y="848.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.00 ms</text>
+<rect x="232.0" y="855.0" width="365.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 3.05 ms</title></rect>
+<text x="602.7" y="867.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.05 ms</text>
+<text x="220.0" y="928.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="232.0" y="886.0" width="278.3" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 0.78 ms</title></rect>
+<text x="515.3" y="898.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.78 ms</text>
+<rect x="232.0" y="905.0" width="231.3" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.37 ms</title></rect>
+<text x="468.3" y="917.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.37 ms</text>
+<rect x="232.0" y="924.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 0.00 ms</title></rect>
+<text x="237.0" y="936.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="943.0" width="113.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.06 ms</title></rect>
+<text x="350.2" y="955.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.06 ms</text>
+<text x="220.0" y="1016.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="232.0" y="974.0" width="392.4" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 4.63 ms</title></rect>
+<text x="629.4" y="986.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.63 ms</text>
+<rect x="232.0" y="993.0" width="407.9" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 5.90 ms</title></rect>
+<text x="644.9" y="1005.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.90 ms</text>
+<rect x="232.0" y="1012.0" width="364.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="601.6" y="1024.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1031.0" width="361.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 2.87 ms</title></rect>
+<text x="598.9" y="1043.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.87 ms</text>
+<text x="220.0" y="1104.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="232.0" y="1062.0" width="325.1" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 1.62 ms</title></rect>
+<text x="562.1" y="1074.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.62 ms</text>
+<rect x="232.0" y="1081.0" width="273.6" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.72 ms</title></rect>
+<text x="510.6" y="1093.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.72 ms</text>
+<rect x="232.0" y="1100.0" width="294.4" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="531.4" y="1112.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1119.0" width="230.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.37 ms</title></rect>
+<text x="467.3" y="1131.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.37 ms</text>
+<text x="220.0" y="1192.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="232.0" y="1150.0" width="356.9" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 2.66 ms</title></rect>
+<text x="593.9" y="1162.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.66 ms</text>
+<rect x="232.0" y="1169.0" width="330.7" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 1.77 ms</title></rect>
+<text x="567.7" y="1181.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.77 ms</text>
+<rect x="232.0" y="1188.0" width="364.6" height="15.0" rx="2" fill="#059669"><title>Lisp native: 3.00 ms</title></rect>
+<text x="601.6" y="1200.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.00 ms</text>
+<rect x="232.0" y="1207.0" width="311.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 1.30 ms</title></rect>
+<text x="548.1" y="1219.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.30 ms</text>
+<text x="220.0" y="1280.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="232.0" y="1238.0" width="237.2" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 0.41 ms</title></rect>
+<text x="474.2" y="1250.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.41 ms</text>
+<rect x="232.0" y="1257.0" width="203.2" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.24 ms</title></rect>
+<text x="440.2" y="1269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.24 ms</text>
+<rect x="232.0" y="1276.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native: 0.00 ms</title></rect>
+<text x="237.0" y="1288.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1295.0" width="183.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.18 ms</title></rect>
+<text x="420.8" y="1307.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.18 ms</text>
+<text x="220.0" y="1368.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="232.0" y="1326.0" width="271.4" height="15.0" rx="2" fill="#d97706"><title>Lisp RPC: 0.70 ms</title></rect>
+<text x="508.4" y="1338.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.70 ms</text>
+<rect x="232.0" y="1345.0" width="276.1" height="15.0" rx="2" fill="#2563eb"><title>Rust RPC: 0.75 ms</title></rect>
+<text x="513.1" y="1357.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.75 ms</text>
+<rect x="232.0" y="1364.0" width="294.4" height="15.0" rx="2" fill="#059669"><title>Lisp native: 1.00 ms</title></rect>
+<text x="531.4" y="1376.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1383.0" width="260.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python: 0.59 ms</title></rect>
+<text x="497.3" y="1395.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.59 ms</text>
+</svg></div></div></div>
+<details class="values"><summary>Show values</summary><table><thead><tr><th>scenario</th><th>trials</th><th>Lisp RPC run ms</th><th>Rust RPC run ms</th><th>RPC ratio</th><th>Lisp native run ms</th><th>Rust Python run ms</th><th>native ratio</th></tr></thead><tbody><tr><td>real-paired</td><td>160</td><td>172</td><td>91.4</td><td>1.88x</td><td>109</td><td>39.0</td><td>2.80x</td></tr><tr><td>full-stack-multicycle-full</td><td>18</td><td>113</td><td>7.80</td><td>14.50x</td><td>84.0</td><td>4.39</td><td>19.14x</td></tr><tr><td>full-stack-multicycle</td><td>16</td><td>111</td><td>8.08</td><td>13.72x</td><td>80.0</td><td>3.72</td><td>21.53x</td></tr><tr><td>real-bst-ppm</td><td>15</td><td>101</td><td>142</td><td>0.71x</td><td>36.0</td><td>150</td><td>0.24x</td></tr><tr><td>real-onehit</td><td>20</td><td>56.4</td><td>10.7</td><td>5.25x</td><td>54.0</td><td>2.13</td><td>25.32x</td></tr><tr><td>full-stack-battery</td><td>9</td><td>9.76</td><td>5.80</td><td>1.68x</td><td>5.00</td><td>2.38</td><td>2.11x</td></tr><tr><td>real-pm-issues</td><td>26</td><td>13.2</td><td>10.5</td><td>1.25x</td><td>6.00</td><td>3.31</td><td>1.81x</td></tr><tr><td>real-fan-no-pm</td><td>36</td><td>7.11</td><td>4.15</td><td>1.71x</td><td>6.00</td><td>2.90</td><td>2.07x</td></tr><tr><td>real-demo2</td><td>21</td><td>11.7</td><td>6.63</td><td>1.76x</td><td>5.00</td><td>3.05</td><td>1.64x</td></tr><tr><td>real-categorize</td><td>14</td><td>0.78</td><td>0.37</td><td>2.08x</td><td>0.00</td><td>0.06</td><td>0.00x</td></tr><tr><td>real-sperling</td><td>4</td><td>4.63</td><td>5.90</td><td>0.78x</td><td>3.00</td><td>2.87</td><td>1.04x</td></tr><tr><td>real-dynamic-compilation</td><td>15</td><td>1.62</td><td>0.72</td><td>2.24x</td><td>1.00</td><td>0.37</td><td>2.73x</td></tr><tr><td>real-siegler</td><td>6</td><td>2.66</td><td>1.77</td><td>1.51x</td><td>3.00</td><td>1.30</td><td>2.31x</td></tr><tr><td>real-semantic</td><td>3</td><td>0.41</td><td>0.24</td><td>1.70x</td><td>0.00</td><td>0.18</td><td>0.00x</td></tr><tr><td>real-semantic-dynamic</td><td>4</td><td>0.70</td><td>0.75</td><td>0.93x</td><td>1.00</td><td>0.59</td><td>1.70x</td></tr></tbody></table></details>
+</div>
+</div>
+</div>
+<div class="card"><h2>Relative Speed Comparison</h2>
+<div class="tab-group">
+<div class="tabs" role="tablist" aria-label="Relative speed comparison">
+<button type="button" class="tab-button active" data-tab="rpc" role="tab" aria-selected="true" aria-controls="speedup-rpc">RPC pair</button>
+<button type="button" class="tab-button" data-tab="native" role="tab" aria-selected="false" aria-controls="speedup-native">Native pair</button>
+</div>
+<div class="tab-panel" id="speedup-rpc" data-tab="rpc" role="tabpanel">
+<p>Lisp RPC time divided by Rust RPC time. Values above 1.00x mean Rust RPC is faster.</p>
+<div class="svg-wrap" role="img" aria-label="RPC speedup chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 746" width="1080" height="746" role="img">
+<rect width="1080" height="746" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">RPC full-scenario comparison</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Lisp RPC time divided by Rust RPC time.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">faster than Lisp</text>
+<rect x="144.4" y="62" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="159.4" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">slower than Lisp</text>
+<line x1="350.5" y1="82.0" x2="350.5" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="350.5" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1x</text>
+<line x1="501.0" y1="82.0" x2="501.0" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="501.0" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">2x</text>
+<line x1="651.6" y1="82.0" x2="651.6" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="651.6" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">4x</text>
+<line x1="802.1" y1="82.0" x2="802.1" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="802.1" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">8x</text>
+<line x1="952.7" y1="82.0" x2="952.7" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="952.7" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">16x</text>
+<line x1="350.5" y1="82.0" x2="350.5" y2="688.0" stroke="#475467" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="350.5" y="725.0" font-size="10" text-anchor="middle" fill="#475467" font-weight="400">parity</text>
+<text x="600.0" y="734.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">time ratio (log scale)</text>
+<text x="220.0" y="109.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="350.5" y="92.0" width="150.9" height="24.0" rx="2" fill="#2563eb"><title>real-paired: 2.00x</title></rect>
+<text x="507.4" y="109.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.00x</text>
+<text x="220.0" y="149.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="350.5" y="132.0" width="566.8" height="24.0" rx="2" fill="#2563eb"><title>full-stack-multicycle-full: 13.59x</title></rect>
+<text x="923.2" y="149.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">13.59x</text>
+<text x="220.0" y="189.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="350.5" y="172.0" width="514.8" height="24.0" rx="2" fill="#2563eb"><title>full-stack-multicycle: 10.70x</title></rect>
+<text x="871.2" y="189.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.70x</text>
+<text x="220.0" y="229.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="282.8" y="212.0" width="67.7" height="24.0" rx="2" fill="#d97706"><title>real-bst-ppm: 0.73x</title></rect>
+<text x="276.8" y="229.0" font-size="10" text-anchor="end" fill="#344054" font-weight="400">0.73x</text>
+<text x="220.0" y="269.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="350.5" y="252.0" width="320.1" height="24.0" rx="2" fill="#2563eb"><title>real-onehit: 4.37x</title></rect>
+<text x="676.6" y="269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.37x</text>
+<text x="220.0" y="309.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="350.5" y="292.0" width="404.9" height="24.0" rx="2" fill="#2563eb"><title>full-stack-battery: 6.45x</title></rect>
+<text x="761.3" y="309.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">6.45x</text>
+<text x="220.0" y="349.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="350.5" y="332.0" width="48.4" height="24.0" rx="2" fill="#2563eb"><title>real-pm-issues: 1.25x</title></rect>
+<text x="404.9" y="349.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.25x</text>
+<text x="220.0" y="389.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="350.5" y="372.0" width="125.6" height="24.0" rx="2" fill="#2563eb"><title>real-fan-no-pm: 1.78x</title></rect>
+<text x="482.1" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.78x</text>
+<text x="220.0" y="429.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="350.5" y="412.0" width="146.3" height="24.0" rx="2" fill="#2563eb"><title>real-demo2: 1.96x</title></rect>
+<text x="502.8" y="429.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.96x</text>
+<text x="220.0" y="469.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="350.5" y="452.0" width="175.4" height="24.0" rx="2" fill="#2563eb"><title>real-categorize: 2.24x</title></rect>
+<text x="531.9" y="469.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.24x</text>
+<text x="220.0" y="509.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="303.8" y="492.0" width="46.7" height="24.0" rx="2" fill="#d97706"><title>real-sperling: 0.81x</title></rect>
+<text x="297.8" y="509.0" font-size="10" text-anchor="end" fill="#344054" font-weight="400">0.81x</text>
+<text x="220.0" y="549.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="350.5" y="532.0" width="218.5" height="24.0" rx="2" fill="#2563eb"><title>real-dynamic-compilation: 2.73x</title></rect>
+<text x="574.9" y="549.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.73x</text>
+<text x="220.0" y="589.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="350.5" y="572.0" width="111.9" height="24.0" rx="2" fill="#2563eb"><title>real-siegler: 1.67x</title></rect>
+<text x="468.4" y="589.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.67x</text>
+<text x="220.0" y="629.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="350.5" y="612.0" width="211.2" height="24.0" rx="2" fill="#2563eb"><title>real-semantic: 2.64x</title></rect>
+<text x="567.7" y="629.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.64x</text>
+<text x="220.0" y="669.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="350.5" y="652.0" width="32.1" height="24.0" rx="2" fill="#2563eb"><title>real-semantic-dynamic: 1.16x</title></rect>
+<text x="388.6" y="669.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.16x</text>
+</svg></div>
+</div>
+<div class="tab-panel" id="speedup-native" data-tab="native" role="tabpanel" hidden>
+<p>Lisp native time divided by Rust Python time. Values above 1.00x mean Rust Python is faster.</p>
+<div class="svg-wrap" role="img" aria-label="Native speedup chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 746" width="1080" height="746" role="img">
+<rect width="1080" height="746" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Native full-scenario comparison</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Lisp-native time divided by Rust-Python time.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">faster than Lisp</text>
+<rect x="144.4" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="159.4" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">slower than Lisp</text>
+<line x1="268.6" y1="82.0" x2="268.6" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="268.6" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.25x</text>
+<line x1="457.2" y1="82.0" x2="457.2" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="457.2" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1x</text>
+<line x1="645.8" y1="82.0" x2="645.8" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="645.8" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">4x</text>
+<line x1="834.4" y1="82.0" x2="834.4" y2="688.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="834.4" y="708.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">16x</text>
+<line x1="457.2" y1="82.0" x2="457.2" y2="688.0" stroke="#475467" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="457.2" y="725.0" font-size="10" text-anchor="middle" fill="#475467" font-weight="400">parity</text>
+<text x="600.0" y="734.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">time ratio (log scale)</text>
+<text x="220.0" y="109.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="457.2" y="92.0" width="443.2" height="24.0" rx="2" fill="#7c3aed"><title>full-stack-multicycle-full: 25.98x</title></rect>
+<text x="906.4" y="109.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">25.98x</text>
+<text x="220.0" y="149.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="457.2" y="132.0" width="151.3" height="24.0" rx="2" fill="#7c3aed"><title>real-paired: 3.04x</title></rect>
+<text x="614.5" y="149.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.04x</text>
+<text x="220.0" y="189.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="457.2" y="172.0" width="460.0" height="24.0" rx="2" fill="#7c3aed"><title>full-stack-multicycle: 29.41x</title></rect>
+<text x="923.2" y="189.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">29.41x</text>
+<text x="220.0" y="229.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="457.2" y="212.0" width="423.1" height="24.0" rx="2" fill="#7c3aed"><title>real-onehit: 22.41x</title></rect>
+<text x="886.3" y="229.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">22.41x</text>
+<text x="220.0" y="269.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="282.8" y="252.0" width="174.4" height="24.0" rx="2" fill="#059669"><title>real-bst-ppm: 0.28x</title></rect>
+<text x="276.8" y="269.0" font-size="10" text-anchor="end" fill="#344054" font-weight="400">0.28x</text>
+<text x="220.0" y="309.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="457.2" y="292.0" width="143.8" height="24.0" rx="2" fill="#7c3aed"><title>real-fan-no-pm: 2.88x</title></rect>
+<text x="607.0" y="309.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.88x</text>
+<text x="220.0" y="349.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="457.2" y="332.0" width="114.9" height="24.0" rx="2" fill="#7c3aed"><title>real-pm-issues: 2.33x</title></rect>
+<text x="578.1" y="349.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.33x</text>
+<text x="220.0" y="389.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="457.2" y="372.0" width="140.0" height="24.0" rx="2" fill="#7c3aed"><title>real-demo2: 2.80x</title></rect>
+<text x="603.2" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.80x</text>
+<text x="220.0" y="429.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="457.2" y="412.0" width="166.4" height="24.0" rx="2" fill="#7c3aed"><title>full-stack-battery: 3.40x</title></rect>
+<text x="629.6" y="429.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.40x</text>
+<text x="220.0" y="469.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="457.2" y="452.0" width="53.7" height="24.0" rx="2" fill="#7c3aed"><title>real-sperling: 1.48x</title></rect>
+<text x="516.9" y="469.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.48x</text>
+<text x="220.0" y="509.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="457.2" y="492.0" width="171.6" height="24.0" rx="2" fill="#7c3aed"><title>real-categorize: 3.53x</title></rect>
+<text x="634.8" y="509.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.53x</text>
+<text x="220.0" y="549.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="457.2" y="532.0" width="221.9" height="24.0" rx="2" fill="#7c3aed"><title>real-dynamic-compilation: 5.11x</title></rect>
+<text x="685.1" y="549.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">5.11x</text>
+<text x="220.0" y="589.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="457.2" y="572.0" width="82.2" height="24.0" rx="2" fill="#7c3aed"><title>real-siegler: 1.83x</title></rect>
+<text x="545.4" y="589.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.83x</text>
+<text x="220.0" y="629.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="457.2" y="612.0" width="169.9" height="24.0" rx="2" fill="#7c3aed"><title>real-semantic: 3.49x</title></rect>
+<text x="633.1" y="629.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">3.49x</text>
+<text x="220.0" y="669.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="457.2" y="652.0" width="59.1" height="24.0" rx="2" fill="#7c3aed"><title>real-semantic-dynamic: 1.54x</title></rect>
+<text x="522.3" y="669.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.54x</text>
+</svg></div>
+</div>
+</div>
+</div>
+<div class="card"><h2>Native per-trial latency</h2>
+<p>P50 is the median trial-run time: half of trials were faster and half slower.</p><p>P95 is the 95th percentile: 95% of trials were at or below this time, showing tail latency. Each sample measures the trial's model run call, excluding reset, setup, and post-run handling.</p>
+<div class="chart-block" data-chart="native-latency"><div class="scale-toggle" role="group" aria-label="Time scale"><button type="button" data-scale="linear" class="active" aria-pressed="true">Linear</button><button type="button" data-scale="log" class="" aria-pressed="false">Log</button></div><div class="svg-variant" data-scale="linear"><div class="svg-wrap" role="img" aria-label="Native per-trial latency chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1466" width="1080" height="1466" role="img">
+<rect width="1080" height="1466" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Native pair: per-trial latency</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">P50 and P95 trial-run wall time. Linear scale.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native P50</text>
+<rect x="138.0" y="62" width="10" height="10" rx="2" fill="#6ee7b7"/>
+<text x="153.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native P95</text>
+<rect x="252.0" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="267.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python P50</text>
+<rect x="366.0" y="62" width="10" height="10" rx="2" fill="#c4b5fd"/>
+<text x="381.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python P95</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.00</text>
+<line x1="416.0" y1="82.0" x2="416.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="416.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">14.0</text>
+<line x1="600.0" y1="82.0" x2="600.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="600.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">28.0</text>
+<line x1="784.0" y1="82.0" x2="784.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="784.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">42.0</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">56.0</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="1452.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="136.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="232.0" y="94.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="113.0" width="657.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 50.0 ms</title></rect>
+<text x="894.1" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">50.0 ms</text>
+<rect x="232.0" y="132.0" width="3.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.24 ms</title></rect>
+<text x="240.1" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.24 ms</text>
+<rect x="232.0" y="151.0" width="5.5" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.42 ms</title></rect>
+<text x="242.5" y="163.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.42 ms</text>
+<text x="220.0" y="224.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="232.0" y="182.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="201.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="220.0" width="3.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.25 ms</title></rect>
+<text x="240.3" y="232.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.25 ms</text>
+<rect x="232.0" y="239.0" width="3.4" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.26 ms</title></rect>
+<text x="240.4" y="251.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.26 ms</text>
+<text x="220.0" y="312.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="232.0" y="270.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="289.0" width="657.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 50.0 ms</title></rect>
+<text x="894.1" y="301.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">50.0 ms</text>
+<rect x="232.0" y="308.0" width="3.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.24 ms</title></rect>
+<text x="240.1" y="320.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.24 ms</text>
+<rect x="232.0" y="327.0" width="4.7" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.36 ms</title></rect>
+<text x="241.7" y="339.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.36 ms</text>
+<text x="220.0" y="400.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="232.0" y="358.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="370.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="377.0" width="131.4" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 10.00 ms</title></rect>
+<text x="368.4" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.00 ms</text>
+<rect x="232.0" y="396.0" width="1.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.10 ms</title></rect>
+<text x="238.3" y="408.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.10 ms</text>
+<rect x="232.0" y="415.0" width="1.7" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.13 ms</title></rect>
+<text x="238.7" y="427.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.13 ms</text>
+<text x="220.0" y="488.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="232.0" y="446.0" width="26.3" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 2.00 ms</title></rect>
+<text x="263.3" y="458.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.00 ms</text>
+<rect x="232.0" y="465.0" width="52.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 4.00 ms</title></rect>
+<text x="289.6" y="477.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.00 ms</text>
+<rect x="232.0" y="484.0" width="110.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 8.38 ms</title></rect>
+<text x="347.1" y="496.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">8.38 ms</text>
+<rect x="232.0" y="503.0" width="194.1" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 14.8 ms</title></rect>
+<text x="431.1" y="515.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">14.8 ms</text>
+<text x="220.0" y="576.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="232.0" y="534.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="546.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="553.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="565.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="572.0" width="1.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.08 ms</title></rect>
+<text x="238.1" y="584.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<rect x="232.0" y="591.0" width="1.1" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.08 ms</title></rect>
+<text x="238.1" y="603.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<text x="220.0" y="664.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="232.0" y="622.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="634.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="641.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="653.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="660.0" width="1.7" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.13 ms</title></rect>
+<text x="238.7" y="672.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.13 ms</text>
+<rect x="232.0" y="679.0" width="1.7" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.13 ms</title></rect>
+<text x="238.7" y="691.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.13 ms</text>
+<text x="220.0" y="752.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="232.0" y="710.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="722.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="729.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="741.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="748.0" width="1.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.14 ms</title></rect>
+<text x="238.9" y="760.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.14 ms</text>
+<rect x="232.0" y="767.0" width="2.0" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.15 ms</title></rect>
+<text x="239.0" y="779.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.15 ms</text>
+<text x="220.0" y="840.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="232.0" y="798.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="810.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="817.0" width="223.4" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 17.0 ms</title></rect>
+<text x="460.4" y="829.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">17.0 ms</text>
+<rect x="232.0" y="836.0" width="3.6" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.28 ms</title></rect>
+<text x="240.6" y="848.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.28 ms</text>
+<rect x="232.0" y="855.0" width="4.9" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.37 ms</title></rect>
+<text x="241.9" y="867.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.37 ms</text>
+<text x="220.0" y="928.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="232.0" y="886.0" width="13.1" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 1.00 ms</title></rect>
+<text x="250.1" y="898.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="905.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="917.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="924.0" width="9.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.68 ms</title></rect>
+<text x="246.0" y="936.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.68 ms</text>
+<rect x="232.0" y="943.0" width="11.0" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.84 ms</title></rect>
+<text x="248.0" y="955.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.84 ms</text>
+<text x="220.0" y="1016.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="232.0" y="974.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="986.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="993.0" width="0.8" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 0.00 ms</title></rect>
+<text x="237.0" y="1005.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1012.0" width="0.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.00 ms</title></rect>
+<text x="237.1" y="1024.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1031.0" width="0.8" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.00 ms</title></rect>
+<text x="237.1" y="1043.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<text x="220.0" y="1104.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="232.0" y="1062.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1074.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1081.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="1093.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1100.0" width="0.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.02 ms</title></rect>
+<text x="237.3" y="1112.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.02 ms</text>
+<rect x="232.0" y="1119.0" width="0.8" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.03 ms</title></rect>
+<text x="237.4" y="1131.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.03 ms</text>
+<text x="220.0" y="1192.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="232.0" y="1150.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1162.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1169.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="1181.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1188.0" width="3.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.23 ms</title></rect>
+<text x="240.0" y="1200.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.23 ms</text>
+<rect x="232.0" y="1207.0" width="3.1" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.23 ms</title></rect>
+<text x="240.1" y="1219.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.23 ms</text>
+<text x="220.0" y="1280.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="232.0" y="1238.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1250.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1257.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="1269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1276.0" width="0.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.06 ms</title></rect>
+<text x="237.8" y="1288.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.06 ms</text>
+<rect x="232.0" y="1295.0" width="1.1" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.08 ms</title></rect>
+<text x="238.1" y="1307.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<text x="220.0" y="1368.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="232.0" y="1326.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1338.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1345.0" width="13.1" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="250.1" y="1357.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1364.0" width="1.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.08 ms</title></rect>
+<text x="238.1" y="1376.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<rect x="232.0" y="1383.0" width="3.4" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.26 ms</title></rect>
+<text x="240.4" y="1395.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.26 ms</text>
+</svg></div></div><div class="svg-variant" data-scale="log" hidden><div class="svg-wrap" role="img" aria-label="Native per-trial latency chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1466" width="1080" height="1466" role="img">
+<rect width="1080" height="1466" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Native pair: per-trial latency</text>
+<text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">P50 and P95 trial-run wall time. Log scale.</text>
+<rect x="24" y="62" width="10" height="10" rx="2" fill="#059669"/>
+<text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native P50</text>
+<rect x="138.0" y="62" width="10" height="10" rx="2" fill="#6ee7b7"/>
+<text x="153.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Lisp native P95</text>
+<rect x="252.0" y="62" width="10" height="10" rx="2" fill="#7c3aed"/>
+<text x="267.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python P50</text>
+<rect x="366.0" y="62" width="10" height="10" rx="2" fill="#c4b5fd"/>
+<text x="381.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">Rust Python P95</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="232.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.00</text>
+<line x1="379.2" y1="82.0" x2="379.2" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="379.2" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.01</text>
+<line x1="526.4" y1="82.0" x2="526.4" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="526.4" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">0.10</text>
+<line x1="673.6" y1="82.0" x2="673.6" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="673.6" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">1.00</text>
+<line x1="820.8" y1="82.0" x2="820.8" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="820.8" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">10.0</text>
+<line x1="968.0" y1="82.0" x2="968.0" y2="1408.0" stroke="#e7ebf2" stroke-width="1"/>
+<text x="968.0" y="1428.0" font-size="10" text-anchor="middle" fill="#7b8496" font-weight="400">100</text>
+<line x1="232.0" y1="82.0" x2="232.0" y2="1408.0" stroke="#9aa4b6" stroke-width="1"/>
+<text x="600.0" y="1452.0" font-size="11" text-anchor="middle" fill="#5d6677" font-weight="400">milliseconds</text>
+<text x="220.0" y="136.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle-full</text>
+<rect x="232.0" y="94.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="106.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="113.0" width="691.7" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 50.0 ms</title></rect>
+<text x="928.7" y="125.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">50.0 ms</text>
+<rect x="232.0" y="132.0" width="350.0" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.24 ms</title></rect>
+<text x="587.0" y="144.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.24 ms</text>
+<rect x="232.0" y="151.0" width="386.1" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.42 ms</title></rect>
+<text x="623.1" y="163.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.42 ms</text>
+<text x="220.0" y="224.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-paired</text>
+<rect x="232.0" y="182.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="194.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="201.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="213.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="220.0" width="352.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.25 ms</title></rect>
+<text x="589.8" y="232.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.25 ms</text>
+<rect x="232.0" y="239.0" width="356.0" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.26 ms</title></rect>
+<text x="593.0" y="251.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.26 ms</text>
+<text x="220.0" y="312.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-multicycle</text>
+<rect x="232.0" y="270.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="282.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="289.0" width="691.7" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 50.0 ms</title></rect>
+<text x="928.7" y="301.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">50.0 ms</text>
+<rect x="232.0" y="308.0" width="349.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.24 ms</title></rect>
+<text x="586.3" y="320.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.24 ms</text>
+<rect x="232.0" y="327.0" width="375.8" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.36 ms</title></rect>
+<text x="612.8" y="339.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.36 ms</text>
+<text x="220.0" y="400.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-onehit</text>
+<rect x="232.0" y="358.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="370.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="377.0" width="588.8" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 10.00 ms</title></rect>
+<text x="825.8" y="389.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">10.00 ms</text>
+<rect x="232.0" y="396.0" width="295.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.10 ms</title></rect>
+<text x="532.5" y="408.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.10 ms</text>
+<rect x="232.0" y="415.0" width="312.3" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.13 ms</title></rect>
+<text x="549.3" y="427.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.13 ms</text>
+<text x="220.0" y="488.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-bst-ppm</text>
+<rect x="232.0" y="446.0" width="485.9" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 2.00 ms</title></rect>
+<text x="722.9" y="458.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">2.00 ms</text>
+<rect x="232.0" y="465.0" width="530.2" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 4.00 ms</title></rect>
+<text x="767.2" y="477.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">4.00 ms</text>
+<rect x="232.0" y="484.0" width="577.5" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 8.38 ms</title></rect>
+<text x="814.5" y="496.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">8.38 ms</text>
+<rect x="232.0" y="503.0" width="613.7" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 14.8 ms</title></rect>
+<text x="850.7" y="515.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">14.8 ms</text>
+<text x="220.0" y="576.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-fan-no-pm</text>
+<rect x="232.0" y="534.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="546.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="553.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="565.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="572.0" width="280.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.08 ms</title></rect>
+<text x="517.1" y="584.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<rect x="232.0" y="591.0" width="283.6" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.08 ms</title></rect>
+<text x="520.6" y="603.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<text x="220.0" y="664.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-pm-issues</text>
+<rect x="232.0" y="622.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="634.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="641.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="653.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="660.0" width="309.6" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.13 ms</title></rect>
+<text x="546.6" y="672.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.13 ms</text>
+<rect x="232.0" y="679.0" width="311.9" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.13 ms</title></rect>
+<text x="548.9" y="691.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.13 ms</text>
+<text x="220.0" y="752.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-demo2</text>
+<rect x="232.0" y="710.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="722.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="729.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="741.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="748.0" width="318.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.14 ms</title></rect>
+<text x="555.1" y="760.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.14 ms</text>
+<rect x="232.0" y="767.0" width="320.0" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.15 ms</title></rect>
+<text x="557.0" y="779.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.15 ms</text>
+<text x="220.0" y="840.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">full-stack-battery</text>
+<rect x="232.0" y="798.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="810.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="817.0" width="622.7" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 17.0 ms</title></rect>
+<text x="859.7" y="829.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">17.0 ms</text>
+<rect x="232.0" y="836.0" width="359.4" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.28 ms</title></rect>
+<text x="596.4" y="848.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.28 ms</text>
+<rect x="232.0" y="855.0" width="378.4" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.37 ms</title></rect>
+<text x="615.4" y="867.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.37 ms</text>
+<text x="220.0" y="928.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-sperling</text>
+<rect x="232.0" y="886.0" width="441.6" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 1.00 ms</title></rect>
+<text x="678.6" y="898.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="905.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="917.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="924.0" width="417.3" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.68 ms</title></rect>
+<text x="654.3" y="936.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.68 ms</text>
+<rect x="232.0" y="943.0" width="430.3" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.84 ms</title></rect>
+<text x="667.3" y="955.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.84 ms</text>
+<text x="220.0" y="1016.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-categorize</text>
+<rect x="232.0" y="974.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="986.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="993.0" width="0.8" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 0.00 ms</title></rect>
+<text x="237.0" y="1005.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1012.0" width="90.9" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.00 ms</title></rect>
+<text x="327.9" y="1024.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1031.0" width="97.5" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.00 ms</title></rect>
+<text x="334.5" y="1043.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<text x="220.0" y="1104.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-dynamic-compilation</text>
+<rect x="232.0" y="1062.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1074.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1081.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="1093.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1100.0" width="205.2" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.02 ms</title></rect>
+<text x="442.2" y="1112.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.02 ms</text>
+<rect x="232.0" y="1119.0" width="220.6" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.03 ms</title></rect>
+<text x="457.6" y="1131.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.03 ms</text>
+<text x="220.0" y="1192.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-siegler</text>
+<rect x="232.0" y="1150.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1162.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1169.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="1181.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1188.0" width="347.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.23 ms</title></rect>
+<text x="584.1" y="1200.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.23 ms</text>
+<rect x="232.0" y="1207.0" width="348.5" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.23 ms</title></rect>
+<text x="585.5" y="1219.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.23 ms</text>
+<text x="220.0" y="1280.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic</text>
+<rect x="232.0" y="1238.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1250.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1257.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="1269.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1276.0" width="263.1" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.06 ms</title></rect>
+<text x="500.1" y="1288.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.06 ms</text>
+<rect x="232.0" y="1295.0" width="280.6" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.08 ms</title></rect>
+<text x="517.6" y="1307.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<text x="220.0" y="1368.0" font-size="11" text-anchor="end" fill="#344054" font-weight="400">real-semantic-dynamic</text>
+<rect x="232.0" y="1326.0" width="0.8" height="15.0" rx="2" fill="#059669"><title>Lisp native P50: 0.00 ms</title></rect>
+<text x="237.0" y="1338.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.00 ms</text>
+<rect x="232.0" y="1345.0" width="441.6" height="15.0" rx="2" fill="#6ee7b7"><title>Lisp native P95: 1.00 ms</title></rect>
+<text x="678.6" y="1357.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">1.00 ms</text>
+<rect x="232.0" y="1364.0" width="281.8" height="15.0" rx="2" fill="#7c3aed"><title>Rust Python P50: 0.08 ms</title></rect>
+<text x="518.8" y="1376.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.08 ms</text>
+<rect x="232.0" y="1383.0" width="354.2" height="15.0" rx="2" fill="#c4b5fd"><title>Rust Python P95: 0.26 ms</title></rect>
+<text x="591.2" y="1395.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">0.26 ms</text>
+</svg></div></div></div>
+<details class="values"><summary>Show values</summary><table><thead><tr><th>scenario</th><th>Lisp native P50</th><th>Lisp native P95</th><th>Rust Python P50</th><th>Rust Python P95</th></tr></thead><tbody><tr><td>full-stack-multicycle-full</td><td>0.00</td><td>50.0</td><td>0.24</td><td>0.42</td></tr><tr><td>real-paired</td><td>0.00</td><td>1.00</td><td>0.25</td><td>0.26</td></tr><tr><td>full-stack-multicycle</td><td>0.00</td><td>50.0</td><td>0.24</td><td>0.36</td></tr><tr><td>real-onehit</td><td>0.00</td><td>10.00</td><td>0.10</td><td>0.13</td></tr><tr><td>real-bst-ppm</td><td>2.00</td><td>4.00</td><td>8.38</td><td>14.8</td></tr><tr><td>real-fan-no-pm</td><td>0.00</td><td>1.00</td><td>0.08</td><td>0.08</td></tr><tr><td>real-pm-issues</td><td>0.00</td><td>1.00</td><td>0.13</td><td>0.13</td></tr><tr><td>real-demo2</td><td>0.00</td><td>1.00</td><td>0.14</td><td>0.15</td></tr><tr><td>full-stack-battery</td><td>0.00</td><td>17.0</td><td>0.28</td><td>0.37</td></tr><tr><td>real-sperling</td><td>1.00</td><td>1.00</td><td>0.68</td><td>0.84</td></tr><tr><td>real-categorize</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr><tr><td>real-dynamic-compilation</td><td>0.00</td><td>1.00</td><td>0.02</td><td>0.03</td></tr><tr><td>real-siegler</td><td>0.00</td><td>1.00</td><td>0.23</td><td>0.23</td></tr><tr><td>real-semantic</td><td>0.00</td><td>1.00</td><td>0.06</td><td>0.08</td></tr><tr><td>real-semantic-dynamic</td><td>0.00</td><td>1.00</td><td>0.08</td><td>0.26</td></tr></tbody></table></details>
+</div>
+</main>
+<script>
+(function () {
+  document.querySelectorAll('.chart-block').forEach(function (block) {
+    var buttons = block.querySelectorAll('.scale-toggle button');
+    var variants = block.querySelectorAll('.svg-variant');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var scale = button.getAttribute('data-scale');
+        buttons.forEach(function (candidate) {
+          var active = candidate === button;
+          candidate.classList.toggle('active', active);
+          candidate.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        variants.forEach(function (variant) {
+          variant.hidden = variant.getAttribute('data-scale') !== scale;
+        });
+      });
+    });
+  });
+  document.querySelectorAll('.tab-group').forEach(function (root) {
+    var tabs = root.querySelectorAll('.tab-button');
+    var panels = root.querySelectorAll('.tab-panel');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var name = tab.getAttribute('data-tab');
+        tabs.forEach(function (candidate) {
+          var active = candidate === tab;
+          candidate.classList.toggle('active', active);
+          candidate.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-tab') !== name;
+        });
+      });
+    });
+  });
+})();
+</script>
+</body></html>
