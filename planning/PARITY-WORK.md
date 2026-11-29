@@ -24,7 +24,7 @@ changes.
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
 `cargo test` passed (`169` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 27 differential cases pass with
+failed, `8` ignored model cases); all 28 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
@@ -74,6 +74,7 @@ DIFF-OK probe-multi-model-params
 DIFF-OK probe-retrieval-lifecycle
 DIFF-OK probe-run-control
 DIFF-OK probe-runtime-defs
+DIFF-OK probe-scheduled-output
 DIFF-OK probe-scheduled-window
 DIFF-OK probe-sim-hook-command
 DIFF-OK probe-vision-mutation
@@ -169,6 +170,7 @@ rust_actr7/fixtures/differential/
     probe-retrieval-lifecycle/client.py
     probe-run-control/client.py
     probe-runtime-defs/client.py
+    probe-scheduled-output/client.py
     probe-scheduled-window/client.py
     probe-sim-hook-command/client.py
     probe-vision-mutation/client.py
@@ -187,6 +189,7 @@ rust_actr7/fixtures/differential/
     probe-retrieval-lifecycle.lisp
     probe-run-control.lisp
     probe-runtime-defs.lisp
+    probe-scheduled-output.lisp
     probe-scheduled-window.lisp
     probe-sim-hook-command.lisp
     probe-sim-hook-command-helpers.lisp

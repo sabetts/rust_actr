@@ -185,23 +185,27 @@ simple deterministic choice, not a required workaround.
 No engine change is currently needed. If a future task needs a reinstall after
 `clear-exp-window`, compare the Lisp warning/device path first.
 
-### 4. Scheduled task-event output filtering
+### 4. Scheduled task-event output filtering (resolved)
 
-**Observed.** Scheduling a custom deadline with `output=False`:
+**Observed.** Scheduling a command with `output=False`:
 
 - Lisp omitted the scheduled action from the model trace.
-- Rust still emitted `NONE full-stack-deadline`.
+- Rust emitted `NONE <action>`.
 
-The same happened for a scheduled `clear-exp-window`: Rust emitted
-`NONE clear-exp-window WINDOW`. This contradicts the output handling described
-in `PORTING-NOTES.md` #159.
+Rust ignored the scheduled command?s output option and also failed to wake the
+same conflict event Lisp produces after the command.
 
-Current workaround: use `run-full-time` for the visual deadline instead of a
-scheduled task command.
+**Fixed.** `schedule_event_cmd` now passes the output flag into
+`Engine::schedule_command_rpc`; `Out::Never` suppresses the command trace.
+`Event::Command` now carries `wake_conflict`, set for `output=False`, matching
+Lisp?s extra `CONFLICT-RESOLUTION` after the command.
 
-Next step: add a probe for `schedule-event-relative ... :output nil` and inspect
-`schedule_event_cmd` in `rust_actr7/src/rpc/session.rs`. Fix the output flag if
-Rust is wrong.
+`probe-scheduled-output` pins the behavior. The full-stack deadline still uses
+`run-full-time` as a simple deterministic choice; it could use a scheduled
+command now.
+
+Regression checks: `real-pm-issues`, `probe-scheduled-window`, and
+`probe-scheduled-output`.
 
 ### 5. Production compilation across cycles
 
@@ -246,7 +250,7 @@ from #347.
 2. Restore the full-stack mouse trial. **Done.**
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
-5. Scheduled event output filtering.
+5. Scheduled event output filtering. **Resolved; engine fix + probe.**
 6. Production-compilation cycle accounting.
 
 ## Verification after each change
