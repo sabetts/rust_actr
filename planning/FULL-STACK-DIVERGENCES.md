@@ -16,8 +16,9 @@ Current related state:
 - The mouse click trial is restored and no longer needs a callback text
   workaround. The click-notification and manual-preparation differences are
   fixed in the engine.
-- `full-stack-multicycle-full` is also in the default gate with compilation
-  disabled; reduced `full-stack-multicycle` keeps compilation enabled.
+- `full-stack-multicycle-full` is also in the default gate with production
+  compilation enabled; reduced `full-stack-multicycle` remains the focused
+  learning/compilation gate.
 
 The oracle is the vendored `actr7.x` Lisp tree. Do not edit it. Do not commit a
 new differential probe while it is failing; use it as a local reproducer until
@@ -211,20 +212,18 @@ starts the hand once per block, clears/re-adds the button each cycle, and uses
 the label text. The button moves by 100 px each cycle, which keeps repeated
 clicks in a clean manual state.
 
-The target runs with production compilation disabled. The stable
-`full-stack-multicycle` target retains compilation and covers learning and
-composition across cycles. When compilation is enabled on the full target, the
-next difference is a compiled-production LHS read-order difference: Lisp reads
-`QUERY-BUFFER RETRIEVAL` before `BUFFER-READ AURAL`, while Rust reads `AURAL`
-first. Names, model times, and outcomes match. That ordering is separate from
-the click/manual fix and remains open; it is why the full target disables
-compilation.
+The full target runs with production compilation enabled. Composition now
+follows ACT-R `buffer-index` order rather than lexical buffer names, so a
+retrieval query can precede goal/aural matches exactly as Lisp emits them. With
+`:pct` enabled, both engines install and print the compiled LHS sorted by
+condition token; with `:pct` disabled, the buffer-index order is retained. This
+resolves the compiled-production LHS read-order difference.
 
 Full-cycle verification:
 
 - `full-stack-battery` is green.
 - `full-stack-multicycle` is green with compilation enabled.
-- `full-stack-multicycle-full` is green with compilation disabled.
+- `full-stack-multicycle-full` is green with compilation enabled.
 - `probe-manual-mouse-key` is green.
 
 ## Not divergences
@@ -245,7 +244,7 @@ Full-cycle verification:
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
 5. Scheduled event output filtering. **Resolved; engine fix + probe.**
-6. Production-compilation cycle accounting. **Reduced two-cycle parity green; full target green with compilation disabled. Compiled LHS read order remains open.**
+6. Production-compilation cycle accounting. **Reduced and full-cycle parity are green with compilation enabled.**
 
 ## Verification after each change
 

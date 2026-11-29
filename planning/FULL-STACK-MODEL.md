@@ -40,8 +40,7 @@ the same nine-trial sequence.
 - `full-stack-multicycle-full` is the full-cycle parity target. It runs all
   nine trials in both cycles, installs the device and starts the hand once, and
   re-adds the button at a new x-position each cycle. It is in the default gate
-  with production compilation disabled; the reduced multicycle target covers
-  compilation across cycles.
+  with production compilation enabled.
 
 ## Trial types
 
@@ -80,10 +79,9 @@ the same nine-trial sequence.
 
 ## Deliberate limits
 
-- The full-cycle target disables production compilation. Enabling it exposes a
-  compiled-production LHS read-order difference (Lisp reads retrieval before
-  aural; Rust reads aural first). Names, model times, and outcomes still match.
-  See `planning/FULL-STACK-DIVERGENCES.md`.
+- Compiled LHS conditions follow ACT-R `buffer-index` order when `:pct` is
+  disabled and token-sorted order when `:pct` is enabled, matching both Lisp
+  paths. See `planning/FULL-STACK-DIVERGENCES.md`.
 - `:pct nil` suppresses production-compilation detail. Compilation still runs
   and is exercised by the practice chain, but the detailed `(P NAME ...)`
   message wrapping is a known Lisp/Rust trace-format difference.
@@ -110,4 +108,4 @@ python benchmarking\verify_scenarios.py --workload full-stack-multicycle-full
 benchmarks. `full-stack-multicycle` is the two-cycle compilation gate; it
 covers learning, utility carryover, and production compilation across cycles
 without reset but omits click/visual in cycle 2. `full-stack-multicycle-full`
-covers all nine trial types in both cycles with compilation disabled.
+covers all nine trial types in both cycles with compilation enabled.
