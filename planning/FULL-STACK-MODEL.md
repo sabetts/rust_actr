@@ -34,9 +34,14 @@ the same nine-trial sequence.
 - A **cycle** is another nine-trial sequence inside one block without a model
   reset. It preserves learning and compilation. The stable battery uses one
   cycle per block.
-- A separate `full-stack-multicycle` workload is the two-cycle parity target.
-  It runs nine trials in cycle 1 and seven non-visual trials in cycle 2
-  (`click`/`visual` are skipped). Production compilation remains enabled.
+- `full-stack-multicycle` is the stable two-cycle parity target. It runs nine
+  trials in cycle 1 and seven non-visual trials in cycle 2 (`click`/`visual`
+  are skipped). Production compilation remains enabled.
+- `full-stack-multicycle-full` is the experimental full-cycle target. It runs
+  all nine trials in both cycles, installs the device and starts the hand once,
+  and re-adds the button at a new x-position each cycle. All outcomes/model
+  times match; one event-order trace line remains open and the workload is not
+  in the default gate yet.
 
 ## Trial types
 
@@ -97,7 +102,11 @@ python benchmarking\run.py --engine all --workload full-stack-battery
 python benchmarking\verify_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-multicycle
+python benchmarking\verify_scenarios.py --workload full-stack-multicycle-full
 ```
+
+`full-stack-multicycle-full` is experimental and currently has one known
+trace-only event-order difference; its model times and outcomes match.
 
 `full-stack-battery` uses one block for parity and three blocks for normal
 benchmarks. `full-stack-multicycle` is a separate two-cycle parity gate; it

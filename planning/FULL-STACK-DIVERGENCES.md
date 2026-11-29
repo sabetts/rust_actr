@@ -256,21 +256,32 @@ cross-task compositions such as `AUDIO-SPEAK & MEMORY-START`) to the same five
 Lisp produces: visual encode/key, audio name/speak, memory start/imaginal,
 partial start/done, and practice read/key.
 
-Still open: a true full multi-cycle battery with click/visual in every cycle.
-Attempts:
+A true full-cycle target now exists as `full-stack-multicycle-full`
+(experimental, not in the default parity gate). It runs all nine trials in both
+cycles, installs the device and starts the hand once per block, and for each
+cycle only clears the window and re-adds the button.
 
-- Full cycle with `install-device` every cycle: second click differed on
-  visual feature/finst state (`VISUAL-LOCATION3` in Lisp vs
-  `VISUAL-LOCATION4` in Rust).
-- Adding `kind oval` to `click-find`: that fixed the selected location, but
-  exposed the next difference at the click notification/visual update
-  (`7.369` Lisp vs `7.269` Rust), followed by a 150 ms model-time offset.
-- The stable reduced multicycle skips click/visual in cycle 2.
+Current full-cycle state:
 
-Next useful probe: `probe-window-finst-cycle` that installs a button, attends
-it, clears the window, re-adds the button, and requests a visual location a
-second time. Compare `feat_seq`, finst transfer, auto-stuff reuse, and the
-click notification ordering.
+- `kind oval` on `click-find` removes the unattended oval/label selection
+  ambiguity. Both engines now choose the same button location.
+- The button is rebuilt at `x = 5 + 100 * cycle`; keeping the second click at a
+  new location avoids a repeated-click/manual-state timing difference.
+- All 18 trial outcomes and model times match.
+- One trace-only difference remains after the compiled visual key at `8.622`:
+  Lisp emits an extra `CONFLICT-RESOLUTION` at `8.872`, Rust at `8.772`.
+  Everything after that re-converges.
+
+The remaining difference looks like manual/mouse state carried across the
+first click: the later `press-key` notification/conflict lands 100 ms earlier
+in Rust. It is the same family as the extra click-notification conflict in
+issue 1, not a visual feature/finst difference.
+
+Do not put `full-stack-multicycle-full` in `DEFAULT_WORKLOADS` until that last
+event is fixed. A focused next probe should keep one button, click twice with
+a `press-key` between the clicks, and trace the manual finger state and
+`CONFLICT-RESOLUTION` timings. The earlier `install-device`-every-cycle attempt
+was invalid: it did not isolate the repeated-click/manual state.
 
 ## Not divergences
 
