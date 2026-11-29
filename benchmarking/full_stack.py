@@ -44,10 +44,16 @@ def _number(value: Any) -> int | float | None:
 
 
 class FullStack:
-    def __init__(self, cycles: int = 1, disable_compilation: bool = False) -> None:
+    def __init__(
+        self,
+        cycles: int = 1,
+        disable_compilation: bool = False,
+        full_cycles: bool = False,
+    ) -> None:
         self.api: Any = None
         self.cycles = cycles
         self.disable_compilation = disable_compilation
+        self.full_cycles = full_cycles
         self.window: Any = None
         self.response: Any = None
         self.response_time: float | None = None
@@ -119,7 +125,7 @@ class FullStack:
         trials: list[dict[str, Any]] = []
         for cycle in range(self.cycles):
             cycle_trials = CYCLE
-            if cycle > 0:
+            if cycle > 0 and not self.full_cycles:
                 cycle_trials = tuple(
                     item for item in CYCLE if item[0] not in ("click", "visual")
                 )
@@ -127,7 +133,7 @@ class FullStack:
                 api.clear_exp_window(self.window)
                 self.click_ready = False
                 self.visual_ready = False
-                self.show_click(api, "b")
+                self.show_click(api, "b", cycle)
                 self.click_ready = True
             for kind, spec in cycle_trials:
                 trial = self.trial(api, kind, spec, cycle)
@@ -270,11 +276,11 @@ class FullStack:
             "target", spec["target"],
         ]
 
-    def show_click(self, api: Any, target: str) -> None:
+    def show_click(self, api: Any, target: str, cycle: int = 0) -> None:
         api.add_button_to_exp_window(
             self.window,
             text=target.upper(),
-            x=5,
+            x=5 + 100 * cycle,
             y=23,
             action=["full-stack-click", target],
             width=40,
@@ -283,7 +289,7 @@ class FullStack:
         if not self.device_installed:
             api.install_device(self.window)
             self.device_installed = True
-        api.start_hand_at_mouse()
+            api.start_hand_at_mouse()
 
     def show_visual(self, api: Any, target: str) -> None:
         api.add_text_to_exp_window(self.window, target.upper(), x=50, y=80)

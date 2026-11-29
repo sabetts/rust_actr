@@ -127,6 +127,7 @@
      ==>
      +visual-location>
        :attended nil
+       kind  oval
      =goal>
        state  move)
 

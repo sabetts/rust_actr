@@ -231,6 +231,7 @@ _BST_PPM = BstPpm()
 _DEMO2 = Demo2()
 _FULL_STACK = FullStack()
 _FULL_STACK_MULTICYCLE = FullStack(cycles=2)
+_FULL_STACK_MULTICYCLE_FULL = FullStack(cycles=2, full_cycles=True)
 _ONEHIT = OneHit()
 _PAIRED = Paired()
 _PM_ISSUES = PmIssues()
@@ -250,6 +251,10 @@ SCENARIOS: dict[str, Scenario] = {
     "full-stack-multicycle": Scenario(
         setup=_FULL_STACK_MULTICYCLE.setup,
         block=_FULL_STACK_MULTICYCLE.block,
+    ),
+    "full-stack-multicycle-full": Scenario(
+        setup=_FULL_STACK_MULTICYCLE_FULL.setup,
+        block=_FULL_STACK_MULTICYCLE_FULL.block,
     ),
     "onehit": Scenario(setup=_ONEHIT.setup, block=_ONEHIT.block),
     "paired": Scenario(setup=_PAIRED.setup, block=_PAIRED.block),
