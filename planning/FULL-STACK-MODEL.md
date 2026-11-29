@@ -27,6 +27,16 @@ productions, while learned production utilities persist across blocks.
 Parity and verification use one block (`--repeats 1`), so the trace gate remains
 the same nine-trial sequence.
 
+### Repeated blocks vs multiple cycles
+
+- A **repeat** is a fresh block: reset, clear/rebuild the window, run nine
+  trials, then stop. The default benchmark runs three repeats.
+- A **cycle** is another nine-trial sequence inside one block without a model
+  reset. It preserves learning and compilation. The stable battery uses one
+  cycle per block.
+- A separate `full-stack-multicycle` workload is the target for two-cycle
+  parity work.
+
 ## Trial types
 
 | Trial | Engine surface |
@@ -82,7 +92,7 @@ the same nine-trial sequence.
 ## Verification
 
 ```powershell
-python benchmarking\run.py --engine all --workload full-stack-battery --repeats 1 --warmup 0
+python benchmarking\run.py --engine all --workload full-stack-battery
 python benchmarking\verify_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-battery
 ```

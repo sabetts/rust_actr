@@ -125,8 +125,9 @@ work/trace checks while normal benchmark runs use the full tutorial set.
 
 `full-stack-battery` is project-authored rather than a stock tutorial model.
 It is a multi-modal battery in one model session and defaults to three repeated
-blocks; see `planning/FULL-STACK-MODEL.md` for its trial list, feature manifest,
-and deliberate exclusions.
+blocks; parity and verification use one block. See
+`planning/FULL-STACK-MODEL.md` for its trial list, feature manifest, and
+deliberate exclusions.
 
 | workload | model | scenario |
 |---|---|---|
@@ -186,7 +187,7 @@ python benchmarking/parity_scenarios.py --workload real-bst-ppm
 
 `parity_scenarios.py` runs the same seed and command sequence with `:v t` and
 compares the `model-trace` streams line for line (plus trial model times and
-outcomes).  The default gate covers `full-stack-battery` (one cycle),
+outcomes).  The default gate covers `full-stack-battery` (one block),
 `real-bst-ppm` (8,545 lines), `real-categorize` (30), `real-demo2` (130),
 `real-onehit` (29), `real-paired` (89), `real-pm-issues` (74),
 `real-siegler` (429), and `real-sperling` (87).  The older

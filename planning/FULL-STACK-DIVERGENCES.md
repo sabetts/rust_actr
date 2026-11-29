@@ -10,9 +10,9 @@ Current related state:
 - Task runner: `benchmarking/full_stack.py`
 - Manifest and current scope: `planning/FULL-STACK-MODEL.md`
 - Commits: `cf61f44` scaffold, `7449bc0` expanded coverage, `fc47604` docs/gate
-- The battery currently runs one cycle and is in the default
-  `benchmarking/parity_scenarios.py` gate.
-- The battery keeps a static visual display as a workaround for issue 3.
+- `full-stack-battery` runs one cycle per block, with three repeated blocks by
+  default. Parity and verification use one block.
+- The battery is in the default `benchmarking/parity_scenarios.py` gate.
 - The mouse click trial is restored. Its callback adds a text item at click
   time; this masks the known conflict-event difference in issue 1 while still
   exercising mouse movement, clicking, and the button callback.
@@ -190,8 +190,9 @@ device**. Lisp and Rust match. Reinstalling the same window after a clear also
 produces a Lisp-only “device already installed” warning, so the task should not
 reinstall after a clear.
 
-The full-stack battery still builds its display once per block; that remains a
-simple deterministic choice, not a required workaround.
+The full-stack battery clears and rebuilds its display at each block boundary.
+It installs the device after reset, then uses the cleared window for the first
+trial.
 
 No engine change is currently needed. If a future task needs a reinstall after
 `clear-exp-window`, compare the Lisp warning/device path first.
@@ -230,17 +231,16 @@ We also saw cross-trial composition attempts such as
 `CHOOSE-HIGH & PRACTICE-READ`, because ACT-R carries the previous production
 across trial boundaries.
 
-Current workaround: one cycle only.
+Current state: one cycle per block; repeated blocks are separate resets.
 
 `probe-compilation-cycle` now runs a two-production chain repeatedly without a
 reset. The simple chain compiles and fires identically with `:pct t` disabled;
 the probe is in the differential corpus. It does not reproduce the full-stack
-multi-cycle divergence, which now first differs on visual feature numbering
+multi-cycle divergence, which first differs on visual feature numbering
 (`VISUAL-LOCATION2` vs `VISUAL-LOCATION0`) during the second click trial.
 
-The full-stack battery therefore stays one cycle. The next useful probe is a
-full-stack-specific two-cycle trace comparison; `:pct t` detailed output still
-has the known multi-line formatting difference, so use `:pct nil` and compare
+Next step: add a separate `full-stack-multicycle` scenario with two cycles per
+block. Keep `full-stack-battery` stable at one cycle. Use `:pct nil` and compare
 fired production names plus visual feature counters.
 
 ## Not divergences
@@ -251,9 +251,8 @@ fired production names plus visual feature counters.
   `nil`, not `0`.
 - `:sim-hook` is global and leaked into declarative partial matching. Enable it
   only around the procedural-partial-matching decision trials.
-- The one-cycle block is a workaround for issue 5, not a model requirement.
-- The static visual display is a deterministic choice, not required after the
-  clear/re-add probe.
+- The one-cycle block is the stable baseline; multi-cycle is a separate
+  parity target for issue 5.
 
 ## Recommended order
 
@@ -262,7 +261,7 @@ fired production names plus visual feature counters.
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
 5. Scheduled event output filtering. **Resolved; engine fix + probe.**
-6. Production-compilation cycle accounting.
+6. Production-compilation cycle accounting. **Probe added; full-stack multi-cycle parity remains.**
 
 ## Verification after each change
 
