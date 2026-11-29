@@ -1,0 +1,217 @@
+# Full-stack divergence handoff
+
+This file records the engine and model issues exposed by the project-authored
+`full-stack-battery` workload. It is a handoff document for an agent continuing
+the work.
+
+Current related state:
+
+- Battery model: `benchmarking/models/full-stack-model.lisp`
+- Task runner: `benchmarking/full_stack.py`
+- Manifest and current scope: `planning/FULL-STACK-MODEL.md`
+- Commits: `cf61f44` scaffold, `7449bc0` expanded coverage, `fc47604` docs/gate
+- The battery currently runs one cycle and is in the default
+  `benchmarking/parity_scenarios.py` gate.
+- The battery deliberately omits mouse clicking and keeps a static visual
+  display. Those are workarounds for the first two issues below.
+
+The oracle is the vendored `actr7.x` Lisp tree. Do not edit it. Do not commit a
+new differential probe while it is failing; use it as a local reproducer until
+the engine or model is fixed.
+
+## Divergences and status
+
+### 1. `:needs-mouse` and mouse click (current investigation)
+
+**Observed.** A visual button click trial produced no task callback on either
+side in the first full-stack version, and the Lisp/Rust click timing differed by
+about 224 ms. The model did not set `:needs-mouse t`.
+
+**Likely cause.** Lisp treats `:needs-mouse` as meaningful device setup:
+
+- `actr7.x/modules/act-gui-interface.lisp:504` installs a mouse cursor and sets
+  its position to the window origin when a window is installed.
+- `actr7.x/other-files/mouse.lisp:554` then puts the right hand at that cursor.
+
+Rust currently classifies the parameter as a cosmetic flag:
+
+- `rust_actr7/src/engine/params.rs` maps
+  `:SHOW-FOCUS | :SHOW-FINGERS | :NEEDS-MOUSE` to
+  `Ignored("GUI/display flag only")`.
+- `rust_actr7/src/engine.rs` initializes `zz_mouse_cursor` to `(28, 2)` and
+  resets it there.
+- `rust_actr7/src/engine/debug.rs` `install_window` does not initialize the
+  mouse cursor from the window origin.
+
+So the likely fix is both:
+
+1. Set `:needs-mouse t` in the model.
+2. If Rust still differs, make Rust honor `:needs-mouse` by setting
+   `zz_mouse_cursor` and `zz_mouse_pos` to the window origin during
+   `install_window`, matching the Lisp AGI.
+
+**First experiment.** Add a focused differential probe
+`probe-mouse-click` with:
+
+- `(sgp :needs-mouse t :v nil :esc t :seed (100 0))`
+- one button, visual attention, cursor movement, `click-mouse`
+- a task callback that prints `CLICK <model-time>`
+- a final `DONE <model-time>`
+
+Run with the debug Rust binary:
+
+```powershell
+cargo build --manifest-path rust_actr7/Cargo.toml
+python rust_actr7\fixtures\differential\run_cases.py --server both --isolate --case probe-mouse-click --verbose
+```
+
+Decision tree:
+
+- Both callbacks fire at the same model time: only the model was missing
+  `:needs-mouse t`; integrate the trial.
+- Lisp fires and Rust does not: add real Rust `:needs-mouse` support.
+- Both fire but timings differ: compare cursor initialization, hand position,
+  and punch/click completion.
+
+If Rust needs the parameter, the likely files are:
+
+- `rust_actr7/src/engine/params.rs` — classify `:NEEDS-MOUSE` as supported.
+- `rust_actr7/src/engine.rs` — add `needs_mouse` to `Config` and parse it.
+- `rust_actr7/src/engine/debug.rs` — apply it at runtime if `Both`, and set the
+  cursor at window install.
+
+Regression check after an engine change:
+
+```powershell
+python benchmarking\parity_scenarios.py --workload real-bst-ppm
+python benchmarking\verify_scenarios.py --workload real-bst-ppm
+cargo test --manifest-path rust_actr7/Cargo.toml
+```
+
+`real-bst-ppm` also sets `:needs-mouse t`, so it is the canary for changing
+cursor initialization.
+
+**Integration if green.** Put `click` first in `full_stack.py`, build a
+button-only display at block start, click it, then add the visual text target
+for the later `visual` trial. Do not call `clear-exp-window` between trials.
+Update `planning/FULL-STACK-MODEL.md` to remove the mouse deferral.
+
+### 2. Blending candidate and noise order
+
+**Observed.** With `:blt t`, Lisp and Rust matched the same chunks in different
+orders (`B3, B2, B1` vs `B1, B2, B3`). With activation noise enabled the blended
+value diverged (`1.896` vs `2.103`), so the ordering affects semantics, not just
+trace text.
+
+Relevant code:
+
+- `rust_actr7/src/engine/dm.rs` `start_blending` builds candidates from
+  `dm_alist_order`, then reverses the matches.
+- `planning/PORTING-NOTES.md` #96/#97 describe the Lisp `dm-chunks` order and
+  `find-matching-chunks` reversal.
+- `actr7.x/extras/blending/blending.lisp` builds `chunk-list` from
+  `dm-chunks`, then calls `find-matching-chunks`.
+
+Do not simply switch Rust to raw DM insertion order: that fixed the battery but
+broke `blending-test-7`. The fix must reproduce the exact `dm-chunks` signature
+group ordering.
+
+Current workaround: `:blt nil`, activation noise disabled for the blend trial.
+This loses the blending × noise interaction.
+
+Next step: add `probe-blending-order` with three same-signature target chunks
+and activation noise on; compare candidate order, noise draws, blended value,
+and model time. Re-run `blending-test-7` and `probe-activation-combo`.
+
+### 3. `clear-exp-window` / visicon ordering
+
+**Observed.** Clearing and reusing the window between visual trials produced
+Lisp `visicon-update` where Rust had already set a visual-location. This is
+related to the clear/re-encode ordering documented in `PORTING-NOTES.md` #216,
+but is not the same case.
+
+Current workaround: build the visual display once and never clear it during a
+block.
+
+Next step: add `probe-window-rebuild` that clears a window with an attended
+feature, adds a new text item, installs, and requests a visual location.
+Compare the exact trace ordering. Inspect `Engine::clear_window` and
+`now_display` in `rust_actr7/src/engine/debug.rs`.
+
+### 4. Scheduled task-event output filtering
+
+**Observed.** Scheduling a custom deadline with `output=False`:
+
+- Lisp omitted the scheduled action from the model trace.
+- Rust still emitted `NONE full-stack-deadline`.
+
+The same happened for a scheduled `clear-exp-window`: Rust emitted
+`NONE clear-exp-window WINDOW`. This contradicts the output handling described
+in `PORTING-NOTES.md` #159.
+
+Current workaround: use `run-full-time` for the visual deadline instead of a
+scheduled task command.
+
+Next step: add a probe for `schedule-event-relative ... :output nil` and inspect
+`schedule_event_cmd` in `rust_actr7/src/rpc/session.rs`. Fix the output flag if
+Rust is wrong.
+
+### 5. Production compilation across cycles
+
+**Observed.** A second cycle fired a compiled production whose generated name
+differed: Lisp `PRODUCTION2`, Rust `PRODUCTION3`. Rust therefore installed one
+extra or differently ordered compiled production. This may be duplicate
+accounting like `PORTING-NOTES.md` #347, or an extra production that changes
+later utility/noise behavior.
+
+We also saw cross-trial composition attempts such as
+`CHOOSE-HIGH & PRACTICE-READ`, because ACT-R carries the previous production
+across trial boundaries.
+
+Current workaround: one cycle only.
+
+Next step: add `probe-compilation-cycle` that runs the same two-production
+chain twice without reset, with `:pct t`, then compares:
+
+- generated production names and bodies
+- `all_productions`
+- utility/noise draws
+- the first fired compiled production
+
+Inspect `rust_actr7/src/engine/compilation.rs` and the duplicate-detection path
+from #347.
+
+## Not divergences
+
+- `:hear-self` default caused speech output to mask the next digit sound. The
+  battery sets `:hear-self nil`.
+- `:mp 0` is non-nil in ACT-R and enables partial matching. Restore it with
+  `nil`, not `0`.
+- `:sim-hook` is global and leaked into declarative partial matching. Enable it
+  only around the procedural-partial-matching decision trials.
+- The static visual display and one-cycle block are workarounds for issues 3
+  and 5, not model requirements.
+
+## Recommended order
+
+1. `:needs-mouse` / mouse click probe and fix.
+2. Restore the full-stack mouse trial.
+3. Blending order and noise.
+4. Clear-window / visicon ordering.
+5. Scheduled event output filtering.
+6. Production-compilation cycle accounting.
+
+## Verification after each change
+
+```powershell
+cargo fmt --manifest-path rust_actr7/Cargo.toml --check
+cargo test --manifest-path rust_actr7/Cargo.toml
+cargo build --manifest-path rust_actr7/Cargo.toml --release
+python rust_actr7\fixtures\differential\run_cases.py --server both --isolate
+python benchmarking\parity_scenarios.py
+python benchmarking\verify_scenarios.py
+python benchmarking\run.py --engine all --workload full-stack-battery --repeats 1 --warmup 0
+```
+
+Remember the differential runner uses the debug binary; benchmarking uses the
+release binary. Rebuild the correct one after engine changes.
