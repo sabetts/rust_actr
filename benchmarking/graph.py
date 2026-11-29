@@ -673,7 +673,7 @@ def _latency_groups(
     return groups
 
 
-def _synthetic_groups(
+def _engine_feature_groups(
     data: dict[str, dict[str, dict[str, Any]]],
 ) -> list[tuple[str, list[float]]]:
     names: list[str] = []
@@ -823,8 +823,8 @@ def generate(
     combined_series = [(entry["label"], entry["color"]) for entry in ENGINE_SERIES]
     full_groups = _combined_groups(data, "times_ns")
     run_groups = _combined_groups(data, "run_totals_ns")
-    synthetic_groups = _synthetic_groups(data)
-    synthetic_engines = [engine for engine in ("lisp", "rust", "python") if engine in data]
+    engine_feature_groups = _engine_feature_groups(data)
+    engine_feature_engines = [engine for engine in ("lisp", "rust", "python") if engine in data]
 
     def add_time(
         name: str,
@@ -859,12 +859,12 @@ def generate(
         )
 
     add_time(
-        "synthetic",
+        "engine-features",
         "Engine Features",
         "Median wall time per workload.",
-        synthetic_groups,
+        engine_feature_groups,
         [(engine, {"lisp": "#d97706", "rust": "#2563eb", "python": "#7c3aed"}[engine])
-         for engine in synthetic_engines],
+         for engine in engine_feature_engines],
     )
     add_time(
         "times-full",
@@ -920,12 +920,12 @@ def generate(
             f'{svg[name]}</div>'
         )
 
-    synthetic_table = ""
-    if synthetic_groups:
+    engine_feature_table = ""
+    if engine_feature_groups:
         rows = []
-        for name, values in synthetic_groups:
+        for name, values in engine_feature_groups:
             rows.append([name] + [_fmt_ms(value) if value else "-" for value in values])
-        synthetic_table = _table(["workload"] + synthetic_engines, rows)
+        engine_feature_table = _table(["workload"] + engine_feature_engines, rows)
 
     full_table = _combined_table(data, "times_ns", "full ms")
     run_table = _combined_table(data, "run_totals_ns", "run ms")
@@ -943,13 +943,13 @@ def generate(
         f'<div class="meta">{_meta_html(meta)}</div>',
     ]
 
-    if synthetic_groups:
+    if engine_feature_groups:
         html_parts.extend(
             [
                 '<div class="card"><h2>Engine feature workloads</h2>',
                 '<p>The engine workloads are controlled kernel microbenchmarks with fixed event counts covering production firing, retrieval, declarative-memory scans, and partial matching.</p>',
-                _scale_chart(svg, "synthetic", "Engine feature workload chart"),
-                _details_table(synthetic_table),
+                _scale_chart(svg, "engine-features", "Engine feature workload chart"),
+                _details_table(engine_feature_table),
                 "</div>",
             ]
         )

@@ -56,11 +56,11 @@ code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
 <h1>ACT-R benchmark comparison</h1>
 <p>Four engines are shown together in the time charts, grouped by RPC pair and native pair. Use the scale control on each time chart to switch between log and linear axes.</p>
 <div class="meta"><span><strong>Run:</strong> 2026-11-29T23:25:38.632751+00:00</span><span><strong>Commit:</strong> 1d6d9a0</span><span><strong>Platform:</strong> Windows-11-10.0.26200-SP0</span><span><strong>Processor:</strong> Intel64 Family 6 Model 191 Stepping 5, GenuineIntel</span><span><strong>SBCL:</strong> SBCL 2.6.9</span><span><strong>rustc:</strong> rustc 1.99.0 (b940084d7 2026-09-28)</span><span><strong>Python:</strong> 3.14.7</span></div>
-<div class="card"><h2>Synthetic feature workloads</h2>
-<p>Median wall time per workload. This is the first chart in the report.</p>
-<div class="chart-block" data-chart="synthetic"><div class="scale-toggle" role="group" aria-label="Time scale"><button type="button" data-scale="linear" class="active" aria-pressed="true">Linear</button><button type="button" data-scale="log" class="" aria-pressed="false">Log</button></div><div class="svg-variant" data-scale="linear"><div class="svg-wrap" role="img" aria-label="Synthetic workload chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 491" width="1080" height="491" role="img">
+<div class="card"><h2>Engine feature workloads</h2>
+<p>The engine workloads are controlled kernel microbenchmarks with fixed event counts covering production firing, retrieval, declarative-memory scans, and partial matching.</p>
+<div class="chart-block" data-chart="engine-features"><div class="scale-toggle" role="group" aria-label="Time scale"><button type="button" data-scale="linear" class="active" aria-pressed="true">Linear</button><button type="button" data-scale="log" class="" aria-pressed="false">Log</button></div><div class="svg-variant" data-scale="linear"><div class="svg-wrap" role="img" aria-label="Engine feature workload chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 491" width="1080" height="491" role="img">
 <rect width="1080" height="491" fill="#ffffff"/>
-<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Synthetic feature workloads</text>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Engine Features</text>
 <text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Median wall time per workload. Linear scale.</text>
 <rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
 <text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">lisp</text>
@@ -115,9 +115,9 @@ code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
 <text x="291.8" y="401.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">156 ms</text>
 <rect x="232.0" y="408.0" width="51.7" height="15.0" rx="2" fill="#7c3aed"><title>python: 147 ms</title></rect>
 <text x="288.7" y="420.0" font-size="10" text-anchor="start" fill="#344054" font-weight="400">147 ms</text>
-</svg></div></div><div class="svg-variant" data-scale="log" hidden><div class="svg-wrap" role="img" aria-label="Synthetic workload chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 491" width="1080" height="491" role="img">
+</svg></div></div><div class="svg-variant" data-scale="log" hidden><div class="svg-wrap" role="img" aria-label="Engine feature workload chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 491" width="1080" height="491" role="img">
 <rect width="1080" height="491" fill="#ffffff"/>
-<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Synthetic feature workloads</text>
+<text x="24.0" y="30.0" font-size="18" text-anchor="start" fill="#172033" font-weight="600">Engine Features</text>
 <text x="24.0" y="50.0" font-size="12" text-anchor="start" fill="#5d6677" font-weight="400">Median wall time per workload. Log scale.</text>
 <rect x="24" y="62" width="10" height="10" rx="2" fill="#d97706"/>
 <text x="39.0" y="71.0" font-size="11" text-anchor="start" fill="#5d6677" font-weight="400">lisp</text>
