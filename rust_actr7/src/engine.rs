@@ -2457,6 +2457,7 @@ enum Event {
     Command {
         name: String,
         params: Vec<Value>,
+        wake_conflict: bool,
     },
 }
 
@@ -4629,6 +4630,7 @@ impl Engine {
                 Event::Command {
                     name: command,
                     params: vals,
+                    wake_conflict: false,
                 },
             );
         }

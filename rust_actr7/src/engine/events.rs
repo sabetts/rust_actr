@@ -2612,7 +2612,11 @@ impl Engine {
             Event::Warning { message } => {
                 self.emit_warning_always(&message);
             }
-            Event::Command { name, params } => {
+            Event::Command {
+                name,
+                params,
+                wake_conflict,
+            } => {
                 if !self.scheduled_command_known(&name) {
                     return Ok(());
                 }
@@ -2628,6 +2632,9 @@ impl Engine {
                     self.emit("NONE", format!("{name}{suffix}"));
                 }
                 self.run_command(&name, params)?;
+                if wake_conflict {
+                    self.now(Prio::Min, Out::Medium, Event::ConflictResolution);
+                }
             }
         }
         Ok(())

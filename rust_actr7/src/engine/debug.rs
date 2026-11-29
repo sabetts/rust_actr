@@ -2252,6 +2252,7 @@ impl Engine {
         name: &str,
         params: &[crate::sexpr::Sexp],
         rpc_id: Option<i64>,
+        output: bool,
     ) {
         use crate::sexpr::Sexp;
         fn value(s: &Sexp) -> Value {
@@ -2282,11 +2283,12 @@ impl Engine {
         self.push_scheduled(
             at_ms,
             Prio::Num(0),
-            Out::Medium,
+            if output { Out::Medium } else { Out::Never },
             false,
             Event::Command {
                 name: name.to_string(),
                 params,
+                wake_conflict: !output,
             },
             rpc_id,
         );
@@ -2318,6 +2320,7 @@ impl Engine {
         let event = Event::Command {
             name: action.to_string(),
             params: params.iter().map(value).collect(),
+            wake_conflict: false,
         };
         if delay {
             self.waiting_module_events.push(WaitingModuleEvent {

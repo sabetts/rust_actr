@@ -6292,11 +6292,14 @@ impl Session {
                 sexps.insert(0, Sexp::Sym(model.to_uppercase()));
             }
         }
+        let output = option(options, "output")
+            .map(|value| !matches!(value, Json::Null | Json::Bool(false)))
+            .unwrap_or(true);
         if let Some(eng) = &mut self.engine {
             if remote_action {
                 eng.register_task_command(action);
             }
-            eng.schedule_command_rpc(at_ms, action, &sexps, Some(id));
+            eng.schedule_command_rpc(at_ms, action, &sexps, Some(id), output);
             Some(id)
         } else {
             None

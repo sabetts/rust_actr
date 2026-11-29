@@ -520,7 +520,16 @@ impl Engine {
                         } else {
                             Out::Medium
                         };
-                        self.push(at_ms, Prio::Num(0), out, Event::Command { name, params });
+                        self.push(
+                            at_ms,
+                            Prio::Num(0),
+                            out,
+                            Event::Command {
+                                name,
+                                params,
+                                wake_conflict: false,
+                            },
+                        );
                         return Ok(Value::Nil);
                     }
                     // `(let* ((var expr) ...) body ...)`: sequential local
