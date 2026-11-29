@@ -1984,6 +1984,24 @@ impl Engine {
                     "CLICK-MOUSE" | "HOLD-MOUSE" => {
                         self.zz_mouse_down = true;
                         self.record_click_action();
+                        // The mouse notification is a normal (non-maintenance)
+                        // event in the reference event queue; it wakes an armed
+                        // conflict-resolution just like any other buffer/module
+                        // change. The conditional keeps models that already
+                        // have a scheduled conflict from getting a duplicate.
+                        self.changed();
+                        // `click-mouse` is a punch with the right index finger
+                        // (`other-files/mouse.lisp:467`). Lisp records that as
+                        // the motor module's last prepared movement, so the
+                        // next `press-key` compares against a punch rather than
+                        // reusing the previous key's peck state.
+                        self.last_press = Some((
+                            "J".to_string(),
+                            "right".to_string(),
+                            "index".to_string(),
+                            0.0,
+                            0.0,
+                        ));
                         if show {
                             self.emit(
                                 "MOUSE",
