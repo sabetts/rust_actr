@@ -10,7 +10,7 @@
 (define-model full-stack
 
   (sgp :v nil :esc t :epl t :pct nil :ul t :blt nil :hear-self nil
-       :ans .08 :bll .5 :rt -2 :lf .2 :mas 1.5
+       :needs-mouse t :ans .08 :bll .5 :rt -2 :lf .2 :mas 1.5
        :trace-detail medium)
 
   (chunk-type battery-goal task state target result cue)
@@ -115,6 +115,66 @@
        key  =value
      =goal>
        state  done)
+
+  ;; -------------------------------------------------------------- click
+  (p click-find
+     =goal>
+       isa    battery-goal
+       task   click
+       state  start
+     ?manual>
+       state  free
+     ==>
+     +visual-location>
+       :attended nil
+     =goal>
+       state  move)
+
+  (p click-move
+     =goal>
+       isa    battery-goal
+       task   click
+       state  move
+     =visual-location>
+     ?visual>
+       state  free
+     ?manual>
+       state  free
+     ==>
+     +visual>
+       cmd        move-attention
+       screen-pos =visual-location
+     +manual>
+       cmd  move-cursor
+       loc  =visual-location
+     =goal>
+       state  press)
+
+  (p click-press
+     =goal>
+       isa    battery-goal
+       task   click
+       state  press
+     ?manual>
+       state  free
+     ==>
+     +manual>
+       cmd  click-mouse
+     =goal>
+       state  wait)
+
+  (p click-done
+     =goal>
+       isa    battery-goal
+       task   click
+       state  wait
+       target =target
+     ?manual>
+       state  free
+     ==>
+     =goal>
+       state  done
+       result =target)
 
   ;; -------------------------------------------------------------- audio
   (p audio-hear

@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 CYCLE: tuple[tuple[str, dict[str, Any]], ...] = (
+    ("click", {"target": "b"}),
     ("visual", {"target": "B"}),
     ("audio", {"digit": 3, "expected": "three"}),
     ("memory", {"cue": "bank", "expected": "a"}),
@@ -53,6 +54,7 @@ class FullStack:
         self.response_time: float | None = None
         self.timed_out = False
         self.deadline_hit = False
+        self.click_ready = False
         self.visual_ready = False
 
     # ---------------------------------------------------------------- setup
@@ -65,6 +67,7 @@ class FullStack:
         api.add_command("full-stack-speech", self.record_speech)
         api.monitor_command("output-speech", "full-stack-speech")
         api.add_command("full-stack-number-sims", self.number_sims)
+        api.add_command("full-stack-click", self.record_visual)
         api.set_sim_hook(self.number_sims)
 
     # ------------------------------------------------------------ callbacks
@@ -77,6 +80,15 @@ class FullStack:
         self.response = text
         if self.response_time is None:
             self.response_time = float(self.api.model_time())
+
+    def record_visual(self, target: Any) -> None:
+        self.response = str(target).lower()
+        if self.response_time is None:
+            self.response_time = float(self.api.model_time())
+        self.api.add_text_to_exp_window(
+            self.window, str(target).upper(), x=150, y=80
+        )
+        self.visual_ready = True
 
     def number_sims(self, left: Any, right: Any) -> float | bool:
         try:
@@ -96,9 +108,9 @@ class FullStack:
             self.window = api.open_exp_window(
                 "Full-stack battery", visible=False, width=400, height=300
             )
-        if not self.visual_ready:
-            self.show_visual(api, "B")
-            self.visual_ready = True
+        if not self.click_ready:
+            self.show_click(api, "b")
+            self.click_ready = True
 
         cycles = 1
         trials: list[dict[str, Any]] = []
@@ -124,7 +136,12 @@ class FullStack:
 
         setup_started = time.perf_counter_ns()
         deadline_at = 0.0
-        if kind == "visual":
+        if kind == "click":
+            expected = spec["target"]
+        elif kind == "visual":
+            if not self.visual_ready:
+                self.show_visual(api, spec["target"])
+                self.visual_ready = True
             expected = spec["target"].lower()
             deadline_at = float(api.model_time()) + VISUAL_DEADLINE_MS
         elif kind == "audio":
@@ -194,6 +211,13 @@ class FullStack:
 
     # -------------------------------------------------------------- helpers
     def goal(self, kind: str, spec: dict[str, Any]) -> list[Any]:
+        if kind == "click":
+            return [
+                "isa", "battery-goal",
+                "task", "click",
+                "state", "start",
+                "target", spec["target"],
+            ]
         if kind == "visual":
             return [
                 "isa", "battery-goal",
@@ -232,6 +256,19 @@ class FullStack:
             "state", "start",
             "target", spec["target"],
         ]
+
+    def show_click(self, api: Any, target: str) -> None:
+        api.add_button_to_exp_window(
+            self.window,
+            text=target.upper(),
+            x=5,
+            y=23,
+            action=["full-stack-click", target],
+            width=40,
+            height=24,
+        )
+        api.install_device(self.window)
+        api.start_hand_at_mouse()
 
     def show_visual(self, api: Any, target: str) -> None:
         api.add_text_to_exp_window(self.window, target.upper(), x=50, y=80)

@@ -199,7 +199,7 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         repeats=1,
         warmup=0,
         helpers=("benchmarking/models/full-stack-helpers.lisp",),
-        description="multi-modal battery: vision, audio, memory, partial matching, blending, utility, practice",
+        description="multi-modal battery: vision, mouse, audio, memory, partial matching, blending, utility, practice",
     ),
     ScenarioWorkload(
         name="real-onehit",

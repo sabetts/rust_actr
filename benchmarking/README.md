@@ -142,7 +142,7 @@ deliberate exclusions.
 | `real-pm-issues` | `tutorial/unit3/perceptual-motor-issues-model.lisp` | scheduled prompt + keyboard response, full alphabet |
 | `real-sperling` | `tutorial/unit3/sperling-model.lisp` | visual array + tone partial report over four onsets |
 | `real-siegler` | `tutorial/unit5/siegler-model.lisp` | six addition trials (aural, vocal, retrieval, imaginal) |
-| `full-stack-battery` | `models/full-stack-model.lisp` | project-authored multi-modal battery: vision, audio, memory, partial matching, blending, utility, compilation |
+| `full-stack-battery` | `models/full-stack-model.lisp` | project-authored multi-modal battery: vision, mouse, window callback, audio, memory, partial matching, blending, utility, compilation |
 
 The scenario record distinguishes:
 
