@@ -1208,6 +1208,31 @@ impl Engine {
     /// buffer, in `remove-duplicates` order (the last occurrence wins), whose
     /// `(p1-usage, p2-usage)` pair is not in its compilation type's table,
     /// with the type's `whynot-reason` string.
+    fn goal_consistency(p1: &crate::model::Production, p2: &crate::model::Production) -> bool {
+        let task = |p: &crate::model::Production| -> Option<crate::model::Pattern> {
+            p.lhs.iter().find_map(|item| {
+                let crate::model::LhsItem::Match { buffer, tests } = item else {
+                    return None;
+                };
+                if !buffer.eq_ignore_ascii_case("GOAL") {
+                    return None;
+                }
+                tests.iter().find_map(|test| {
+                    if test.slot.eq_ignore_ascii_case("TASK") && test.op == crate::model::SlotOp::Eq
+                    {
+                        Some(test.value.clone())
+                    } else {
+                        None
+                    }
+                })
+            })
+        };
+        match (task(p1), task(p2)) {
+            (Some(a), Some(b)) => a == b,
+            _ => true,
+        }
+    }
+
     pub(super) fn determine_composable(&self, i1: usize, i2: usize) -> Option<(String, String)> {
         let p1 = &self.model.productions[i1];
         let p2 = &self.model.productions[i2];
@@ -1261,6 +1286,30 @@ impl Engine {
             };
             if !table.contains(&(u1, u2)) {
                 return Some((buffer.clone(), reason(u1, u2)));
+            }
+            if buffer.eq_ignore_ascii_case("GOAL") && !Self::goal_consistency(p1, p2) {
+                return Some((buffer.clone(), "the consistency test failed".to_string()));
+            }
+            if buffer.eq_ignore_ascii_case("MANUAL") && u1 & 4 != 0 && !r_b_c1(p2, buffer) {
+                return Some((
+                    buffer.clone(),
+                    "when the first production makes a request the second can only query for state busy.".to_string(),
+                ));
+            }
+            if buffer.eq_ignore_ascii_case("IMAGINAL")
+                && u1 & 4 != 0
+                && u2 & 8 != 0
+                && !self
+                    .cfg
+                    .do_not_harvest
+                    .iter()
+                    .any(|b| b.eq_ignore_ascii_case("IMAGINAL"))
+            {
+                return Some((
+                    buffer.clone(),
+                    "the buffer is strict harvested and the first production requests it."
+                        .to_string(),
+                ));
             }
         }
         None
