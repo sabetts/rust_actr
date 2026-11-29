@@ -1287,30 +1287,40 @@ impl Engine {
             if !table.contains(&(u1, u2)) {
                 return Some((buffer.clone(), reason(u1, u2)));
             }
-            if buffer.eq_ignore_ascii_case("GOAL") && !Self::goal_consistency(p1, p2) {
-                return Some((buffer.clone(), "the consistency test failed".to_string()));
-            }
-            if buffer.eq_ignore_ascii_case("MANUAL") && u1 & 4 != 0 && !r_b_c1(p2, buffer) {
-                return Some((
-                    buffer.clone(),
-                    "when the first production makes a request the second can only query for state busy.".to_string(),
-                ));
-            }
-            if buffer.eq_ignore_ascii_case("IMAGINAL")
-                && u1 & 4 != 0
-                && u2 & 8 != 0
-                && !self
-                    .cfg
-                    .do_not_harvest
-                    .iter()
-                    .any(|b| b.eq_ignore_ascii_case("IMAGINAL"))
-            {
-                return Some((
-                    buffer.clone(),
-                    "the buffer is strict harvested and the first production requests it."
-                        .to_string(),
-                ));
-            }
+        }
+        // Lisp runs the per-type consistency checks in a second pass after
+        // every buffer's composition table has been checked. Keeping these
+        // checks inside the first loop changes which buffer is reported when
+        // the table fails for a later buffer.
+        let manual_u1 = buffer_usage(p1, "MANUAL");
+        if manual_u1 & 4 != 0 && !r_b_c1(p2, "MANUAL") {
+            return Some((
+                "MANUAL".to_string(),
+                "when the first production makes a request the second can only query for state busy.".to_string(),
+            ));
+        }
+        if buffer_usage(p1, "GOAL") > 0
+            && buffer_usage(p2, "GOAL") > 0
+            && !Self::goal_consistency(p1, p2)
+        {
+            return Some((
+                "GOAL".to_string(),
+                "the consistency test failed".to_string(),
+            ));
+        }
+        if buffer_usage(p1, "IMAGINAL") & 4 != 0
+            && buffer_usage(p2, "IMAGINAL") & 8 != 0
+            && !self
+                .cfg
+                .do_not_harvest
+                .iter()
+                .any(|b| b.eq_ignore_ascii_case("IMAGINAL"))
+        {
+            return Some((
+                "IMAGINAL".to_string(),
+                "either strict harvesting is enabled for the buffer and the combined production would leave the buffer with a chunk while the original pair would have left it empty or the buffer variable cannot be used in the actions of the second production if there is a request in the first production."
+                    .to_string(),
+            ));
         }
         None
     }
@@ -1403,10 +1413,12 @@ impl Engine {
                 }
             } else if let Some((buf, reason)) = self.determine_composable(p1_idx, idx) {
                 if trace {
-                    self.out(format!(
-                        "  Buffer {buf} prevents composition of these productions"
-                    ));
-                    self.out(format!("   because {reason}"));
+                    let mut message =
+                        format!("  Buffer {buf} prevents composition of these productions");
+                    if !reason.is_empty() {
+                        message.push_str(&format!("\n   because {reason}"));
+                    }
+                    self.out(message);
                     self.out(format!(
                         "  Production {p1name} and {p2name} cannot be composed."
                     ));
@@ -1425,9 +1437,8 @@ impl Engine {
                 if let Some(reason) = reason {
                     if trace {
                         self.out(format!(
-                            "  Production {p1name} and {p2name} cannot be composed"
+                            "  Production {p1name} and {p2name} cannot be composed\n   because {reason}"
                         ));
-                        self.out(format!("   because {reason}"));
                     }
                 } else {
                     let (lhs, rhs, _compose_dropped) = self.compose_pair(

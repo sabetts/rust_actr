@@ -2378,6 +2378,11 @@ impl Session {
         };
         let target = if self.has_trace_monitor(desired) {
             desired
+        } else if kind == TraceKind::Command {
+            // Lisp's `command-output` only reaches a command-trace monitor.
+            // Falling back to model-trace here would make pcomp's parameter
+            // block appear in a model-only gate that the Lisp trace omits.
+            return;
         } else {
             "model-trace"
         };
