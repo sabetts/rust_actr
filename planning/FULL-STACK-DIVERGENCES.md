@@ -108,9 +108,19 @@ The click itself works, but the trace diverges at the extra Lisp
 Further isolation: the minimal probe reproduces the extra conflict even when
 the button has no action and no task callback, so it is not the callback's
 command. Adding `:ul t`, `:egs`, or `:show-focus t` does not remove it. The
-extra line appears with the `MOUSE click-mouse` notification itself. A global
-Rust conflict fix broke `real-bst-ppm`, which does not show the extra line in
-its normal trace, so the trigger is contextual, not simply every click.
+extra line appears with the `MOUSE click-mouse` notification itself. Instrumenting
+Lisp `schedule-event-now` shows the trigger is the command event:
+
+```text
+SCHEDULE-NOW "click-mouse" (:PARAMS (PROBE-MOUSE-CLICK (343 333 1080) INDEX)
+                              :MAINTENANCE T :MODULE MOUSE)
+```
+
+The event is scheduled as maintenance, yet Lisp emits `CONFLICT-RESOLUTION`
+immediately after it. A global Rust conflict fix broke `real-bst-ppm`, which
+does not show the extra line in its normal trace, so the trigger is contextual,
+not simply every click. A next step is to run the same schedule instrumentation
+through `real-bst-ppm` and compare its click command event/queue state.
 
 An attempted fix added a `CONFLICT-RESOLUTION` after every
 `ZzMouseNotify` for `CLICK-MOUSE`. It did not match Lisp: `real-bst-ppm`
