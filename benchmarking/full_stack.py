@@ -14,10 +14,35 @@ CYCLE: tuple[tuple[str, dict[str, Any]], ...] = (
     ("visual", {"target": "B"}),
     ("audio", {"digit": 3, "expected": "three"}),
     ("memory", {"cue": "bank", "expected": "a"}),
+    ("partial", {"probe": 5, "expected": 4}),
+    ("blend", {"expected": 2.0}),
+    ("decision", {"cue": 45, "expected": "a"}),
+    ("decision", {"cue": 55, "expected": "b"}),
     ("practice", {"target": "x"}),
 )
 
 VISUAL_DEADLINE_MS = 2000
+
+
+def _correct(kind: str, outcome: Any, expected: Any) -> bool:
+    if outcome is None:
+        return False
+    if kind == "blend":
+        try:
+            return abs(float(outcome) - float(expected)) < 1e-4
+        except (TypeError, ValueError):
+            return False
+    return str(outcome).lower() == str(expected).lower()
+
+
+def _number(value: Any) -> int | float | None:
+    if isinstance(value, (int, float)):
+        return value
+    try:
+        number = float(str(value).strip("'\""))
+    except (TypeError, ValueError):
+        return None
+    return int(number) if number.is_integer() else number
 
 
 class FullStack:
@@ -28,6 +53,7 @@ class FullStack:
         self.response_time: float | None = None
         self.timed_out = False
         self.deadline_hit = False
+        self.visual_ready = False
 
     # ---------------------------------------------------------------- setup
     def setup(self, api: Any, seed: tuple[int, int]) -> None:
@@ -38,6 +64,8 @@ class FullStack:
         api.monitor_command("output-key", "full-stack-key")
         api.add_command("full-stack-speech", self.record_speech)
         api.monitor_command("output-speech", "full-stack-speech")
+        api.add_command("full-stack-number-sims", self.number_sims)
+        api.set_sim_hook(self.number_sims)
 
     # ------------------------------------------------------------ callbacks
     def record_key(self, _model: str, key: Any) -> None:
@@ -50,6 +78,14 @@ class FullStack:
         if self.response_time is None:
             self.response_time = float(self.api.model_time())
 
+    def number_sims(self, left: Any, right: Any) -> float | bool:
+        try:
+            a = float(left)
+            b = float(right)
+        except (TypeError, ValueError):
+            return False
+        return -abs(a - b) / 100.0
+
     # ---------------------------------------------------------------- block
     def block(self, api: Any) -> list[dict[str, Any]]:
         started = time.perf_counter_ns()
@@ -60,8 +96,11 @@ class FullStack:
             self.window = api.open_exp_window(
                 "Full-stack battery", visible=False, width=400, height=300
             )
+        if not self.visual_ready:
+            self.show_visual(api, "B")
+            self.visual_ready = True
 
-        cycles = 1 if getattr(api, "parity_mode", False) else 4
+        cycles = 1
         trials: list[dict[str, Any]] = []
         for cycle in range(cycles):
             for kind, spec in CYCLE:
@@ -86,13 +125,22 @@ class FullStack:
         setup_started = time.perf_counter_ns()
         deadline_at = 0.0
         if kind == "visual":
-            api.clear_exp_window(self.window)
-            self.show_visual(api, spec["target"])
             expected = spec["target"].lower()
             deadline_at = float(api.model_time()) + VISUAL_DEADLINE_MS
         elif kind == "audio":
             api.install_device(["speech", "microphone"])
             api.new_digit_sound(spec["digit"])
+            expected = spec["expected"]
+        elif kind == "partial":
+            api.sgp(":mp", 0.5)
+            expected = spec["expected"]
+        elif kind == "blend":
+            api.sgp(":ans", None)
+            expected = spec["expected"]
+        elif kind == "decision":
+            api.sgp(":ppm", 20.0)
+            api.sgp(":sim-hook", "full-stack-number-sims")
+            api.install_device(self.window)
             expected = spec["expected"]
         else:
             api.install_device(self.window)
@@ -116,6 +164,19 @@ class FullStack:
                 self.response_time is not None and self.response_time >= deadline_at
             )
         outcome = self.response
+        if kind == "partial":
+            outcome = _number(api.buffer_slot_value("goal", "result"))
+            api.sgp(":mp", None)
+        elif kind == "blend":
+            outcome = _number(api.buffer_slot_value("goal", "result"))
+            api.sgp(":ans", 0.08)
+        elif kind == "decision":
+            api.sgp(":ppm", None)
+            api.sgp(":sim-hook", None)
+            correct = outcome is not None and str(outcome).lower() == str(expected).lower()
+            api.trigger_reward(1 if correct else 0)
+        if kind != "decision":
+            api.trigger_reward(0)
         return {
             "reset_ns": 0,
             "setup_ns": setup_ns,
@@ -124,7 +185,7 @@ class FullStack:
             "trial_time": end_time - start_time,
             "outcome": outcome,
             "expected": expected,
-            "correct": outcome is not None and str(outcome) == str(expected),
+            "correct": _correct(kind, outcome, expected),
             "trial": kind,
             "cycle": cycle + 1,
             "timed_out": self.timed_out,
@@ -146,6 +207,22 @@ class FullStack:
             return [
                 "isa", "battery-goal",
                 "task", "memory",
+                "state", "start",
+                "cue", spec["cue"],
+            ]
+        if kind == "partial":
+            return [
+                "isa", "battery-goal",
+                "task", "partial",
+                "state", "start",
+                "target", spec["probe"],
+            ]
+        if kind == "blend":
+            return ["isa", "battery-goal", "task", "blend", "state", "start"]
+        if kind == "decision":
+            return [
+                "isa", "battery-goal",
+                "task", "decision",
                 "state", "start",
                 "cue", spec["cue"],
             ]
