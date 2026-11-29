@@ -989,12 +989,6 @@ def generate(
             _scale_chart(svg, "native-latency", "Native per-trial latency chart"),
             _details_table(latency_table),
             "</div>",
-            '<div class="card"><h2>Notes</h2>',
-            '<p class="note">Full scenario time includes reset, setup, run, and outcome handling. '
-            "The run-phase chart is diagnostic and includes the cost of the run command boundary.</p>",
-            '<p class="note">The trace-only <code>full-stack-multicycle-full-pct</code> target is '
-            "excluded from performance charts.</p>",
-            "</div>",
             "</main>",
             "<script>",
             "(function () {",
