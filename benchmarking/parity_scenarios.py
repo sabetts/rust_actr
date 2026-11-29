@@ -30,6 +30,7 @@ DEFAULT_WORKLOADS = (
     "full-stack-battery",
     "full-stack-multicycle",
     "full-stack-multicycle-full",
+    "full-stack-multicycle-full-pct",
     "real-bst-ppm",
     "real-categorize",
     "real-demo2",

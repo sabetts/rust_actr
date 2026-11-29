@@ -222,6 +222,16 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="two-cycle full-stack battery including click/visual in both cycles",
     ),
     ScenarioWorkload(
+        name="full-stack-multicycle-full-pct",
+        model="full-stack-model.lisp",
+        scenario="full-stack-multicycle-full-pct",
+        seed=(101, 0),
+        repeats=1,
+        warmup=0,
+        helpers=("benchmarking/models/full-stack-helpers.lisp",),
+        description="full-cycle battery with production-compilation detail",
+    ),
+    ScenarioWorkload(
         name="real-onehit",
         model="actr7.x/tutorial/unit5/1hit-blackjack-model.lisp",
         scenario="onehit",

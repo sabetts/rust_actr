@@ -224,6 +224,7 @@ Full-cycle verification:
 - `full-stack-battery` is green.
 - `full-stack-multicycle` is green with compilation enabled.
 - `full-stack-multicycle-full` is green with compilation enabled.
+- `full-stack-multicycle-full-pct` is green with `:pct t` detail.
 - `probe-manual-mouse-key` is green.
 
 ## Not divergences

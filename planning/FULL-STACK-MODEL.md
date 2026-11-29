@@ -82,9 +82,8 @@ the same nine-trial sequence.
 - Compiled LHS conditions follow ACT-R `buffer-index` order when `:pct` is
   disabled and token-sorted order when `:pct` is enabled, matching both Lisp
   paths. See `planning/FULL-STACK-DIVERGENCES.md`.
-- `:pct nil` suppresses production-compilation detail. Compilation still runs
-  and is exercised by the practice chain, but the detailed `(P NAME ...)`
-  message wrapping is a known Lisp/Rust trace-format difference.
+- A second full-cycle target runs with `:pct t` and is in the default parity
+  gate; it exercises the detailed compilation trace and command-output routing.
 - The blend trial is a continuous estimate, so its `correct` flag means
   ?blending produced a value,? not ?the value equals 2.0.? Lisp and Rust
   produce the same value with activation noise enabled.

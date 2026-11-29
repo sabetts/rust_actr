@@ -49,11 +49,13 @@ class FullStack:
         cycles: int = 1,
         disable_compilation: bool = False,
         full_cycles: bool = False,
+        pct: bool = False,
     ) -> None:
         self.api: Any = None
         self.cycles = cycles
         self.disable_compilation = disable_compilation
         self.full_cycles = full_cycles
+        self.pct = pct
         self.window: Any = None
         self.response: Any = None
         self.response_time: float | None = None
@@ -69,6 +71,8 @@ class FullStack:
         self.api = api
         api.set_system_parameter(":starting-parameters", [":seed", list(seed)])
         api.sgp(":v", False)
+        if self.pct:
+            api.sgp(":pct", True)
         if self.disable_compilation:
             api.sgp(":epl", False)
         api.add_command("full-stack-key", self.record_key)
@@ -111,6 +115,8 @@ class FullStack:
 
         if self.disable_compilation:
             api.sgp(":epl", False)
+        if self.pct:
+            api.sgp(":pct", True)
 
         if self.window is None:
             self.window = api.open_exp_window(
