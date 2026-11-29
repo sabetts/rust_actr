@@ -583,7 +583,7 @@ def _scale_chart(
     svg: dict[str, str],
     name: str,
     alt: str,
-    default: str = "log",
+    default: str = "linear",
 ) -> str:
     buttons = []
     variants = []

@@ -214,7 +214,7 @@ python benchmarking/graph.py benchmarking/results/<timestamp>
 self-contained HTML with inline SVG and requires no plotting package.  Synthetic
 workloads come first, followed by four-engine time charts grouped as
 `Lisp RPC | Rust RPC | Lisp native | Rust Python`.  Full-scenario and run-phase
-views are tabs in the same card.  Each time chart has a Log/Linear switch, and
+views are tabs in the same card.  Each time chart has a Linear/Log switch, defaults to Linear, and
 its value table is hidden behind a "Show values" expander by default.
 
 The parity-checked scenarios also have a byte-exact model-trace gate:
