@@ -833,12 +833,13 @@ def generate(
         groups: list[tuple[str, list[float | None]]],
         series: list[tuple[str, str]],
         pair_gap_after: int | None = None,
+        scale_label: bool = True,
     ) -> None:
         add(
             f"{name}-log",
             _bar_chart(
                 title,
-                subtitle + " Log scale.",
+                subtitle + (" Log scale." if scale_label else ""),
                 groups,
                 series,
                 log=True,
@@ -849,7 +850,7 @@ def generate(
             f"{name}-linear",
             _bar_chart(
                 title,
-                subtitle + " Linear scale.",
+                subtitle + (" Linear scale." if scale_label else ""),
                 groups,
                 series,
                 log=False,
@@ -868,9 +869,10 @@ def generate(
     add_time(
         "times-full",
         "Full scenario: all four engines",
-        "RPC pair first, then native pair; includes reset, setup, run, and outcome handling.",
+        "includes reset, setup, run, and outcome handling.",
         full_groups,
         combined_series,
+        scale_label=False,
     )
     add_time(
         "times-run",
