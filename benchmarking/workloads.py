@@ -202,6 +202,16 @@ WORKLOADS: tuple[Workload | ScenarioWorkload, ...] = (
         description="multi-modal battery: vision, mouse, audio, memory, partial matching, blending, utility, practice",
     ),
     ScenarioWorkload(
+        name="full-stack-multicycle",
+        model="full-stack-model.lisp",
+        scenario="full-stack-multicycle",
+        seed=(101, 0),
+        repeats=1,
+        warmup=0,
+        helpers=("benchmarking/models/full-stack-helpers.lisp",),
+        description="two-cycle full-stack battery without a model reset",
+    ),
+    ScenarioWorkload(
         name="real-onehit",
         model="actr7.x/tutorial/unit5/1hit-blackjack-model.lisp",
         scenario="onehit",

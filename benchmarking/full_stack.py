@@ -44,8 +44,10 @@ def _number(value: Any) -> int | float | None:
 
 
 class FullStack:
-    def __init__(self) -> None:
+    def __init__(self, cycles: int = 1, disable_compilation: bool = False) -> None:
         self.api: Any = None
+        self.cycles = cycles
+        self.disable_compilation = disable_compilation
         self.window: Any = None
         self.response: Any = None
         self.response_time: float | None = None
@@ -53,6 +55,7 @@ class FullStack:
         self.deadline_hit = False
         self.click_ready = False
         self.visual_ready = False
+        self.device_installed = False
         self.block_index = 0
 
     # ---------------------------------------------------------------- setup
@@ -60,6 +63,8 @@ class FullStack:
         self.api = api
         api.set_system_parameter(":starting-parameters", [":seed", list(seed)])
         api.sgp(":v", False)
+        if self.disable_compilation:
+            api.sgp(":epl", False)
         api.add_command("full-stack-key", self.record_key)
         api.monitor_command("output-key", "full-stack-key")
         api.add_command("full-stack-speech", self.record_speech)
@@ -102,21 +107,29 @@ class FullStack:
         api.reset()
         reset_ns = time.perf_counter_ns() - started
 
+        if self.disable_compilation:
+            api.sgp(":epl", False)
+
         if self.window is None:
             self.window = api.open_exp_window(
                 "Full-stack battery", visible=False, width=400, height=300
             )
-        api.clear_exp_window(self.window)
-        self.click_ready = False
-        self.visual_ready = False
         self.block_index += 1
-        self.show_click(api, "b")
-        self.click_ready = True
-
-        cycles = 1
+        self.device_installed = False
         trials: list[dict[str, Any]] = []
-        for cycle in range(cycles):
-            for kind, spec in CYCLE:
+        for cycle in range(self.cycles):
+            cycle_trials = CYCLE
+            if cycle > 0:
+                cycle_trials = tuple(
+                    item for item in CYCLE if item[0] not in ("click", "visual")
+                )
+            else:
+                api.clear_exp_window(self.window)
+                self.click_ready = False
+                self.visual_ready = False
+                self.show_click(api, "b")
+                self.click_ready = True
+            for kind, spec in cycle_trials:
                 trial = self.trial(api, kind, spec, cycle)
                 trial["reset_ns"] = reset_ns if not trials else 0
                 trials.append(trial)
@@ -267,7 +280,9 @@ class FullStack:
             width=40,
             height=24,
         )
-        api.install_device(self.window)
+        if not self.device_installed:
+            api.install_device(self.window)
+            self.device_installed = True
         api.start_hand_at_mouse()
 
     def show_visual(self, api: Any, target: str) -> None:

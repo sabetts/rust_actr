@@ -230,6 +230,7 @@ def dynamic_compilation_block(api: Any) -> list[Trial]:
 _BST_PPM = BstPpm()
 _DEMO2 = Demo2()
 _FULL_STACK = FullStack()
+_FULL_STACK_MULTICYCLE = FullStack(cycles=2, disable_compilation=True)
 _ONEHIT = OneHit()
 _PAIRED = Paired()
 _PM_ISSUES = PmIssues()
@@ -246,6 +247,10 @@ SCENARIOS: dict[str, Scenario] = {
     "categorize": Scenario(setup=_CATEGORIZE.setup, block=_CATEGORIZE.block),
     "demo2": Scenario(setup=_DEMO2.setup, block=_DEMO2.block),
     "full-stack": Scenario(setup=_FULL_STACK.setup, block=_FULL_STACK.block),
+    "full-stack-multicycle": Scenario(
+        setup=_FULL_STACK_MULTICYCLE.setup,
+        block=_FULL_STACK_MULTICYCLE.block,
+    ),
     "onehit": Scenario(setup=_ONEHIT.setup, block=_ONEHIT.block),
     "paired": Scenario(setup=_PAIRED.setup, block=_PAIRED.block),
     "pm-issues": Scenario(setup=_PM_ISSUES.setup, block=_PM_ISSUES.block),
