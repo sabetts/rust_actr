@@ -105,10 +105,18 @@ at block start, and added the visual text target afterward without clearing.
 The click itself works, but the trace diverges at the extra Lisp
 `CONFLICT-RESOLUTION` after `MOUSE click-mouse`.
 
+An attempted fix added a `CONFLICT-RESOLUTION` after every
+`ZzMouseNotify` for `CLICK-MOUSE`. It did not match Lisp: `real-bst-ppm`
+failed at trace line 94 (`VISION visicon-update` vs the added
+`CONFLICT-RESOLUTION`). That attempt was reverted. Do not add a global click
+conflict without first isolating why the full-stack click produces the extra
+Lisp conflict while BST does not.
+
 Next step for this thread: inspect the Lisp `handle-simple-command-request` /
-`notify-motor-device` path for `click-mouse` and decide whether Rust must
-schedule an equivalent conflict event. Regression-check `real-bst-ppm`, which
-also clicks with `:needs-mouse t`, before integrating the battery trial.
+`notify-motor-device` path for `click-mouse` and compare the exact event stream
+against `real-bst-ppm` (which also clicks with `:needs-mouse t`). The difference
+may depend on model state, utility/reward, or whether the click is the first
+manual action; identify that before changing Rust.
 
 ### 2. Blending candidate and noise order
 
