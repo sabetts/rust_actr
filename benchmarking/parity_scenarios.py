@@ -29,6 +29,7 @@ ENGINES = ("lisp", "rust")
 DEFAULT_WORKLOADS = (
     "full-stack-battery",
     "full-stack-multicycle",
+    "full-stack-multicycle-full",
     "real-bst-ppm",
     "real-categorize",
     "real-demo2",

@@ -94,10 +94,6 @@ class FullStack:
         self.response = str(target).lower()
         if self.response_time is None:
             self.response_time = float(self.api.model_time())
-        self.api.add_text_to_exp_window(
-            self.window, str(target).upper(), x=150, y=80
-        )
-        self.visual_ready = True
 
     def number_sims(self, left: Any, right: Any) -> float | bool:
         try:
