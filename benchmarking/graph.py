@@ -860,7 +860,7 @@ def generate(
 
     add_time(
         "synthetic",
-        "Synthetic feature workloads",
+        "Engine Features",
         "Median wall time per workload.",
         synthetic_groups,
         [(engine, {"lisp": "#d97706", "rust": "#2563eb", "python": "#7c3aed"}[engine])
@@ -946,9 +946,9 @@ def generate(
     if synthetic_groups:
         html_parts.extend(
             [
-                '<div class="card"><h2>Synthetic feature workloads</h2>',
-                '<p>Median wall time per workload. This is the first chart in the report.</p>',
-                _scale_chart(svg, "synthetic", "Synthetic workload chart"),
+                '<div class="card"><h2>Engine feature workloads</h2>',
+                '<p>The engine workloads are controlled kernel microbenchmarks with fixed event counts covering production firing, retrieval, declarative-memory scans, and partial matching.</p>',
+                _scale_chart(svg, "synthetic", "Engine feature workload chart"),
                 _details_table(synthetic_table),
                 "</div>",
             ]
