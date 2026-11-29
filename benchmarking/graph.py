@@ -50,6 +50,13 @@ PAIRS = (
 
 SKIP_PERFORMANCE = {"full-stack-multicycle-full-pct"}
 
+ENGINE_SERIES = (
+    {"engine": "lisp", "label": "Lisp RPC", "color": "#d97706", "pair": "RPC"},
+    {"engine": "rust", "label": "Rust RPC", "color": "#2563eb", "pair": "RPC"},
+    {"engine": "lisp-native", "label": "Lisp native", "color": "#059669", "pair": "Native"},
+    {"engine": "python", "label": "Rust Python", "color": "#7c3aed", "pair": "Native"},
+)
+
 CSS = """
 :root {
   --ink: #172033;
@@ -78,6 +85,14 @@ p { margin: 6px 0; color: var(--muted); }
 .meta strong { color: var(--ink); font-weight: 600; }
 .chart { width: 100%; height: auto; display: block; margin-top: 8px; }
 .svg-wrap svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.chart-block { margin-top: 8px; }
+.scale-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.scale-toggle button { border: 0; background: var(--paper); color: var(--muted); padding: 4px 11px; font: inherit; font-size: 12px; cursor: pointer; }
+.scale-toggle button + button { border-left: 1px solid var(--line); }
+.scale-toggle button.active { background: var(--ink); color: var(--paper); }
+.svg-variant[hidden] { display: none; }
+details.values { margin-top: 8px; }
+details.values summary { font-size: 12px; }
 .note { font-size: 12px; color: var(--muted); }
 details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--muted); }
@@ -214,6 +229,7 @@ def _bar_chart(
     groups: list[tuple[str, list[float]]],
     series: list[tuple[str, str]],
     log: bool = True,
+    pair_gap_after: int | None = None,
 ) -> str:
     if not groups:
         return _empty_svg(title, "No records")
@@ -224,7 +240,13 @@ def _bar_chart(
     bottom = 58.0
     bar_height = 15.0
     bar_gap = 4.0
-    group_height = len(series) * bar_height + (len(series) - 1) * bar_gap + 16.0
+    pair_gap = 10.0 if pair_gap_after is not None else 0.0
+    group_height = (
+        len(series) * bar_height
+        + (len(series) - 1) * bar_gap
+        + pair_gap
+        + 16.0
+    )
     height = top + bottom + len(groups) * group_height
     plot_width = width - left - right
     all_values = [value for _, values in groups for value in values if value is not None]
@@ -259,6 +281,8 @@ def _bar_chart(
             if value is None:
                 continue
             bar_y = group_top + 6 + series_index * (bar_height + bar_gap)
+            if pair_gap_after is not None and series_index > pair_gap_after:
+                bar_y += pair_gap
             end_x = x(max(value, domain_low))
             bar_width = max(0.8, end_x - left)
             body.append(
@@ -410,6 +434,176 @@ def _pair_groups(
         )
         for name in names
     ]
+
+
+def _combined_names(
+    data: dict[str, dict[str, dict[str, Any]]],
+    engines: Iterable[str],
+) -> list[str]:
+    names: set[str] = set()
+    for engine in engines:
+        for name, record in data.get(engine, {}).items():
+            if name in SKIP_PERFORMANCE:
+                continue
+            if record.get("kind") == "scenario":
+                names.add(name)
+    sort_engine = "lisp" if "lisp" in data else next(iter(engines))
+    return sorted(
+        names,
+        key=lambda name: _record_median_ns(data[sort_engine][name], "times_ns")
+        if name in data.get(sort_engine, {})
+        else 0.0,
+        reverse=True,
+    )
+
+
+def _combined_groups(
+    data: dict[str, dict[str, dict[str, Any]]],
+    metric: str,
+) -> list[tuple[str, list[float | None]]]:
+    engines = [entry["engine"] for entry in ENGINE_SERIES]
+    names = _combined_names(data, engines)
+    groups: list[tuple[str, list[float | None]]] = []
+    for name in names:
+        values: list[float | None] = []
+        for engine in engines:
+            record = data.get(engine, {}).get(name)
+            values.append(
+                _record_median_ns(record, metric) / 1e6 if record else None
+            )
+        groups.append((name, values))
+    return groups
+
+
+def _combined_table(
+    data: dict[str, dict[str, dict[str, Any]]],
+    metric: str,
+    metric_label: str,
+) -> str:
+    engines = [entry["engine"] for entry in ENGINE_SERIES]
+    names = _combined_names(data, engines)
+    rows = []
+    for name in names:
+        records = [data.get(engine, {}).get(name) for engine in engines]
+        values = [
+            _record_median_ns(record, metric) / 1e6 if record else None
+            for record in records
+        ]
+        trials = next(
+            (record.get("trials", "-") for record in records if record), "-"
+        )
+        rpc_ratio = (
+            values[0] / values[1] if values[0] is not None and values[1] else None
+        )
+        native_ratio = (
+            values[2] / values[3] if values[2] is not None and values[3] else None
+        )
+        rows.append(
+            [
+                name,
+                str(trials),
+                _fmt_ms(values[0]),
+                _fmt_ms(values[1]),
+                _fmt_ratio(rpc_ratio),
+                _fmt_ms(values[2]),
+                _fmt_ms(values[3]),
+                _fmt_ratio(native_ratio),
+            ]
+        )
+    return _table(
+        [
+            "scenario",
+            "trials",
+            f"Lisp RPC {metric_label}",
+            f"Rust RPC {metric_label}",
+            "RPC ratio",
+            f"Lisp native {metric_label}",
+            f"Rust Python {metric_label}",
+            "native ratio",
+        ],
+        rows,
+    )
+
+
+def _latency_table(
+    data: dict[str, dict[str, dict[str, Any]]],
+    pair: dict[str, str],
+) -> str:
+    base = data.get(pair["base"], {})
+    other = data.get(pair["other"], {})
+    names = sorted(
+        (
+            name
+            for name in base
+            if name in other
+            and name not in SKIP_PERFORMANCE
+            and base[name].get("kind") == "scenario"
+            and other[name].get("kind") == "scenario"
+        ),
+        key=lambda name: _record_median_ns(base[name], "times_ns"),
+        reverse=True,
+    )
+    rows = []
+    for name in names:
+        base_runs = base[name].get("trial_runs_ns") or []
+        other_runs = other[name].get("trial_runs_ns") or []
+        rows.append(
+            [
+                name,
+                _fmt_ms(_percentile(base_runs, 0.50) / 1e6),
+                _fmt_ms(_percentile(base_runs, 0.95) / 1e6),
+                _fmt_ms(_percentile(other_runs, 0.50) / 1e6),
+                _fmt_ms(_percentile(other_runs, 0.95) / 1e6),
+            ]
+        )
+    return _table(
+        [
+            "scenario",
+            f"{pair['base_label']} P50",
+            f"{pair['base_label']} P95",
+            f"{pair['other_label']} P50",
+            f"{pair['other_label']} P95",
+        ],
+        rows,
+    )
+
+
+def _details_table(table: str) -> str:
+    return (
+        '<details class="values"><summary>Show values</summary>'
+        f"{table}</details>"
+    )
+
+
+def _scale_chart(
+    svg: dict[str, str],
+    name: str,
+    alt: str,
+    default: str = "log",
+) -> str:
+    buttons = []
+    variants = []
+    for scale in ("log", "linear"):
+        active = "active" if scale == default else ""
+        pressed = "true" if scale == default else "false"
+        buttons.append(
+            f'<button type="button" data-scale="{scale}" class="{active}" '
+            f'aria-pressed="{pressed}">{scale.title()}</button>'
+        )
+        hidden = "" if scale == default else " hidden"
+        variants.append(
+            f'<div class="svg-variant" data-scale="{scale}"{hidden}>'
+            f'<div class="svg-wrap" role="img" aria-label="{_esc(alt)}">'
+            f'{svg[name + "-" + scale]}</div></div>'
+        )
+    return (
+        f'<div class="chart-block" data-chart="{name}">'
+        f'<div class="scale-toggle" role="group" aria-label="Time scale">'
+        + "".join(buttons)
+        + "</div>"
+        + "".join(variants)
+        + "</div>"
+    )
 
 
 def _pair_speedups(
@@ -622,19 +816,66 @@ def generate(
 
     rpc = PAIRS[0]
     native = PAIRS[1]
-    rpc_groups = _pair_groups(data, rpc, "times_ns")
-    native_groups = _pair_groups(data, native, "times_ns")
-    rpc_run_groups = _pair_groups(data, rpc, "run_totals_ns")
-    native_run_groups = _pair_groups(data, native, "run_totals_ns")
+    combined_series = [(entry["label"], entry["color"]) for entry in ENGINE_SERIES]
+    full_groups = _combined_groups(data, "times_ns")
+    run_groups = _combined_groups(data, "run_totals_ns")
+    synthetic_groups = _synthetic_groups(data)
+    synthetic_engines = [engine for engine in ("lisp", "rust", "python") if engine in data]
 
-    add(
-        "rpc-full",
-        _bar_chart(
-            "RPC pair: full scenario",
-            "Lisp RPC vs Rust RPC, including reset and setup. Log scale.",
-            rpc_groups,
-            [(rpc["base_label"], rpc["base_color"]), (rpc["other_label"], rpc["other_color"])],
-        ),
+    def add_time(
+        name: str,
+        title: str,
+        subtitle: str,
+        groups: list[tuple[str, list[float | None]]],
+        series: list[tuple[str, str]],
+        pair_gap_after: int | None = None,
+    ) -> None:
+        add(
+            f"{name}-log",
+            _bar_chart(
+                title,
+                subtitle + " Log scale.",
+                groups,
+                series,
+                log=True,
+                pair_gap_after=pair_gap_after,
+            ),
+        )
+        add(
+            f"{name}-linear",
+            _bar_chart(
+                title,
+                subtitle + " Linear scale.",
+                groups,
+                series,
+                log=False,
+                pair_gap_after=pair_gap_after,
+            ),
+        )
+
+    add_time(
+        "synthetic",
+        "Synthetic feature workloads",
+        "Median wall time per workload.",
+        synthetic_groups,
+        [(engine, {"lisp": "#d97706", "rust": "#2563eb", "python": "#7c3aed"}[engine])
+         for engine in synthetic_engines],
+    )
+    add_time(
+        "times-full",
+        "Full scenario: all four engines",
+        "RPC pair first, then native pair; includes reset, setup, run, and outcome handling.",
+        full_groups,
+        combined_series,
+        pair_gap_after=1,
+    )
+    add_time(
+        "times-run",
+        "Run phase: all four engines",
+        "RPC pair first, then native pair; sum of run calls only.",
+        run_groups,
+        combined_series,
+        pair_gap_after=1,
     )
     add(
         "rpc-speedup",
@@ -647,24 +888,6 @@ def generate(
         ),
     )
     add(
-        "rpc-run",
-        _bar_chart(
-            "RPC pair: run phase",
-            "Sum of run calls only; diagnostic view including one RPC call per run.",
-            rpc_run_groups,
-            [(rpc["base_label"], rpc["base_color"]), (rpc["other_label"], rpc["other_color"])],
-        ),
-    )
-    add(
-        "native-full",
-        _bar_chart(
-            "Native pair: full scenario",
-            "Lisp task in SBCL vs Python task with the in-process Rust engine. Log scale.",
-            native_groups,
-            [(native["base_label"], native["base_color"]), (native["other_label"], native["other_color"])],
-        ),
-    )
-    add(
         "native-speedup",
         _speedup_chart(
             "Native pair: full-scenario speedup",
@@ -674,63 +897,35 @@ def generate(
             native["base_color"],
         ),
     )
-    add(
-        "native-run",
-        _bar_chart(
-            "Native pair: run phase",
-            "Sum of run calls only; diagnostic view of engine time.",
-            native_run_groups,
-            [(native["base_label"], native["base_color"]), (native["other_label"], native["other_color"])],
-        ),
-    )
-    add(
+    add_time(
         "native-latency",
-        _bar_chart(
-            "Native pair: per-trial latency",
-            "P50 and P95 trial-run wall time; log scale.",
-            _latency_groups(data, native),
-            [
-                (f"{native['base_label']} P50", native["base_color"]),
-                (f"{native['base_label']} P95", "#6ee7b7"),
-                (f"{native['other_label']} P50", native["other_color"]),
-                (f"{native['other_label']} P95", "#c4b5fd"),
-            ],
-        ),
+        "Native pair: per-trial latency",
+        "P50 and P95 trial-run wall time.",
+        _latency_groups(data, native),
+        [
+            (f"{native['base_label']} P50", native["base_color"]),
+            (f"{native['base_label']} P95", "#6ee7b7"),
+            (f"{native['other_label']} P50", native["other_color"]),
+            (f"{native['other_label']} P95", "#c4b5fd"),
+        ],
     )
-    synthetic_groups = _synthetic_groups(data)
-    if synthetic_groups:
-        synthetic_engines = [engine for engine in ("lisp", "rust", "python") if engine in data]
-        synthetic_colors = {"lisp": "#d97706", "rust": "#2563eb", "python": "#7c3aed"}
-        add(
-            "synthetic",
-            _bar_chart(
-                "Synthetic feature workloads",
-                "Median wall time per workload; log scale.",
-                synthetic_groups,
-                [(engine, synthetic_colors[engine]) for engine in synthetic_engines],
-            ),
-        )
 
-    def inline(name: str, alt: str) -> str:
+    def inline_svg(name: str, alt: str) -> str:
         return (
             f'<div class="svg-wrap" role="img" aria-label="{_esc(alt)}">'
             f'{svg[name]}</div>'
         )
 
-    rpc_table = _pair_table(data, rpc) if rpc_groups else "<p>No RPC pair records.</p>"
-    native_table = _pair_table(data, native) if native_groups else "<p>No native pair records.</p>"
     synthetic_table = ""
     if synthetic_groups:
         rows = []
         for name, values in synthetic_groups:
-            rows.append(
-                [name]
-                + [_fmt_ms(value) if value else "-" for value in values]
-            )
-        synthetic_table = _table(
-            ["workload"] + [engine for engine in ("lisp", "rust", "python") if engine in data],
-            rows,
-        )
+            rows.append([name] + [_fmt_ms(value) if value else "-" for value in values])
+        synthetic_table = _table(["workload"] + synthetic_engines, rows)
+
+    full_table = _combined_table(data, "times_ns", "full ms")
+    run_table = _combined_table(data, "run_totals_ns", "run ms")
+    latency_table = _latency_table(data, native)
 
     html_parts = [
         "<!doctype html>",
@@ -739,47 +934,78 @@ def generate(
         "<title>ACT-R benchmark comparison</title>",
         f"<style>{CSS}</style></head><body><main>",
         "<h1>ACT-R benchmark comparison</h1>",
-        '<p>Generated from saved benchmark records. The RPC pair and native pair are intentionally separate.</p>',
+        '<p>Four engines are shown together in the time charts, grouped by RPC pair and native pair. '
+        "Use the scale control on each time chart to switch between log and linear axes.</p>",
         f'<div class="meta">{_meta_html(meta)}</div>',
-        '<div class="card"><h2>RPC pair: Lisp vs Rust</h2>',
-        '<p>Same Python RPC client and command sequence; the server is the only difference.</p>',
-        inline("rpc-full", "RPC full-scenario chart"),
-        inline("rpc-speedup", "RPC speedup chart"),
-        f"{rpc_table}",
-        "<details><summary>Diagnostic run-phase view</summary>",
-        inline("rpc-run", "RPC run-phase chart"),
-        "</details></div>",
-        '<div class="card"><h2>Native pair: Lisp-native vs Rust-Python</h2>',
-        '<p>Each engine runs with its natural in-process task host: Lisp task code in SBCL, Python task code with the Rust engine.</p>',
-        inline("native-full", "Native full-scenario chart"),
-        inline("native-speedup", "Native speedup chart"),
-        f"{native_table}",
-        "<details><summary>Per-trial latency</summary>",
-        inline("native-latency", "Native per-trial latency chart"),
-        "</details>",
-        "<details><summary>Diagnostic run-phase view</summary>",
-        inline("native-run", "Native run-phase chart"),
-        "</details></div>",
     ]
+
     if synthetic_groups:
         html_parts.extend(
             [
                 '<div class="card"><h2>Synthetic feature workloads</h2>',
-                inline("synthetic", "Synthetic workload chart"),
-                synthetic_table,
+                '<p>Median wall time per workload. This is the first chart in the report.</p>',
+                _scale_chart(svg, "synthetic", "Synthetic workload chart"),
+                _details_table(synthetic_table),
                 "</div>",
             ]
         )
+
     html_parts.extend(
         [
+            '<div class="card"><h2>Real-model time comparison</h2>',
+            '<p>Bars are ordered as <strong>Lisp RPC, Rust RPC</strong>, then a gap, then '
+            '<strong>Lisp native, Rust Python</strong>.</p>',
+            '<h3>Full scenario</h3>',
+            '<p>Includes reset, setup, run, and outcome handling.</p>',
+            _scale_chart(svg, "times-full", "Full-scenario four-engine chart"),
+            _details_table(full_table),
+            '<h3>Run phase</h3>',
+            '<p>Sum of run calls only; diagnostic view including the run-command boundary.</p>',
+            _scale_chart(svg, "times-run", "Run-phase four-engine chart"),
+            _details_table(run_table),
+            "</div>",
+            '<div class="card"><h2>Paired speedups</h2>',
+            '<p>Ratios are base time divided by comparison time. Values above 1.00x mean the '
+            "comparison engine is faster.</p>",
+            '<h3>RPC pair: Lisp vs Rust</h3>',
+            inline_svg("rpc-speedup", "RPC speedup chart"),
+            '<h3>Native pair: Lisp-native vs Rust-Python</h3>',
+            inline_svg("native-speedup", "Native speedup chart"),
+            "</div>",
+            '<div class="card"><h2>Native per-trial latency</h2>',
+            '<p>P50 and P95 trial-run wall time for the native pair.</p>',
+            _scale_chart(svg, "native-latency", "Native per-trial latency chart"),
+            _details_table(latency_table),
+            "</div>",
             '<div class="card"><h2>Notes</h2>',
             '<p class="note">Full scenario time includes reset, setup, run, and outcome handling. '
             "The run-phase chart is diagnostic and includes the cost of the run command boundary.</p>",
-            '<p class="note">Ratios are base time divided by comparison time. '
-            "Values above 1.00x mean the comparison engine is faster.</p>",
-            '<p class="note">The trace-only <code>full-stack-multicycle-full-pct</code> target is excluded from performance charts.</p>',
+            '<p class="note">The trace-only <code>full-stack-multicycle-full-pct</code> target is '
+            "excluded from performance charts.</p>",
             "</div>",
-            "</main></body></html>",
+            "</main>",
+            "<script>",
+            "(function () {",
+            "  document.querySelectorAll('.chart-block').forEach(function (block) {",
+            "    var buttons = block.querySelectorAll('.scale-toggle button');",
+            "    var variants = block.querySelectorAll('.svg-variant');",
+            "    buttons.forEach(function (button) {",
+            "      button.addEventListener('click', function () {",
+            "        var scale = button.getAttribute('data-scale');",
+            "        buttons.forEach(function (candidate) {",
+            "          var active = candidate === button;",
+            "          candidate.classList.toggle('active', active);",
+            "          candidate.setAttribute('aria-pressed', active ? 'true' : 'false');",
+            "        });",
+            "        variants.forEach(function (variant) {",
+            "          variant.hidden = variant.getAttribute('data-scale') !== scale;",
+            "        });",
+            "      });",
+            "    });",
+            "  });",
+            "})();",
+            "</script>",
+            "</body></html>",
         ]
     )
     index_path = out_dir / "index.html"
