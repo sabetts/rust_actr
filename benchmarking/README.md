@@ -210,9 +210,12 @@ Generate the paired visual report with:
 python benchmarking/graph.py benchmarking/results/<timestamp>
 ```
 
-`run.py --graphs` renders it immediately after saving a run.  The RPC pair and
-native pair are kept in separate charts; the report is self-contained HTML with
-inline SVG and requires no plotting package.
+`run.py --graphs` renders it immediately after saving a run.  The report is
+self-contained HTML with inline SVG and requires no plotting package.  Synthetic
+workloads come first, followed by four-engine full-scenario and run-phase time
+charts grouped as `Lisp RPC | Rust RPC` and `Lisp native | Rust Python`.  Each
+time chart has a Log/Linear switch, and its value table is hidden behind a
+"Show values" expander by default.
 
 The parity-checked scenarios also have a byte-exact model-trace gate:
 
