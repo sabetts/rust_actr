@@ -8,9 +8,9 @@ Examples::
 
     python benchmarking/publish.py --refresh-hub
 
-Reports are written to ``benchmarks/<platform>/index.html`` and linked from
-``benchmarks/index.html``.  Raw results, logs, and standalone SVG files stay out
-of the published tree.
+Reports are written to ``benchmarking/published_benchmarks/<platform>/index.html``
+and linked from ``benchmarking/published_benchmarks/index.html``.  Raw results,
+logs, and standalone SVG files stay out of the published tree.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEFAULT_SITE = ROOT / "benchmarks"
+DEFAULT_SITE = HERE / "published_benchmarks"
 EXPECTED_ENGINES = ("lisp", "rust", "python", "lisp-native")
 PLATFORMS = (
     ("windows", "Windows"),
@@ -244,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--refresh-hub",
         action="store_true",
-        help="only regenerate benchmarks/index.html",
+        help="only regenerate benchmarking/published_benchmarks/index.html",
     )
     args = parser.parse_args(argv)
 

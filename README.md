@@ -20,7 +20,7 @@ harmful to your health. Please wear appropriate PPE.
 | `rust_actr7/web/` | browser (wasm) build of the Units 1-8 tutorial page, with Node/Playwright smoke tests and a Pages workflow — see `web/README.md` |
 | `rust_actr7/python/` | in-process Python interface (`import rust_actr`) — see `python/README.md` |
 | `benchmarking/` | Lisp-vs-Rust-vs-Python benchmark harness — see `benchmarking/README.md` |
-| `benchmarks/` | published per-platform benchmark reports served by GitHub Pages |
+| `benchmarking/published_benchmarks/` | published per-platform benchmark reports served by GitHub Pages |
 | `actr7.x/` | upstream Lisp ACT-R sources (reference/regen; tests use vendored copies) |
 | `contrib/` | local unpacked GUI crate sources (untracked, not part of the engine) |
 | `PORTING-NOTES.md` | non-obvious ACT-R/Lisp behaviors the port must match |

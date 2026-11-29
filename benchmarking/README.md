@@ -136,8 +136,9 @@ python benchmarking/publish.py --platform linux --results benchmarking/results/<
 Repeat with `windows` and `macos`.  Publishing overwrites that platform's
 report, so only the latest snapshot is kept.  The publisher refuses results
 whose host platform does not match, requires all four engines, and writes only
-the self-contained report to `benchmarks/<platform>/index.html`; raw results and
-logs stay under the ignored `benchmarking/results/` tree.  The hub shows
+the self-contained report to
+`benchmarking/published_benchmarks/<platform>/index.html`; raw results and logs
+stay under the ignored `benchmarking/results/` tree.  The hub shows
 unpublished platforms as pending.  Regenerate it without publishing a report:
 
 ```sh

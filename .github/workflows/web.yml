@@ -11,7 +11,7 @@ on:
       - "rust_actr7/Cargo.lock"
       - "rust_actr7/fixtures/**"
       - "actr7.x/tutorial/**"
-      - "benchmarks/**"
+      - "benchmarking/published_benchmarks/**"
   pull_request:
     paths:
       - ".github/workflows/web.yml"
@@ -21,7 +21,7 @@ on:
       - "rust_actr7/Cargo.lock"
       - "rust_actr7/fixtures/**"
       - "actr7.x/tutorial/**"
-      - "benchmarks/**"
+      - "benchmarking/published_benchmarks/**"
   workflow_dispatch:
 
 permissions:
@@ -88,7 +88,7 @@ jobs:
           cp -r rust_actr7/web/models _site/
           cp rust_actr7/web/actr_engine.wasm _site/
           mkdir -p _site/benchmarks
-          cp -r benchmarks/. _site/benchmarks/
+          cp -r benchmarking/published_benchmarks/. _site/benchmarks/
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
