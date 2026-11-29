@@ -37,11 +37,11 @@ the same nine-trial sequence.
 - `full-stack-multicycle` is the stable two-cycle parity target. It runs nine
   trials in cycle 1 and seven non-visual trials in cycle 2 (`click`/`visual`
   are skipped). Production compilation remains enabled.
-- `full-stack-multicycle-full` is the experimental full-cycle target. It runs
-  all nine trials in both cycles, installs the device and starts the hand once,
-  and re-adds the button at a new x-position each cycle. All outcomes/model
-  times match; one event-order trace line remains open and the workload is not
-  in the default gate yet.
+- `full-stack-multicycle-full` is the full-cycle parity target. It runs all
+  nine trials in both cycles, installs the device and starts the hand once, and
+  re-adds the button at a new x-position each cycle. It is in the default gate
+  with production compilation disabled; the reduced multicycle target covers
+  compilation across cycles.
 
 ## Trial types
 
@@ -80,10 +80,10 @@ the same nine-trial sequence.
 
 ## Deliberate limits
 
-- The click callback adds a text item to the window. This is deliberate: it
-  gives both engines a matching visual update at click time and masks a known
-  base-module conflict-event difference. The click itself, callback, and model
-  time match; see `planning/FULL-STACK-DIVERGENCES.md`.
+- The full-cycle target disables production compilation. Enabling it exposes a
+  compiled-production LHS read-order difference (Lisp reads retrieval before
+  aural; Rust reads aural first). Names, model times, and outcomes still match.
+  See `planning/FULL-STACK-DIVERGENCES.md`.
 - `:pct nil` suppresses production-compilation detail. Compilation still runs
   and is exercised by the practice chain, but the detailed `(P NAME ...)`
   message wrapping is a known Lisp/Rust trace-format difference.
@@ -102,13 +102,12 @@ python benchmarking\run.py --engine all --workload full-stack-battery
 python benchmarking\verify_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-multicycle
+python benchmarking\parity_scenarios.py --workload full-stack-multicycle-full
 python benchmarking\verify_scenarios.py --workload full-stack-multicycle-full
 ```
 
-`full-stack-multicycle-full` is experimental and currently has one known
-trace-only event-order difference; its model times and outcomes match.
-
 `full-stack-battery` uses one block for parity and three blocks for normal
-benchmarks. `full-stack-multicycle` is a separate two-cycle parity gate; it
+benchmarks. `full-stack-multicycle` is the two-cycle compilation gate; it
 covers learning, utility carryover, and production compilation across cycles
-without reset, but omits click/visual in cycle 2.
+without reset but omits click/visual in cycle 2. `full-stack-multicycle-full`
+covers all nine trial types in both cycles with compilation disabled.

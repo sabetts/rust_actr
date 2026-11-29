@@ -13,9 +13,11 @@ Current related state:
 - `full-stack-battery` runs one cycle per block, with three repeated blocks by
   default. Parity and verification use one block.
 - The battery is in the default `benchmarking/parity_scenarios.py` gate.
-- The mouse click trial is restored. Its callback adds a text item at click
-  time; this masks the known conflict-event difference in issue 1 while still
-  exercising mouse movement, clicking, and the button callback.
+- The mouse click trial is restored and no longer needs a callback text
+  workaround. The click-notification and manual-preparation differences are
+  fixed in the engine.
+- `full-stack-multicycle-full` is also in the default gate with compilation
+  disabled; reduced `full-stack-multicycle` keeps compilation enabled.
 
 The oracle is the vendored `actr7.x` Lisp tree. Do not edit it. Do not commit a
 new differential probe while it is failing; use it as a local reproducer until
@@ -23,7 +25,7 @@ the engine or model is fixed.
 
 ## Divergences and status
 
-### 1. `:needs-mouse` and mouse click (current investigation)
+### 1. `:needs-mouse` and mouse click (resolved)
 
 **Observed.** A visual button click trial produced no task callback on either
 side in the first full-stack version, and the Lisp/Rust click timing differed by
@@ -80,77 +82,23 @@ model-trace gate. At high detail Lisp has one extra
 This is a separate base-module notification/conflict event difference, not a
 cursor or `:needs-mouse` failure.
 
-Current status: `probe-mouse-click` is green and committed. The full-stack
-click trial is also restored and trace-clean by having the button callback add
-a text item to the window. The added visual update produces matching
-`visicon-update`/conflict events in both engines and masks the base Lisp/Rust
-conflict-event difference. The underlying engine gap is still open.
+**Resolved.** The extra Lisp line is the click notification waking an armed
+conflict-resolution. Rust `ZzMouseNotify` now calls `changed()` for
+`CLICK-MOUSE`/`HOLD-MOUSE`, so it emits the conflict at the same time and only
+when a conflict is actually armed. `real-bst-ppm` and `probe-mouse-click`
+remain green.
 
-If Rust needs the parameter, the likely files are:
+A second part of the same fix updates Rust's last-prepared manual movement on
+a mouse click: `click-mouse` is a right-index punch
+(`other-files/mouse.lisp:467`), so the next `press-key` must compare against
+that punch rather than the previous key's peck state. Without it, the cycle-2
+visual key prepared two fewer features and finished 100 ms early.
 
-- `rust_actr7/src/engine/params.rs` — classify `:NEEDS-MOUSE` as supported.
-- `rust_actr7/src/engine.rs` — add `needs_mouse` to `Config` and parse it.
-- `rust_actr7/src/engine/debug.rs` — apply it at runtime if `Both`, and set the
-  cursor at window install.
-
-Regression check after an engine change:
-
-```powershell
-python benchmarking\parity_scenarios.py --workload real-bst-ppm
-python benchmarking\verify_scenarios.py --workload real-bst-ppm
-cargo test --manifest-path rust_actr7/Cargo.toml
-```
-
-`real-bst-ppm` also sets `:needs-mouse t`, so it is the canary for changing
-cursor initialization.
-
-**Integration status: restored with a model-side workaround.** The task puts
-`click` first, builds a button-only display at block start, and the click
-callback adds the later visual text target. The callback's visual update masks
-the extra Lisp conflict, and `full-stack-battery` is trace-clean again. The
-underlying event difference is still worth fixing so callbacks that do not
-change the window do not need this trick.
-
-Further isolation: the minimal probe reproduces the extra conflict even when
-the button has no action and no task callback, so it is not the callback's
-command. Adding `:ul t`, `:egs`, or `:show-focus t` does not remove it. The
-extra line appears with the `MOUSE click-mouse` notification itself. Instrumenting
-Lisp `schedule-event-now` shows the trigger is the command event:
-
-```text
-SCHEDULE-NOW "click-mouse" (:PARAMS (PROBE-MOUSE-CLICK (343 333 1080) INDEX)
-                              :MAINTENANCE T :MODULE MOUSE)
-```
-
-The event is scheduled as maintenance, yet Lisp emits `CONFLICT-RESOLUTION`
-immediately after it. A global Rust conflict fix broke `real-bst-ppm`, which
-does not show the extra line in its normal trace, so the trigger is contextual,
-not simply every click. A next step is to run the same schedule instrumentation
-through `real-bst-ppm` and compare its click command event/queue state.
-
-An attempted fix added a `CONFLICT-RESOLUTION` after every
-`ZzMouseNotify` for `CLICK-MOUSE`. It did not match Lisp: `real-bst-ppm`
-failed at trace line 94 (`VISION visicon-update` vs the added
-`CONFLICT-RESOLUTION`). That attempt was reverted.
-
-A second attempt added the conflict only when `!cr_armed`. It also failed:
-full-stack still lacked the Lisp conflict at `0.863` (Rust kept only the later
-`0.953` conflict). That attempt was reverted too. `cr_armed` alone is not the
-discriminator.
-
-The minimal probe and full-stack differ even though both use `:needs-mouse t`
-and the same click productions. The probe?s Rust trace has the `0.933` conflict;
-full-stack?s does not. That means the remaining difference is model-state or
-event-queue context, not a simple unconditional mouse-notification rule.
-
-Do not add another global click conflict. The battery keeps the text-adding
-callback workaround until the state difference is identified.
-
-Next step for this thread: inspect the Lisp `handle-simple-command-request` /
-`notify-motor-device` path for `click-mouse` and compare the exact event stream
-against `real-bst-ppm` (which also clicks with `:needs-mouse t`). The difference
-may depend on model state, utility/reward, or whether the click is the first
-manual action; identify that before changing Rust.
+`probe-manual-mouse-key` now pins the combined behavior: click, key, click,
+key, with a high-detail model trace. Its first run reproduced the missing
+`CONFLICT-RESOLUTION` and the 100 ms key-preparation gap; it is green after the
+engine change. The old callback-text workaround is no longer needed and has
+been removed from the full-stack task.
 
 ### 2. Blending candidate and noise order (resolved: model `:mp` state)
 
@@ -256,32 +204,28 @@ cross-task compositions such as `AUDIO-SPEAK & MEMORY-START`) to the same five
 Lisp produces: visual encode/key, audio name/speak, memory start/imaginal,
 partial start/done, and practice read/key.
 
-A true full-cycle target now exists as `full-stack-multicycle-full`
-(experimental, not in the default parity gate). It runs all nine trials in both
-cycles, installs the device and starts the hand once per block, and for each
-cycle only clears the window and re-adds the button.
+`full-stack-multicycle-full` is now the full-cycle parity target and is in the
+default gate. It runs all nine trials in both cycles, installs the device and
+starts the hand once per block, clears/re-adds the button each cycle, and uses
+`kind oval` on `click-find` so both engines select the button oval rather than
+the label text. The button moves by 100 px each cycle, which keeps repeated
+clicks in a clean manual state.
 
-Current full-cycle state:
+The target runs with production compilation disabled. The stable
+`full-stack-multicycle` target retains compilation and covers learning and
+composition across cycles. When compilation is enabled on the full target, the
+next difference is a compiled-production LHS read-order difference: Lisp reads
+`QUERY-BUFFER RETRIEVAL` before `BUFFER-READ AURAL`, while Rust reads `AURAL`
+first. Names, model times, and outcomes match. That ordering is separate from
+the click/manual fix and remains open; it is why the full target disables
+compilation.
 
-- `kind oval` on `click-find` removes the unattended oval/label selection
-  ambiguity. Both engines now choose the same button location.
-- The button is rebuilt at `x = 5 + 100 * cycle`; keeping the second click at a
-  new location avoids a repeated-click/manual-state timing difference.
-- All 18 trial outcomes and model times match.
-- One trace-only difference remains after the compiled visual key at `8.622`:
-  Lisp emits an extra `CONFLICT-RESOLUTION` at `8.872`, Rust at `8.772`.
-  Everything after that re-converges.
+Full-cycle verification:
 
-The remaining difference looks like manual/mouse state carried across the
-first click: the later `press-key` notification/conflict lands 100 ms earlier
-in Rust. It is the same family as the extra click-notification conflict in
-issue 1, not a visual feature/finst difference.
-
-Do not put `full-stack-multicycle-full` in `DEFAULT_WORKLOADS` until that last
-event is fixed. A focused next probe should keep one button, click twice with
-a `press-key` between the clicks, and trace the manual finger state and
-`CONFLICT-RESOLUTION` timings. The earlier `install-device`-every-cycle attempt
-was invalid: it did not isolate the repeated-click/manual state.
+- `full-stack-battery` is green.
+- `full-stack-multicycle` is green with compilation enabled.
+- `full-stack-multicycle-full` is green with compilation disabled.
+- `probe-manual-mouse-key` is green.
 
 ## Not divergences
 
@@ -296,12 +240,12 @@ was invalid: it did not isolate the repeated-click/manual state.
 
 ## Recommended order
 
-1. `:needs-mouse` / mouse click probe and fix. **Done; battery workaround in place.**
-2. Restore the full-stack mouse trial. **Done.**
+1. `:needs-mouse` / mouse click probe and fix. **Resolved; click wake and manual prep fixed.**
+2. Restore the full-stack mouse trial. **Done; callback workaround removed.**
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
 5. Scheduled event output filtering. **Resolved; engine fix + probe.**
-6. Production-compilation cycle accounting. **Compilation and reduced two-cycle parity green; visual second-cycle state remains open.**
+6. Production-compilation cycle accounting. **Reduced two-cycle parity green; full target green with compilation disabled. Compiled LHS read order remains open.**
 
 ## Verification after each change
 
@@ -312,6 +256,8 @@ cargo build --manifest-path rust_actr7/Cargo.toml --release
 python rust_actr7\fixtures\differential\run_cases.py --server both --isolate
 python benchmarking\parity_scenarios.py
 python benchmarking\verify_scenarios.py
+python benchmarking\parity_scenarios.py --workload full-stack-multicycle-full
+python benchmarking\verify_scenarios.py --workload full-stack-multicycle-full
 python benchmarking\run.py --engine all --workload full-stack-battery --repeats 1 --warmup 0
 ```
 

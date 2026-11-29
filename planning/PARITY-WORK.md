@@ -24,7 +24,7 @@ changes.
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
 `cargo test` passed (`169` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 29 differential cases pass with
+failed, `8` ignored model cases); all 30 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
@@ -62,11 +62,13 @@ DIFF-OK probe-activation-combo
 DIFF-OK probe-audio-stack
 DIFF-OK probe-audio-trace
 DIFF-OK probe-blending-order
+DIFF-OK probe-compilation-cycle
 DIFF-OK probe-compile-utility
 DIFF-OK probe-imaginal-indirect
 DIFF-OK probe-create-window-items
 DIFF-OK probe-live-text-array
 DIFF-OK probe-live-text-before-install
+DIFF-OK probe-manual-mouse-key
 DIFF-OK probe-modify-window-items
 DIFF-OK probe-mouse-click
 DIFF-OK probe-motor-overlap
