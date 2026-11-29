@@ -959,7 +959,7 @@ def generate(
             '<div class="card"><h2>Scenario Time Comparison</h2>',
             "<p>Scenarios are end-to-end tasks including ACT-R tutorials, "
             "test tasks, and a full-stack multimodal battery.</p>",
-            '<div class="time-tabs">',
+            '<div class="tab-group">',
             '<div class="tabs" role="tablist" aria-label="Time comparison view">',
             '<button type="button" class="tab-button active" data-tab="full" role="tab" '
             'aria-selected="true" aria-controls="tab-full">Full scenario</button>',
@@ -979,9 +979,24 @@ def generate(
             "</div>",
             "</div>",
             '<div class="card"><h2>Relative Speed Comparison</h2>',
-            "<p>Values above 1.00x mean Rust is faster.</p>",
+            '<div class="tab-group">',
+            '<div class="tabs" role="tablist" aria-label="Relative speed comparison">',
+            '<button type="button" class="tab-button active" data-tab="rpc" role="tab" '
+            'aria-selected="true" aria-controls="speedup-rpc">RPC pair</button>',
+            '<button type="button" class="tab-button" data-tab="native" role="tab" '
+            'aria-selected="false" aria-controls="speedup-native">Native pair</button>',
+            "</div>",
+            '<div class="tab-panel" id="speedup-rpc" data-tab="rpc" role="tabpanel">',
+            "<p>Lisp RPC time divided by Rust RPC time. Values above 1.00x mean Rust RPC "
+            "is faster.</p>",
             inline_svg("rpc-speedup", "RPC speedup chart"),
+            "</div>",
+            '<div class="tab-panel" id="speedup-native" data-tab="native" role="tabpanel" hidden>',
+            "<p>Lisp native time divided by Rust Python time. Values above 1.00x mean Rust "
+            "Python is faster.</p>",
             inline_svg("native-speedup", "Native speedup chart"),
+            "</div>",
+            "</div>",
             "</div>",
             '<div class="card"><h2>Native per-trial latency</h2>',
             '<p>P50 and P95 trial-run wall time for the native pair.</p>',
@@ -1008,7 +1023,7 @@ def generate(
             "      });",
             "    });",
             "  });",
-            "  document.querySelectorAll('.time-tabs').forEach(function (root) {",
+            "  document.querySelectorAll('.tab-group').forEach(function (root) {",
             "    var tabs = root.querySelectorAll('.tab-button');",
             "    var panels = root.querySelectorAll('.tab-panel');",
             "    tabs.forEach(function (tab) {",
