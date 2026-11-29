@@ -81,7 +81,6 @@ class FullStack:
         api.monitor_command("output-speech", "full-stack-speech")
         api.add_command("full-stack-number-sims", self.number_sims)
         api.add_command("full-stack-click", self.record_visual)
-        api.set_sim_hook(self.number_sims)
 
     # ------------------------------------------------------------ callbacks
     def record_key(self, _model: str, key: Any) -> None:

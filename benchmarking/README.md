@@ -1,19 +1,31 @@
 # Benchmarking Rust ACT-R against Lisp ACT-R
 
-This directory compares three ways to run the same ACT-R models:
+This directory compares the two deployment pairs that matter for real models:
 
 | label | what runs | transport |
 |---|---|---|
 | `lisp` | the upstream ACT-R 7 kernel under SBCL | RPC dispatcher (`framework/dispatcher.lisp`) |
 | `rust` | the Rust port (`rust_actr7/src/bin/actr.rs server`) | the same RPC dispatcher protocol |
+| `lisp-native` | the Lisp kernel and a Lisp task driver in one SBCL process | none |
 | `python` | the Rust engine in-process, through the `rust_actr` PyO3 binding | none |
 
-The Lisp and Rust runs use the **same stock client**, `actr7.x/tutorial/python/actr.py`.
-Only the server changes, so the comparison isolates the engine.  The Python
-run replays the same models and event counts through the native session that
-the Rust RPC server itself uses (`rust_actr._native.Session`); the public
-`actr.Model` builder API cannot load an arbitrary `.lisp` model file, so the
-benchmark bypasses the builder and drives the same command layer directly.
+The headline comparisons are paired:
+
+- **RPC pair:** `lisp` vs `rust`
+- **Native pair:** `lisp-native` vs `python`
+
+`lisp-native` is the missing native Lisp side.  It loads the model and the task
+driver directly; it does not start the dispatcher or open a socket.  The
+native pair therefore compares each engine with its natural Python/Lisp task
+host, rather than pretending the two sides use identical task code.
+
+The Lisp and Rust RPC runs use the **same stock client**,
+`actr7.x/tutorial/python/actr.py`.  Only the server changes, so that comparison
+isolates the RPC server.  The Python run replays the same models and event
+counts through the native session that the Rust RPC server itself uses
+(`rust_actr._native.Session`); the public `actr.Model` builder API cannot load
+an arbitrary `.lisp` model file, so the benchmark bypasses the builder and
+drives the same command layer directly.
 
 ## Prerequisites
 
@@ -57,7 +69,7 @@ python benchmarking\run.py --engine all
 ## Quick start
 
 ```sh
-# All three backends, all workloads, results under benchmarking/results/
+# All four backends, all workloads, results under benchmarking/results/
 python benchmarking/run.py --engine all
 
 # Just swap the server: same client, same workloads
@@ -180,7 +192,14 @@ python benchmarking/verify_scenarios.py --workload real-fan-no-pm
 ```
 
 `verify_scenarios.py` runs each scenario in Lisp and Rust and compares trial
-count, per-trial model time, and outcome.  All scenarios pass.
+count, per-trial model time, and outcome.  `verify_native_scenarios.py` does
+the same for the native pair (`lisp-native` vs `python`) and also checks the
+Lisp task port against `lisp-rpc`:
+
+```sh
+python benchmarking/verify_native_scenarios.py
+python benchmarking/verify_native_scenarios.py --workload real-fan-no-pm
+```
 
 The parity-checked scenarios also have a byte-exact model-trace gate:
 
@@ -203,10 +222,19 @@ manifest and deliberate exclusions.
 
 ## Methodology and caveats
 
-* **Same client, same calls.** Lisp and Rust are both driven by
-  `actr.py`; the only difference is the server process.  The Python backend
+* **Same client, same calls for RPC.** Lisp-RPC and Rust-RPC are both driven
+  by `actr.py`; the only difference is the server process.  The Python backend
   uses the same `CoreSession` command layer in-process.  Real-model scenarios
-  execute the identical Python command sequence on all three.
+  execute the identical Python command sequence on all RPC/Python paths.
+* **Native Lisp task drivers.** `lisp-native` ports the benchmark scenarios
+  into `benchmarking/native/` so the task itself executes in SBCL.  The native
+  pair compares Lisp task code with Python task code;
+  `verify_native_scenarios.py` checks trial count, model time, and outcomes
+  before performance numbers are trusted.
+* **Python binding version.** The `python` backend imports the installed
+  `rust_actr` wheel.  Rebuild it after changing Rust source:
+  `python -m maturin build --release` in `rust_actr7/python`, then reinstall
+  the wheel.
 * **Same work.** Synthetic workloads use event counts and record the model
   time after each run.  Real scenarios record per-trial model time and
   response; `verify_scenarios.py` confirms they match across engines.
@@ -312,6 +340,8 @@ Takeaways from this run:
 benchmarking/
   run.py             # server setup, workload loop, JSON output, table
   client.py          # one benchmark client; BENCH_JSON lines on stdout
+  lisp_native.py     # direct SBCL native engine, no dispatcher/RPC
+  native/            # Lisp task drivers for the native pair
   workloads.py       # workload registry (synthetic + real scenarios)
   scenarios.py       # real-model RPC command sequences
   bst_ppm.py         # live building-sticks task (window, buttons, helpers)
@@ -329,6 +359,7 @@ benchmarking/
   parity.py          # Lisp/Rust trace comparison for synthetic models
   parity_scenarios.py # Lisp/Rust model-trace comparison for scenarios
   verify_scenarios.py # Lisp/Rust work comparison for real models
+  verify_native_scenarios.py # native pair + Lisp task-port comparison
   compare.py         # compare saved result directories
   models/            # hand-written models (incl. full-stack-model.lisp)
   models/generated/  # generated at run time (ignored by git)

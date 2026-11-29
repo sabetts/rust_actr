@@ -59,6 +59,17 @@ class OneHit:
         api.sgp(":v", False)
         api.add_command("1hit-bj-key-press", self.record_key)
         api.monitor_command("output-key", "1hit-bj-key-press")
+        api.set_sim_hook(self.number_sims)
+
+    def number_sims(self, left: Any, right: Any) -> float | bool:
+        try:
+            a = float(left)
+            b = float(right)
+        except (TypeError, ValueError):
+            return False
+        if b == 0:
+            return False
+        return -abs(a - b) / max(a, b)
 
     def record_key(self, _model: str, key: str) -> None:
         self.response = key

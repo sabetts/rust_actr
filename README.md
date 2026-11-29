@@ -73,19 +73,20 @@ nested ACT-R commands; deferred callbacks (`reset`, `notify-on-clear`, `update`,
 
 ## Benchmarks
 
-`benchmarking/` runs identical ACT-R workloads against three backends: the
-upstream Lisp server, the Rust RPC server, and the in-process `rust_actr`
-binding. The Lisp and Rust runs use the same stock `actr.py` client, so the
-comparison isolates the engine. It covers synthetic feature probes as well as
-device-free real models from `actr7.x` (`fan-no-pm`, `semantic`,
-`semantic-dynamic`, production compilation).
+`benchmarking/` runs paired comparisons: `lisp` vs `rust` over the same stock
+RPC client, and `lisp-native` vs the in-process `rust_actr` Python binding.
+The native Lisp path loads the model and task directly in SBCL without a
+dispatcher. It covers synthetic feature probes and all real-model scenarios,
+including the full-stack battery.
 
 ```sh
-python benchmarking/run.py --engine all          # all three backends
+python benchmarking/run.py --engine all          # all four backends
 python benchmarking/run.py --engine lisp         # start a Lisp server, run it
 python benchmarking/run.py --engine rust         # same client, Rust server
+python benchmarking/run.py --engine lisp-native  # Lisp task in SBCL, no RPC
 python benchmarking/parity.py                    # verify synthetic traces match
-python benchmarking/verify_scenarios.py          # verify real-model work matches
+python benchmarking/verify_scenarios.py          # verify RPC work matches
+python benchmarking/verify_native_scenarios.py   # verify native pair work matches
 ```
 
 On Windows, `cargo build --release` writes

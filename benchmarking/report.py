@@ -5,8 +5,13 @@ from __future__ import annotations
 import statistics
 from typing import Any, Iterable
 
-ENGINE_LABELS = {"lisp": "lisp", "rust": "rust", "python": "python"}
-ENGINE_ORDER = ("lisp", "rust", "python")
+ENGINE_LABELS = {
+    "lisp": "lisp",
+    "rust": "rust",
+    "python": "python",
+    "lisp-native": "lisp-native",
+}
+ENGINE_ORDER = ("lisp-native", "lisp", "rust", "python")
 
 
 def median_ns(record: dict[str, Any]) -> int:
@@ -133,6 +138,8 @@ def scenario_table(
     records: Iterable[dict[str, Any]],
     metric: str = "run",
     workloads: list[str] | None = None,
+    engines: tuple[str, ...] | None = None,
+    base_engine: str = "lisp",
 ) -> str:
     """Table for real-model scenarios.
 
@@ -142,7 +149,10 @@ def scenario_table(
     """
     records = list(records)
     data = index(records)
-    engines = [name for name in ENGINE_ORDER if name in data]
+    if engines is not None:
+        engines = [name for name in engines if name in data]
+    else:
+        engines = [name for name in ENGINE_ORDER if name in data]
     if not engines:
         return "(no scenario results)"
     names = workloads or list(dict.fromkeys(record["workload"] for record in records))
@@ -152,10 +162,10 @@ def scenario_table(
         header.append(f"{engine} ms" if metric == "scenario" else f"{engine} run ms")
     if metric == "run":
         header.append("ms/trial")
-    if "lisp" in data:
+    if base_engine in data:
         for engine in engines:
-            if engine != "lisp":
-                header.append(f"lisp/{engine}")
+            if engine != base_engine:
+                header.append(f"{ENGINE_LABELS.get(base_engine, base_engine)}/{engine}")
 
     rows: list[list[str]] = [header]
     for name in names:
@@ -184,8 +194,8 @@ def scenario_table(
                 )
             else:
                 row.append("-")
-        if "lisp" in data:
-            base = data["lisp"].get(name)
+        if base_engine in data:
+            base = data[base_engine].get(name)
             if base is None:
                 base_ns = 0
             elif metric == "scenario":
@@ -193,7 +203,7 @@ def scenario_table(
             else:
                 base_ns = median(base.get("run_totals_ns") or [])
             for engine in engines:
-                if engine == "lisp":
+                if engine == base_engine:
                     continue
                 record = data.get(engine, {}).get(name)
                 if record is None or not base_ns:

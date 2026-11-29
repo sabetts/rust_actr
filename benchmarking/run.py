@@ -28,10 +28,11 @@ sys.path.insert(0, str(HERE))
 
 import gen_models  # noqa: E402
 import harness  # noqa: E402
+import lisp_native  # noqa: E402
 import report  # noqa: E402
 import workloads as workload_mod  # noqa: E402
 
-ENGINES = ("lisp", "rust", "python")
+ENGINES = ("lisp", "rust", "python", "lisp-native")
 
 
 def _client_args(
@@ -55,6 +56,10 @@ def run_engine(
     selected: list[str],
     args: argparse.Namespace,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    if engine == "lisp-native":
+        return lisp_native.run_engine(
+            [workload_mod.by_name(name) for name in selected], args
+        )
     client = _client_args(engine, selected, args)
     if engine == "python":
         records, meta, log = harness.run_client(client, timeout=args.timeout, cpu=args.pin_cpu)
@@ -228,6 +233,9 @@ def main() -> int:
     real_names = [
         w.name for w in selected if isinstance(w, workload_mod.ScenarioWorkload)
     ]
+    native_names = [
+        name for name in real_names if name != "full-stack-multicycle-full-pct"
+    ]
 
     print("=" * 78)
     if synthetic:
@@ -235,11 +243,49 @@ def main() -> int:
         print(report.comparison_table(synthetic, synthetic_names))
         print()
     if real:
-        print("Real-model run phase (sum of run calls per scenario)")
-        print(report.scenario_table(real, "run", real_names))
+        print("RPC pair - full scenario (lisp-rpc vs rust-rpc)")
+        print(
+            report.scenario_table(
+                real,
+                "scenario",
+                real_names,
+                engines=("lisp", "rust"),
+                base_engine="lisp",
+            )
+        )
         print()
-        print("Real-model full scenario (includes reset/setup)")
-        print(report.scenario_table(real, "scenario", real_names))
+        print("Native pair - full scenario (lisp-native vs rust-python)")
+        print(
+            report.scenario_table(
+                real,
+                "scenario",
+                native_names,
+                engines=("lisp-native", "python"),
+                base_engine="lisp-native",
+            )
+        )
+        print()
+        print("RPC pair - run phase (diagnostic)")
+        print(
+            report.scenario_table(
+                real,
+                "run",
+                real_names,
+                engines=("lisp", "rust"),
+                base_engine="lisp",
+            )
+        )
+        print()
+        print("Native pair - run phase (diagnostic)")
+        print(
+            report.scenario_table(
+                real,
+                "run",
+                native_names,
+                engines=("lisp-native", "python"),
+                base_engine="lisp-native",
+            )
+        )
         print()
     print(report.detail_table(all_records))
     print()

@@ -434,8 +434,7 @@ class LocalApi:
 
     def buffer_read(self, buffer: str) -> Any:
         result = self._eval("buffer-read", buffer)
-        value = result[0] if result else None
-        return buffer if value is None else value
+        return result[0] if result else None
 
     def chunk_slot_value(self, chunk: str, slot: str) -> Any:
         result = self._eval("chunk-slot-value", chunk, slot)
@@ -467,12 +466,16 @@ class LocalApi:
         monitors = self.monitors.setdefault(original.upper(), [])
         if monitor.upper() not in monitors:
             monitors.append(monitor.upper())
+            if self.session is not None:
+                self.session.add_monitor(original, monitor)
 
     def remove_command_monitor(self, original: str, monitor: str) -> None:
         key = original.upper()
         self.monitors[key] = [
             name for name in self.monitors.get(key, []) if name != monitor.upper()
         ]
+        if self.session is not None:
+            self.session.remove_monitor(original, monitor)
 
     def set_sim_hook(self, function: Callable[..., Any]) -> None:
         if self.session is not None:
@@ -617,22 +620,27 @@ class LocalApi:
         result = self._eval(name, *params)
         return result[0] if result else None
 
-    def _dispatch_fired(self) -> None:
+    def _dispatch_fired(self) -> bool:
         if self.session is None:
-            return
+            return False
+        handled = False
         for command, _model, key in self.session.take_fired_commands():
             for monitor in self.monitors.get(command.upper(), []):
                 function = self.commands.get(monitor)
                 if function is not None:
                     function(_model, key)
+                    handled = True
         for command, args in self.session.take_fired_task_commands():
             function = self.commands.get(command.upper())
             if function is not None:
                 function(*args)
+                handled = True
             for monitor in self.monitors.get(command.upper(), []):
                 monitor_fn = self.commands.get(monitor)
                 if monitor_fn is not None:
                     monitor_fn(*args)
+                    handled = True
+        return handled
 
     def _dispatch_device_actions(self) -> bool:
         if self.session is None:
@@ -722,7 +730,7 @@ class LocalApi:
             self.session.take_trace()
             handled = self._complete_host_action()
             handled = self._dispatch_device_actions() or handled
-            self._dispatch_fired()
+            handled = self._dispatch_fired() or handled
             if not more and not handled:
                 break
 

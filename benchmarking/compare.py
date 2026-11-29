@@ -79,11 +79,49 @@ def main() -> int:
         print(report.comparison_table(synthetic, args.workload or None))
         print()
     if real:
-        print("Real-model run phase (sum of run calls per scenario)")
-        print(report.scenario_table(real, "run", args.workload or None))
+        print("RPC pair - full scenario (lisp-rpc vs rust-rpc)")
+        print(
+            report.scenario_table(
+                real,
+                "scenario",
+                args.workload or None,
+                engines=("lisp", "rust"),
+                base_engine="lisp",
+            )
+        )
         print()
-        print("Real-model full scenario (includes reset/setup)")
-        print(report.scenario_table(real, "scenario", args.workload or None))
+        print("Native pair - full scenario (lisp-native vs rust-python)")
+        print(
+            report.scenario_table(
+                real,
+                "scenario",
+                args.workload or None,
+                engines=("lisp-native", "python"),
+                base_engine="lisp-native",
+            )
+        )
+        print()
+        print("RPC pair - run phase (diagnostic)")
+        print(
+            report.scenario_table(
+                real,
+                "run",
+                args.workload or None,
+                engines=("lisp", "rust"),
+                base_engine="lisp",
+            )
+        )
+        print()
+        print("Native pair - run phase (diagnostic)")
+        print(
+            report.scenario_table(
+                real,
+                "run",
+                args.workload or None,
+                engines=("lisp-native", "python"),
+                base_engine="lisp-native",
+            )
+        )
         print()
     print(report.detail_table(records))
     if args.json:
