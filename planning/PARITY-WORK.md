@@ -24,7 +24,7 @@ changes.
 Rust changes are committed through `d56c398`. Priority 0, Priority 1, and
 Priority 2 are complete. Final verified state: `cargo fmt --check` clean;
 `cargo test` passed (`169` library/unit tests plus `560` model cases, `0`
-failed, `8` ignored model cases); all 26 differential cases pass with
+failed, `8` ignored model cases); all 27 differential cases pass with
 `--isolate`. Later embedder-hook and web work is recorded in `PORTING-NOTES`
 #374.
 
@@ -79,6 +79,7 @@ DIFF-OK probe-sim-hook-command
 DIFF-OK probe-vision-mutation
 DIFF-OK probe-window-add-validation
 DIFF-OK probe-window-keypress
+DIFF-OK probe-window-rebuild
 ```
 
 The newest probes pin behaviors exposed by the tutorial benchmark:
@@ -172,6 +173,7 @@ rust_actr7/fixtures/differential/
     probe-sim-hook-command/client.py
     probe-vision-mutation/client.py
     probe-window-keypress/client.py
+    probe-window-rebuild/client.py
   models/
     probe-activation-combo.lisp
     probe-audio-stack.lisp
@@ -190,6 +192,7 @@ rust_actr7/fixtures/differential/
     probe-sim-hook-command-helpers.lisp
     probe-vision-mutation.lisp
     probe-window-keypress.lisp
+    probe-window-rebuild.lisp
 ```
 
 Project-authored probe models live in `differential/models/`; the vendored

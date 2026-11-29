@@ -167,20 +167,23 @@ Next step: add `probe-blending-order` with three same-signature target chunks
 and activation noise on; compare candidate order, noise draws, blended value,
 and model time. Re-run `blending-test-7` and `probe-activation-combo`.
 
-### 3. `clear-exp-window` / visicon ordering
+### 3. `clear-exp-window` / visicon ordering (resolved by task sequence)
 
-**Observed.** Clearing and reusing the window between visual trials produced
-Lisp `visicon-update` where Rust had already set a visual-location. This is
-related to the clear/re-encode ordering documented in `PORTING-NOTES.md` #216,
-but is not the same case.
+**Observed initially.** Clearing and reusing the window between visual trials
+produced Lisp `visicon-update` where Rust had already set a visual-location.
+The original sequence also called `install-device` again after the clear.
 
-Current workaround: build the visual display once and never clear it during a
-block.
+`probe-window-rebuild` now clears a window with an attended feature, adds a new
+text item, and requests a new visual location **without reinstalling the
+device**. Lisp and Rust match. Reinstalling the same window after a clear also
+produces a Lisp-only “device already installed” warning, so the task should not
+reinstall after a clear.
 
-Next step: add `probe-window-rebuild` that clears a window with an attended
-feature, adds a new text item, installs, and requests a visual location.
-Compare the exact trace ordering. Inspect `Engine::clear_window` and
-`now_display` in `rust_actr7/src/engine/debug.rs`.
+The full-stack battery still builds its display once per block; that remains a
+simple deterministic choice, not a required workaround.
+
+No engine change is currently needed. If a future task needs a reinstall after
+`clear-exp-window`, compare the Lisp warning/device path first.
 
 ### 4. Scheduled task-event output filtering
 
@@ -233,15 +236,16 @@ from #347.
   `nil`, not `0`.
 - `:sim-hook` is global and leaked into declarative partial matching. Enable it
   only around the procedural-partial-matching decision trials.
-- The static visual display and one-cycle block are workarounds for issues 3
-  and 5, not model requirements.
+- The one-cycle block is a workaround for issue 5, not a model requirement.
+- The static visual display is a deterministic choice, not required after the
+  clear/re-add probe.
 
 ## Recommended order
 
 1. `:needs-mouse` / mouse click probe and fix. **Done; battery workaround in place.**
 2. Restore the full-stack mouse trial. **Done.**
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
-4. Clear-window / visicon ordering.
+4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
 5. Scheduled event output filtering.
 6. Production-compilation cycle accounting.
 
