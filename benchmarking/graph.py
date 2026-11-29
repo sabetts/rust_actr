@@ -93,6 +93,10 @@ p { margin: 6px 0; color: var(--muted); }
 .svg-variant[hidden] { display: none; }
 details.values { margin-top: 8px; }
 details.values summary { font-size: 12px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 10px; }
+.tab-button { border: 0; background: transparent; padding: 8px 13px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; font: inherit; }
+.tab-button.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.tab-panel[hidden] { display: none; }
 .note { font-size: 12px; color: var(--muted); }
 details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--muted); }
@@ -867,7 +871,6 @@ def generate(
         "RPC pair first, then native pair; includes reset, setup, run, and outcome handling.",
         full_groups,
         combined_series,
-        pair_gap_after=1,
     )
     add_time(
         "times-run",
@@ -875,7 +878,6 @@ def generate(
         "RPC pair first, then native pair; sum of run calls only.",
         run_groups,
         combined_series,
-        pair_gap_after=1,
     )
     add(
         "rpc-speedup",
@@ -953,16 +955,26 @@ def generate(
     html_parts.extend(
         [
             '<div class="card"><h2>Real-model time comparison</h2>',
-            '<p>Bars are ordered as <strong>Lisp RPC, Rust RPC</strong>, then a gap, then '
-            '<strong>Lisp native, Rust Python</strong>.</p>',
-            '<h3>Full scenario</h3>',
+            '<p>Bars are ordered as <strong>Lisp RPC, Rust RPC, Lisp native, Rust Python</strong>. '
+            "Switch between full-scenario and run-phase views below.</p>",
+            '<div class="time-tabs">',
+            '<div class="tabs" role="tablist" aria-label="Time comparison view">',
+            '<button type="button" class="tab-button active" data-tab="full" role="tab" '
+            'aria-selected="true" aria-controls="tab-full">Full scenario</button>',
+            '<button type="button" class="tab-button" data-tab="run" role="tab" '
+            'aria-selected="false" aria-controls="tab-run">Run phase</button>',
+            "</div>",
+            '<div class="tab-panel" id="tab-full" data-tab="full" role="tabpanel">',
             '<p>Includes reset, setup, run, and outcome handling.</p>',
             _scale_chart(svg, "times-full", "Full-scenario four-engine chart"),
             _details_table(full_table),
-            '<h3>Run phase</h3>',
+            "</div>",
+            '<div class="tab-panel" id="tab-run" data-tab="run" role="tabpanel" hidden>',
             '<p>Sum of run calls only; diagnostic view including the run-command boundary.</p>',
             _scale_chart(svg, "times-run", "Run-phase four-engine chart"),
             _details_table(run_table),
+            "</div>",
+            "</div>",
             "</div>",
             '<div class="card"><h2>Paired speedups</h2>',
             '<p>Ratios are base time divided by comparison time. Values above 1.00x mean the '
@@ -999,6 +1011,23 @@ def generate(
             "        });",
             "        variants.forEach(function (variant) {",
             "          variant.hidden = variant.getAttribute('data-scale') !== scale;",
+            "        });",
+            "      });",
+            "    });",
+            "  });",
+            "  document.querySelectorAll('.time-tabs').forEach(function (root) {",
+            "    var tabs = root.querySelectorAll('.tab-button');",
+            "    var panels = root.querySelectorAll('.tab-panel');",
+            "    tabs.forEach(function (tab) {",
+            "      tab.addEventListener('click', function () {",
+            "        var name = tab.getAttribute('data-tab');",
+            "        tabs.forEach(function (candidate) {",
+            "          var active = candidate === tab;",
+            "          candidate.classList.toggle('active', active);",
+            "          candidate.setAttribute('aria-selected', active ? 'true' : 'false');",
+            "        });",
+            "        panels.forEach(function (panel) {",
+            "          panel.hidden = panel.getAttribute('data-tab') !== name;",
             "        });",
             "      });",
             "    });",
