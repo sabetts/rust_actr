@@ -20,6 +20,7 @@ harmful to your health. Please wear appropriate PPE.
 | `rust_actr7/web/` | browser (wasm) build of the Units 1-8 tutorial page, with Node/Playwright smoke tests and a Pages workflow — see `web/README.md` |
 | `rust_actr7/python/` | in-process Python interface (`import rust_actr`) — see `python/README.md` |
 | `benchmarking/` | Lisp-vs-Rust-vs-Python benchmark harness — see `benchmarking/README.md` |
+| `benchmarks/` | published per-platform benchmark reports served by GitHub Pages |
 | `actr7.x/` | upstream Lisp ACT-R sources (reference/regen; tests use vendored copies) |
 | `contrib/` | local unpacked GUI crate sources (untracked, not part of the engine) |
 | `PORTING-NOTES.md` | non-obvious ACT-R/Lisp behaviors the port must match |
@@ -79,6 +80,10 @@ The native Lisp path loads the model and task directly in SBCL without a
 dispatcher. It covers synthetic feature probes and all real-model scenarios,
 including the full-stack battery.
 
+Published per-platform reports:
+
+<https://sabetts.github.io/rust_actr/benchmarks/>
+
 ```sh
 python benchmarking/run.py --engine all --graphs # all four backends + graphs
 python benchmarking/run.py --engine lisp         # start a Lisp server, run it
@@ -88,12 +93,14 @@ python benchmarking/parity.py                    # verify synthetic traces match
 python benchmarking/verify_scenarios.py          # verify RPC work matches
 python benchmarking/verify_native_scenarios.py   # verify native pair work matches
 python benchmarking/graph.py benchmarking/results/<timestamp>  # HTML/SVG report
+python benchmarking/publish.py --platform windows --results benchmarking/results/<timestamp>
 ```
 
 On Windows, `cargo build --release` writes
 `rust_actr7\target\release\actr.exe`; the harness resolves it automatically, so
 `python benchmarking\run.py --engine all` works from PowerShell. `sbcl` must be
-on `PATH`, and `--pin-cpu` is Linux-only.
+on `PATH`, and `--pin-cpu` is Linux-only. Linux and macOS use the same commands
+with their platform's SBCL installation.
 
 See `benchmarking/README.md` for workloads, methodology, and the baseline
 results.

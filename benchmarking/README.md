@@ -66,6 +66,14 @@ python benchmarking\run.py --engine all
 - Stop any ACT-R server already listening on port 2650 before starting a run;
   the harness reports an occupied port as an error.
 
+### Linux and macOS
+
+The same prerequisites apply; install SBCL with the system package manager or
+Homebrew. Linux can use `--pin-cpu N` when `taskset` is available. macOS has no
+equivalent, so run on an otherwise idle machine. Use the same workload set and
+commit on every platform, and compare engines within a platform rather than
+absolute timings across platforms.
+
 ## Quick start
 
 ```sh
@@ -91,6 +99,9 @@ python benchmarking/compare.py benchmarking/results/<timestamp>
 
 # Render the self-contained HTML/SVG comparison report
 python benchmarking/graph.py benchmarking/results/<timestamp>
+
+# Publish the latest report for one platform
+python benchmarking/publish.py --platform windows --results benchmarking/results/<timestamp>
 ```
 
 Useful flags:
@@ -108,6 +119,30 @@ Useful flags:
 
 Results are saved as `results/<UTC timestamp>[-tag]/summary.json`, with one
 `<engine>.json` per backend.  `run.py` prints the comparison table at the end.
+
+## Published reports
+
+Latest per-platform reports are published at:
+
+<https://sabetts.github.io/rust_actr/benchmarks/>
+
+Generate a fresh run on each platform, then publish it:
+
+```sh
+python benchmarking/run.py --engine all --graphs --tag linux
+python benchmarking/publish.py --platform linux --results benchmarking/results/<timestamp>
+```
+
+Repeat with `windows` and `macos`.  Publishing overwrites that platform's
+report, so only the latest snapshot is kept.  The publisher refuses results
+whose host platform does not match, requires all four engines, and writes only
+the self-contained report to `benchmarks/<platform>/index.html`; raw results and
+logs stay under the ignored `benchmarking/results/` tree.  The hub shows
+unpublished platforms as pending.  Regenerate it without publishing a report:
+
+```sh
+python benchmarking/publish.py --refresh-hub
+```
 
 ## Workloads
 
@@ -372,6 +407,7 @@ benchmarking/
   harness.py         # Lisp/Rust server lifecycle + subprocess plumbing
   report.py          # table formatting
   graph.py           # self-contained HTML/SVG comparison report
+  publish.py         # publish one platform's report + regenerate the hub
   gen_models.py      # generated large-DM models + clear-user-models sidecar
   parity.py          # Lisp/Rust trace comparison for synthetic models
   parity_scenarios.py # Lisp/Rust model-trace comparison for scenarios
