@@ -239,9 +239,14 @@ the probe is in the differential corpus. It does not reproduce the full-stack
 multi-cycle divergence, which first differs on visual feature numbering
 (`VISUAL-LOCATION2` vs `VISUAL-LOCATION0`) during the second click trial.
 
-Next step: add a separate `full-stack-multicycle` scenario with two cycles per
-block. Keep `full-stack-battery` stable at one cycle. Use `:pct nil` and compare
-fired production names plus visual feature counters.
+`full-stack-multicycle` now exists as a separate two-cycle parity target. It
+runs cycle 1 normally, then cycle 2 as the seven non-visual trials, with
+production compilation disabled after reset. Lisp and Rust traces match, and
+outcomes/model times verify.
+
+Still open: a true full multi-cycle battery with click/visual in every cycle and
+production compilation enabled. Those are blocked by visual feature/finst state
+and generated-production naming.
 
 ## Not divergences
 
@@ -261,7 +266,7 @@ fired production names plus visual feature counters.
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
 5. Scheduled event output filtering. **Resolved; engine fix + probe.**
-6. Production-compilation cycle accounting. **Probe added; full-stack multi-cycle parity remains.**
+6. Production-compilation cycle accounting. **Simple probe green; a reduced two-cycle gate is green. Full visual+compilation cycles remain open.**
 
 ## Verification after each change
 

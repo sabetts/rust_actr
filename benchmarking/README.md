@@ -144,6 +144,7 @@ deliberate exclusions.
 | `real-sperling` | `tutorial/unit3/sperling-model.lisp` | visual array + tone partial report over four onsets |
 | `real-siegler` | `tutorial/unit5/siegler-model.lisp` | six addition trials (aural, vocal, retrieval, imaginal) |
 | `full-stack-battery` | `models/full-stack-model.lisp` | project-authored multi-modal battery: vision, mouse, window callback, audio, memory, partial matching, blending, utility, compilation |
+| `full-stack-multicycle` | `models/full-stack-model.lisp` | two-cycle learning/utility carryover gate; non-visual second cycle |
 
 The scenario record distinguishes:
 
@@ -188,7 +189,7 @@ python benchmarking/parity_scenarios.py --workload real-bst-ppm
 `parity_scenarios.py` runs the same seed and command sequence with `:v t` and
 compares the `model-trace` streams line for line (plus trial model times and
 outcomes).  The default gate covers `full-stack-battery` (one block),
-`real-bst-ppm` (8,545 lines), `real-categorize` (30), `real-demo2` (130),
+`full-stack-multicycle` (two cycles), `real-bst-ppm` (8,545 lines), `real-categorize` (30), `real-demo2` (130),
 `real-onehit` (29), `real-paired` (89), `real-pm-issues` (74),
 `real-siegler` (429), and `real-sperling` (87).  The older
 `real-semantic`/`real-dynamic-compilation` scenarios still have known

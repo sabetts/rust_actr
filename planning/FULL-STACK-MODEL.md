@@ -34,8 +34,10 @@ the same nine-trial sequence.
 - A **cycle** is another nine-trial sequence inside one block without a model
   reset. It preserves learning and compilation. The stable battery uses one
   cycle per block.
-- A separate `full-stack-multicycle` workload is the target for two-cycle
-  parity work.
+- A separate `full-stack-multicycle` workload is the two-cycle parity target.
+  It runs nine trials in cycle 1 and seven non-visual trials in cycle 2
+  (`click`/`visual` are skipped), with production compilation disabled because
+  generated production names differ across engines after compilation.
 
 ## Trial types
 
@@ -95,9 +97,10 @@ the same nine-trial sequence.
 python benchmarking\run.py --engine all --workload full-stack-battery
 python benchmarking\verify_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-battery
+python benchmarking\parity_scenarios.py --workload full-stack-multicycle
 ```
 
-The parity gate uses one block. Normal benchmarks run three blocks and compare
-run-phase time across engines; repeated blocks are not trace-compared. Multiple
-trial cycles inside one block are still deliberately avoided because generated
-production names can differ between Lisp and Rust after compilation.
+`full-stack-battery` uses one block for parity and three blocks for normal
+benchmarks. `full-stack-multicycle` is a separate two-cycle parity gate; it
+covers learning and utility carryover across cycles without reset, but omits
+click/visual in cycle 2 and disables production compilation.
