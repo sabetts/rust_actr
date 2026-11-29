@@ -728,6 +728,28 @@ pub(super) fn sort_token(token: &str) -> String {
     }
 }
 
+/// `sort-conditions` plus the `post-conditions` assembly at
+/// `production-compilation.lisp:1741`: `!` conditions are collected,
+/// reverse-sorted, and prepended to the token-sorted non-`!` conditions.
+pub(super) fn sort_compiled_lhs(
+    lhs: &[(String, Vec<(String, SlotVal)>)],
+) -> Vec<(String, Vec<(String, SlotVal)>)> {
+    let mut bangs: Vec<(String, Vec<(String, SlotVal)>)> = lhs
+        .iter()
+        .filter(|(t, _)| t.starts_with('!'))
+        .cloned()
+        .collect();
+    bangs.sort_by(|a, b| sort_token(&a.0).cmp(&sort_token(&b.0)));
+    bangs.reverse();
+    let mut rest: Vec<(String, Vec<(String, SlotVal)>)> = lhs
+        .iter()
+        .filter(|(t, _)| !t.starts_with('!'))
+        .cloned()
+        .collect();
+    rest.sort_by(|a, b| sort_token(&a.0).cmp(&sort_token(&b.0)));
+    bangs.into_iter().chain(rest).collect()
+}
+
 /// `get-buffer-index` (`production-compilation.lisp:1441`): bitmask of how a
 /// production uses a buffer — LHS match +8, LHS query +16, RHS `=` +1,
 /// RHS `-` +2, RHS `+` +4, RHS `*` +32.

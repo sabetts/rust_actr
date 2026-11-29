@@ -5,7 +5,7 @@ use super::compilation::{
     indirect_action_vars, indirect_safe_bind_reason, instantiate_slot_names, is_buffer_name,
     latency, lhs_buffers, motor_reason, perceptual_reason, prod_lhs_slots, prod_rhs_actions,
     production_bind_vars, r_b_c1, r_b_c2, remove_dup_keep_last, render_compiled, render_production,
-    retrieval_reason, rhs_buffers, sexp_lisp, sort_token,
+    retrieval_reason, rhs_buffers, sexp_lisp, sort_compiled_lhs,
 };
 use super::rhs::{explicit_out, implicit_clears, implicit_queries};
 use super::*;
@@ -1440,6 +1440,15 @@ impl Engine {
                         &retain2,
                     );
                     let cname = format!("PRODUCTION{}", self.compiled_count);
+                    // With `:pct` enabled Lisp creates the compiled
+                    // production from the condition list sorted by
+                    // `sort-conditions` even when the model trace is off;
+                    // without `:pct` the buffer-index order is retained.
+                    let install_lhs = if self.cfg.pct {
+                        sort_compiled_lhs(&lhs)
+                    } else {
+                        lhs.clone()
+                    };
                     // `new-production-name` (`production-compilation.lisp:1874`)
                     // consumes a name for every composition that reaches this
                     // point, duplicate or not (a recreated name is released but
@@ -1561,33 +1570,18 @@ impl Engine {
                             // plus the assembly at 1741: `!`-conditions are collected
                             // and prepended (in reverse `push` order), then the rest
                             // sorted by token.
-                            let mut bangs: Vec<(String, Vec<(String, SlotVal)>)> = lhs
-                                .iter()
-                                .filter(|(t, _)| t.starts_with('!'))
-                                .cloned()
-                                .collect();
-                            bangs.sort_by(|a, b| sort_token(&a.0).cmp(&sort_token(&b.0)));
-                            bangs.reverse();
-                            let mut rest: Vec<(String, Vec<(String, SlotVal)>)> = lhs
-                                .iter()
-                                .filter(|(t, _)| !t.starts_with('!'))
-                                .cloned()
-                                .collect();
-                            rest.sort_by(|a, b| sort_token(&a.0).cmp(&sort_token(&b.0)));
-                            let sorted: Vec<(String, Vec<(String, SlotVal)>)> =
-                                bangs.into_iter().chain(rest).collect();
                             // Names are already substituted from the
                             // composition `mappings`; the instantiation
                             // bindings remain as the fallback for anything the
                             // mappings leave alone (and for `:ppm`).
-                            self.out(render_compiled(&cname, &doc, &sorted, &rhs, bindings));
+                            self.out(render_compiled(&cname, &doc, &install_lhs, &rhs, bindings));
                             // A freshly compiled production has no cached
                             // `production-utility` yet and `u = :nu` (0).
                             self.print_prod_params(&cname, 0.0, None, reward.clone());
                         }
                     }
                     if dup.is_none() {
-                        self.install_compiled(&cname, &install_doc, &lhs, &rhs);
+                        self.install_compiled(&cname, &install_doc, &install_lhs, &rhs);
                         if let Some(last) = self.model.productions.last_mut() {
                             last.reward = reward;
                         }
@@ -2650,7 +2644,10 @@ impl Engine {
         for (_, b, _, _) in p1_acts.iter().chain(&p2_acts) {
             add_buf(&mut buffers, b);
         }
-        buffers.sort();
+        // `compose-productions` walks the used buffers in ACT-R
+        // `buffer-index` order (`production-compilation.lisp:1610`), not by
+        // name. Keep insertion order for equal indices.
+        buffers.sort_by_key(|b| buffer_sort_index(b));
 
         let lhs_for = |v: &[(String, Vec<(String, SlotVal)>)], b: &str| -> Vec<(String, SlotVal)> {
             v.iter()
@@ -2707,8 +2704,10 @@ impl Engine {
                 }
             }
         }
-        // Query conditions (`?buffer> state free`) follow the matches, in
-        // ACT-R buffer-index order.
+        // Query conditions (`?buffer> state free`) are part of the same
+        // buffer-index ordering as matches. Lisp appends each buffer's
+        // composed condition while walking `used-buffers`, so a retrieval
+        // query can precede a goal/aural match.
         let mut queries: Vec<(String, Vec<(String, SlotVal)>)> = Vec::new();
         for (b, s) in p1_lhs.iter().chain(&p2_lhs) {
             if b.starts_with('?')
@@ -2718,10 +2717,14 @@ impl Engine {
                 queries.push((b.clone(), remove_dup_keep_last(s.clone())));
             }
         }
-        queries.sort_by_key(|(b, _)| {
-            buffer_sort_index(b.trim_start_matches('?').trim_end_matches('>'))
-        });
         lhs.extend(queries);
+        lhs.sort_by_key(|(token, _)| {
+            buffer_sort_index(
+                token
+                    .trim_start_matches(|c| c == '=' || c == '?')
+                    .trim_end_matches('>'),
+            )
+        });
         // `!bind!`/`!safe-bind!` conditions are prepended
         // (`post-conditions`, production-compilation.lisp:1742).
         let duplicate_bind_vars: HashSet<String> = duplicate_bindings
