@@ -1,0 +1,86 @@
+# Full-stack ACT-R battery
+
+The `full-stack-battery` workload is a project-authored model plus a Python task
+runner. It runs a multi-modal sequence in one model session so that module
+interactions, learning, and production compilation are measured together.
+
+Files:
+
+- `benchmarking/models/full-stack-model.lisp` - model
+- `benchmarking/models/full-stack-helpers.lisp` - numeric similarity hook
+- `benchmarking/full_stack.py` - task runner
+- `benchmarking/scenarios.py` - registers `full-stack`
+- `benchmarking/workloads.py` - registers `full-stack-battery`
+
+## Design
+
+One block resets once, then runs one cycle of eight trials without resetting.
+The task runner owns the window, sounds, deadlines, responses, reward calls,
+and trial sequencing. The model owns buffers, productions, DM, subsymbolic
+parameters, utility learning, and compilation.
+
+Parity mode and normal benchmark runs both run the same single cycle. The default
+workload uses `repeats=1`, `warmup=0`.
+
+## Trial types
+
+| Trial | Engine surface |
+|---|---|
+| `visual` | Text window, visual-location, move-attention, manual `press-key`, scheduled deadline |
+| `audio` | Digit sound, aural-location/aural, retrieval, vocal `speak` |
+| `memory` | Paired-associate retrieval, spreading activation, imaginal, manual key response |
+| `partial` | Declarative partial matching (`:mp`) over magnitude chunks |
+| `blend` | `blending` extra, `blending` buffer, numeric weighted-average blending |
+| `decision` | Procedural partial matching (`:ppm` + numeric `:sim-hook`), task reward, utility learning |
+| `practice` | Retrieval + key chain repeated for production compilation |
+
+## Feature manifest
+
+| Feature | Where exercised |
+|---|---|
+| Goal buffer, retrieval, imaginal | memory, partial, practice |
+| Vision: text/location/attention | visual |
+| Manual: keypress | visual, memory, decision, practice |
+| Audio: digit/location/attention | audio |
+| Vocal: speak | audio |
+| Window and scheduled timing | visual deadline via `run-full-time` |
+| Declarative partial matching | partial trial (`:mp` enabled only for the trial) |
+| Procedural partial matching | decision trial (`:ppm` + `:sim-hook` enabled only for the trial) |
+| Blending | blend trial (`require-extra "blending"`) |
+| Base-level learning | associated and target chunks across trials |
+| Spreading activation | memory retrieval from the goal cue |
+| Activation noise | global `:ans` for visual/audio/memory/partial/decision trials |
+| Utility learning | task `trigger_reward` after decision trials |
+| Production compilation | repeated practice chain (`:epl t`) |
+| SGP runtime changes | `:mp`, `:ppm`, `:sim-hook`, `:ans` toggled around their trials |
+
+## Deliberate limits
+
+- Mouse/window button clicking was prototyped and removed from the parity
+  battery: Lisp and Rust differed by roughly 224 ms in manual click completion,
+  and the first trace divergence was before any semantic difference. Keyboard
+  manual actions cover the manual module for now.
+- `:pct nil` suppresses production-compilation detail. Compilation still runs
+  and is exercised by the practice chain, but the detailed `(P NAME ...)`
+  message wrapping is a known Lisp/Rust trace-format difference.
+- Blending trace detail is disabled (`:blt nil`) because blending candidate
+  order differs between Lisp and Rust for this model. The blended value and
+  model time still match. The task disables activation noise for the blend
+  trial so the weighted average is deterministic across engines.
+- Conflicting extras are not in this core run: `adaptive-noise`,
+  `base-level-inhibition`, `spacing-effect`. They need separate variants.
+- Unsupported or loudly-refused features stay out: `:pas`,
+  `:randomize-time`, `:auto-attend`, `:vidt`, `:optimize-visual nil`.
+
+## Verification
+
+```powershell
+python benchmarking\run.py --engine all --workload full-stack-battery --repeats 1 --warmup 0
+python benchmarking\verify_scenarios.py --workload full-stack-battery
+python benchmarking\parity_scenarios.py --workload full-stack-battery
+```
+
+The parity gate uses the same single cycle. More than one cycle is deliberately
+not part of the default workload: after compilation, a second cycle can fire a
+generated production whose name differs between Lisp and Rust
+(`PRODUCTION2` vs `PRODUCTION3`).

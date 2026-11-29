@@ -27,6 +27,7 @@ ENGINES = ("lisp", "rust")
 # real-model scenarios still have known trace formatting differences (warning
 # placement and wrapped composition messages); pass --workload to inspect one.
 DEFAULT_WORKLOADS = (
+    "full-stack-battery",
     "real-bst-ppm",
     "real-categorize",
     "real-demo2",

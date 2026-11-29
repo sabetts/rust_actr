@@ -123,6 +123,11 @@ the Rust engine can resolve `:sim-hook`, `imaginal-action`, and model-body
 `call-act-r-command` names.  `--parity` reduces the stimulus set for the
 work/trace checks while normal benchmark runs use the full tutorial set.
 
+`full-stack-battery` is project-authored rather than a stock tutorial model.
+It is a multi-modal battery in one model session; see
+`planning/FULL-STACK-MODEL.md` for its trial list, feature manifest, and
+deliberate exclusions.
+
 | workload | model | scenario |
 |---|---|---|
 | `real-fan-no-pm` | `tutorial/unit5/fan-no-pm-model.lisp` | 36 fan retrieval trials (person and location terms) |
@@ -137,6 +142,7 @@ work/trace checks while normal benchmark runs use the full tutorial set.
 | `real-pm-issues` | `tutorial/unit3/perceptual-motor-issues-model.lisp` | scheduled prompt + keyboard response, full alphabet |
 | `real-sperling` | `tutorial/unit3/sperling-model.lisp` | visual array + tone partial report over four onsets |
 | `real-siegler` | `tutorial/unit5/siegler-model.lisp` | six addition trials (aural, vocal, retrieval, imaginal) |
+| `full-stack-battery` | `models/full-stack-model.lisp` | project-authored multi-modal battery: vision, audio, memory, partial matching, blending, utility, compilation |
 
 The scenario record distinguishes:
 
@@ -180,12 +186,14 @@ python benchmarking/parity_scenarios.py --workload real-bst-ppm
 
 `parity_scenarios.py` runs the same seed and command sequence with `:v t` and
 compares the `model-trace` streams line for line (plus trial model times and
-outcomes).  The default gate covers `real-bst-ppm` (8,545 lines), `real-categorize`
-(30), `real-demo2` (130), `real-onehit` (29), `real-paired` (89),
-`real-pm-issues` (74), `real-siegler` (429), and `real-sperling` (87).  The
-older `real-semantic`/`real-dynamic-compilation` scenarios still have known
+outcomes).  The default gate covers `full-stack-battery` (one cycle),
+`real-bst-ppm` (8,545 lines), `real-categorize` (30), `real-demo2` (130),
+`real-onehit` (29), `real-paired` (89), `real-pm-issues` (74),
+`real-siegler` (429), and `real-sperling` (87).  The older
+`real-semantic`/`real-dynamic-compilation` scenarios still have known
 trace-formatting differences (warning placement and wrapped composition
-messages).
+messages).  See `planning/FULL-STACK-MODEL.md` for the battery's feature
+manifest and deliberate exclusions.
 
 ## Methodology and caveats
 
@@ -303,6 +311,7 @@ benchmarking/
   bst_ppm.py         # live building-sticks task (window, buttons, helpers)
   categorize.py      # categorization task
   demo2.py           # letter-recognition task
+  full_stack.py      # project-authored multi-modal battery task
   onehit.py          # one-hit blackjack task
   paired.py          # paired-associate experiment
   pm_issues.py       # perceptual-motor issues task
@@ -315,7 +324,7 @@ benchmarking/
   parity_scenarios.py # Lisp/Rust model-trace comparison for scenarios
   verify_scenarios.py # Lisp/Rust work comparison for real models
   compare.py         # compare saved result directories
-  models/            # hand-written models
+  models/            # hand-written models (incl. full-stack-model.lisp)
   models/generated/  # generated at run time (ignored by git)
   results/           # result JSON (ignored by git)
 ```
