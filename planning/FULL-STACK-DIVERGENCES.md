@@ -131,9 +131,20 @@ through `real-bst-ppm` and compare its click command event/queue state.
 An attempted fix added a `CONFLICT-RESOLUTION` after every
 `ZzMouseNotify` for `CLICK-MOUSE`. It did not match Lisp: `real-bst-ppm`
 failed at trace line 94 (`VISION visicon-update` vs the added
-`CONFLICT-RESOLUTION`). That attempt was reverted. Do not add a global click
-conflict without first isolating why the full-stack click produces the extra
-Lisp conflict while BST does not.
+`CONFLICT-RESOLUTION`). That attempt was reverted.
+
+A second attempt added the conflict only when `!cr_armed`. It also failed:
+full-stack still lacked the Lisp conflict at `0.863` (Rust kept only the later
+`0.953` conflict). That attempt was reverted too. `cr_armed` alone is not the
+discriminator.
+
+The minimal probe and full-stack differ even though both use `:needs-mouse t`
+and the same click productions. The probe?s Rust trace has the `0.933` conflict;
+full-stack?s does not. That means the remaining difference is model-state or
+event-queue context, not a simple unconditional mouse-notification rule.
+
+Do not add another global click conflict. The battery keeps the text-adding
+callback workaround until the state difference is identified.
 
 Next step for this thread: inspect the Lisp `handle-simple-command-request` /
 `notify-motor-device` path for `click-mouse` and compare the exact event stream
