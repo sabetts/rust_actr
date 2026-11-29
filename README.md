@@ -80,13 +80,14 @@ dispatcher. It covers synthetic feature probes and all real-model scenarios,
 including the full-stack battery.
 
 ```sh
-python benchmarking/run.py --engine all          # all four backends
+python benchmarking/run.py --engine all --graphs # all four backends + graphs
 python benchmarking/run.py --engine lisp         # start a Lisp server, run it
 python benchmarking/run.py --engine rust         # same client, Rust server
 python benchmarking/run.py --engine lisp-native  # Lisp task in SBCL, no RPC
 python benchmarking/parity.py                    # verify synthetic traces match
 python benchmarking/verify_scenarios.py          # verify RPC work matches
 python benchmarking/verify_native_scenarios.py   # verify native pair work matches
+python benchmarking/graph.py benchmarking/results/<timestamp>  # HTML/SVG report
 ```
 
 On Windows, `cargo build --release` writes

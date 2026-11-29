@@ -27,6 +27,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import gen_models  # noqa: E402
+import graph  # noqa: E402
 import harness  # noqa: E402
 import lisp_native  # noqa: E402
 import report  # noqa: E402
@@ -163,6 +164,11 @@ def main() -> int:
         help="directory for result JSON (default: benchmarking/results)",
     )
     parser.add_argument("--tag", default=None, help="optional label for the result directory")
+    parser.add_argument(
+        "--graphs",
+        action="store_true",
+        help="also render the paired HTML/SVG report in <result>/graphs",
+    )
     args = parser.parse_args()
 
     if args.list:
@@ -308,6 +314,12 @@ def main() -> int:
         (out_dir / f"{engine}.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     print()
     print(f"results: {summary_path}")
+    if args.graphs:
+        try:
+            graph_result = graph.generate([out_dir], out_dir / "graphs")
+            print(f"graphs:  {graph_result['index']}")
+        except Exception as exc:
+            print(f"graphs failed: {exc}")
     return 0
 
 

@@ -70,7 +70,7 @@ python benchmarking\run.py --engine all
 
 ```sh
 # All four backends, all workloads, results under benchmarking/results/
-python benchmarking/run.py --engine all
+python benchmarking/run.py --engine all --graphs
 
 # Just swap the server: same client, same workloads
 python benchmarking/run.py --engine lisp
@@ -88,6 +88,9 @@ python benchmarking/run.py --engine lisp --connect --workload dm-scan-2000
 
 # Compare saved runs
 python benchmarking/compare.py benchmarking/results/<timestamp>
+
+# Render the self-contained HTML/SVG comparison report
+python benchmarking/graph.py benchmarking/results/<timestamp>
 ```
 
 Useful flags:
@@ -200,6 +203,16 @@ Lisp task port against `lisp-rpc`:
 python benchmarking/verify_native_scenarios.py
 python benchmarking/verify_native_scenarios.py --workload real-fan-no-pm
 ```
+
+Generate the paired visual report with:
+
+```sh
+python benchmarking/graph.py benchmarking/results/<timestamp>
+```
+
+`run.py --graphs` renders it immediately after saving a run.  The RPC pair and
+native pair are kept in separate charts; the report is self-contained HTML with
+inline SVG and requires no plotting package.
 
 The parity-checked scenarios also have a byte-exact model-trace gate:
 
@@ -355,6 +368,7 @@ benchmarking/
   sperling.py        # Sperling partial-report task
   harness.py         # Lisp/Rust server lifecycle + subprocess plumbing
   report.py          # table formatting
+  graph.py           # self-contained HTML/SVG comparison report
   gen_models.py      # generated large-DM models + clear-user-models sidecar
   parity.py          # Lisp/Rust trace comparison for synthetic models
   parity_scenarios.py # Lisp/Rust model-trace comparison for scenarios
