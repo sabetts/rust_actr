@@ -124,9 +124,9 @@ the Rust engine can resolve `:sim-hook`, `imaginal-action`, and model-body
 work/trace checks while normal benchmark runs use the full tutorial set.
 
 `full-stack-battery` is project-authored rather than a stock tutorial model.
-It is a multi-modal battery in one model session; see
-`planning/FULL-STACK-MODEL.md` for its trial list, feature manifest, and
-deliberate exclusions.
+It is a multi-modal battery in one model session and defaults to three repeated
+blocks; see `planning/FULL-STACK-MODEL.md` for its trial list, feature manifest,
+and deliberate exclusions.
 
 | workload | model | scenario |
 |---|---|---|

@@ -53,6 +53,7 @@ class FullStack:
         self.deadline_hit = False
         self.click_ready = False
         self.visual_ready = False
+        self.block_index = 0
 
     # ---------------------------------------------------------------- setup
     def setup(self, api: Any, seed: tuple[int, int]) -> None:
@@ -105,9 +106,12 @@ class FullStack:
             self.window = api.open_exp_window(
                 "Full-stack battery", visible=False, width=400, height=300
             )
-        if not self.click_ready:
-            self.show_click(api, "b")
-            self.click_ready = True
+        api.clear_exp_window(self.window)
+        self.click_ready = False
+        self.visual_ready = False
+        self.block_index += 1
+        self.show_click(api, "b")
+        self.click_ready = True
 
         cycles = 1
         trials: list[dict[str, Any]] = []
@@ -200,6 +204,7 @@ class FullStack:
             "correct": _correct(kind, outcome, expected),
             "trial": kind,
             "cycle": cycle + 1,
+            "block": self.block_index,
             "timed_out": self.timed_out,
             "deadline_hit": self.deadline_hit,
         }
@@ -267,4 +272,3 @@ class FullStack:
 
     def show_visual(self, api: Any, target: str) -> None:
         api.add_text_to_exp_window(self.window, target.upper(), x=50, y=80)
-        api.install_device(self.window)

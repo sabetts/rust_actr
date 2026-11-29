@@ -19,8 +19,13 @@ The task runner owns the window, sounds, deadlines, responses, reward calls,
 and trial sequencing. The model owns buffers, productions, DM, subsymbolic
 parameters, utility learning, and compilation.
 
-Parity mode and normal benchmark runs both run the same single cycle. The default
-workload uses `repeats=1`, `warmup=0`.
+The default workload uses `repeats=3`, `warmup=0`. Each repeat is a fresh block:
+the task clears and rebuilds the window, resets task state, and reinstalls the
+window device after `reset`. The model's `reset` restores DM and drops compiled
+productions, while learned production utilities persist across blocks.
+
+Parity and verification use one block (`--repeats 1`), so the trace gate remains
+the same nine-trial sequence.
 
 ## Trial types
 
@@ -82,7 +87,7 @@ python benchmarking\verify_scenarios.py --workload full-stack-battery
 python benchmarking\parity_scenarios.py --workload full-stack-battery
 ```
 
-The parity gate uses the same single cycle. More than one cycle is deliberately
-not part of the default workload: after compilation, a second cycle can fire a
-generated production whose name differs between Lisp and Rust
-(`PRODUCTION2` vs `PRODUCTION3`).
+The parity gate uses one block. Normal benchmarks run three blocks and compare
+run-phase time across engines; repeated blocks are not trace-compared. Multiple
+trial cycles inside one block are still deliberately avoided because generated
+production names can differ between Lisp and Rust after compilation.
