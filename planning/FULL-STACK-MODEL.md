@@ -36,8 +36,7 @@ the same nine-trial sequence.
   cycle per block.
 - A separate `full-stack-multicycle` workload is the two-cycle parity target.
   It runs nine trials in cycle 1 and seven non-visual trials in cycle 2
-  (`click`/`visual` are skipped), with production compilation disabled because
-  generated production names differ across engines after compilation.
+  (`click`/`visual` are skipped). Production compilation remains enabled.
 
 ## Trial types
 
@@ -102,5 +101,5 @@ python benchmarking\parity_scenarios.py --workload full-stack-multicycle
 
 `full-stack-battery` uses one block for parity and three blocks for normal
 benchmarks. `full-stack-multicycle` is a separate two-cycle parity gate; it
-covers learning and utility carryover across cycles without reset, but omits
-click/visual in cycle 2 and disables production compilation.
+covers learning, utility carryover, and production compilation across cycles
+without reset, but omits click/visual in cycle 2.

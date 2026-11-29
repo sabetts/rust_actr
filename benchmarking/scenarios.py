@@ -230,7 +230,7 @@ def dynamic_compilation_block(api: Any) -> list[Trial]:
 _BST_PPM = BstPpm()
 _DEMO2 = Demo2()
 _FULL_STACK = FullStack()
-_FULL_STACK_MULTICYCLE = FullStack(cycles=2, disable_compilation=True)
+_FULL_STACK_MULTICYCLE = FullStack(cycles=2)
 _ONEHIT = OneHit()
 _PAIRED = Paired()
 _PM_ISSUES = PmIssues()

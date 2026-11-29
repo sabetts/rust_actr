@@ -240,13 +240,37 @@ multi-cycle divergence, which first differs on visual feature numbering
 (`VISUAL-LOCATION2` vs `VISUAL-LOCATION0`) during the second click trial.
 
 `full-stack-multicycle` now exists as a separate two-cycle parity target. It
-runs cycle 1 normally, then cycle 2 as the seven non-visual trials, with
-production compilation disabled after reset. Lisp and Rust traces match, and
-outcomes/model times verify.
+runs cycle 1 normally, then cycle 2 as the seven non-visual trials. Production
+compilation remains enabled; Lisp and Rust traces match, and outcomes/model
+times verify.
 
-Still open: a true full multi-cycle battery with click/visual in every cycle and
-production compilation enabled. Those are blocked by visual feature/finst state
-and generated-production naming.
+Engine checks added for the compilation mismatch:
+
+- GOAL composition now requires matching `TASK` values in both LHSes.
+- MANUAL request/LHS composition applies the `R-B-C1` query restriction.
+- IMAGINAL request/LHS composition is rejected when the buffer is strict
+  harvested.
+
+These reduced Rust's cycle-one compiled set from 17 productions (many nonsense
+cross-task compositions such as `AUDIO-SPEAK & MEMORY-START`) to the same five
+Lisp produces: visual encode/key, audio name/speak, memory start/imaginal,
+partial start/done, and practice read/key.
+
+Still open: a true full multi-cycle battery with click/visual in every cycle.
+Attempts:
+
+- Full cycle with `install-device` every cycle: second click differed on
+  visual feature/finst state (`VISUAL-LOCATION3` in Lisp vs
+  `VISUAL-LOCATION4` in Rust).
+- Adding `kind oval` to `click-find`: that fixed the selected location, but
+  exposed the next difference at the click notification/visual update
+  (`7.369` Lisp vs `7.269` Rust), followed by a 150 ms model-time offset.
+- The stable reduced multicycle skips click/visual in cycle 2.
+
+Next useful probe: `probe-window-finst-cycle` that installs a button, attends
+it, clears the window, re-adds the button, and requests a visual location a
+second time. Compare `feat_seq`, finst transfer, auto-stuff reuse, and the
+click notification ordering.
 
 ## Not divergences
 
@@ -266,7 +290,7 @@ and generated-production naming.
 3. Blending order and noise. **Resolved; probe added and battery uses `:blt t`.**
 4. Clear-window / visicon ordering. **Resolved by clear + add without reinstall.**
 5. Scheduled event output filtering. **Resolved; engine fix + probe.**
-6. Production-compilation cycle accounting. **Simple probe green; a reduced two-cycle gate is green. Full visual+compilation cycles remain open.**
+6. Production-compilation cycle accounting. **Compilation and reduced two-cycle parity green; visual second-cycle state remains open.**
 
 ## Verification after each change
 
