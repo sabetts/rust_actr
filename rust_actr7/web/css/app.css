@@ -1297,6 +1297,21 @@ select.input {
   padding: 0 11px 11px;
 }
 
+.run-settings-body .run-check {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.run-settings-body .run-check input {
+  margin: 0;
+}
+
 .run-settings-body .run-note {
   grid-column: 1 / -1;
 }

@@ -83,10 +83,14 @@
           </div>
           <div class="field">
             <label class="field-label" for="seed1">Advance <span class="help"
-              title="The seed is a pair (S C), as in ACT-R's (sgp :seed (S C)): S initializes the random generator, and C discards that many draws before the first real one (0 = fresh start). Same model and seed gives an identical trace; change either number and the noise comes out differently.">?</span></label>
+              title="The seed is a pair (S C), as in ACT-R's (sgp :seed (S C)): S initializes the random generator, and C discards that many draws before the first real one (0 = fresh start). A new seed is chosen when you select a model, and runs continue the random stream unless Do not advance is checked.">?</span></label>
             <input id="seed1" type="number" value="0">
           </div>
-          <p class="run-note">Seed (S, C) controls the noise. The same model and seed always give the same trace.</p>
+          <label class="run-check" for="seed-no-advance">
+            <input id="seed-no-advance" type="checkbox">
+            Do not advance
+          </label>
+          <p class="run-note">A new seed is chosen when you select a model. Each run continues the random stream; check Do not advance to repeat the previous run. A model's own (sgp :seed ...) still takes precedence.</p>
         </div>
       </details>
     </div>

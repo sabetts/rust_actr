@@ -110,7 +110,9 @@ runner:
   the standalone page in a new tab. Guide pages use fixed-width, syntax-
   highlighted Lisp code blocks.
 - **Run bar**: sticky across the top of the page, with run time, seed pair
-  under "Seed & advanced", live status pill, Run, and Cancel.
+  under "Seed & advanced", live status pill, Run, and Cancel. A new seed is
+  chosen when a model is selected; each run continues the random stream unless
+  "Do not advance" is checked.
 - **Workspace tabs**: `Task` (task models only), `Model source`, and `Trace`.
   Task models open on the Task tab; trace-only models open on the source and
   switch to the trace when run.
@@ -404,6 +406,9 @@ input is disabled and a help tooltip explains why.
   training examples, converts the 14 test stimuli to size words, and asks
   Category 1/2 for each item.
 - The engine is deterministic given the seed, so equal inputs give equal traces.
+  The web page picks a fresh seed when a model is selected and advances it
+  between runs; enable "Do not advance" to repeat a run. A model-body
+  `(sgp :seed ...)` overrides the page seed on every reset.
 
 ## Limits
 

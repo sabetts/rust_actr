@@ -25,6 +25,44 @@ import {
 const $ = (id) => document.getElementById(id);
 const controlState = new Map();
 
+function randomSeedState() {
+  const buf = new Uint32Array(1);
+  if (globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(buf);
+  } else {
+    buf[0] = Math.floor(Math.random() * 0x100000000);
+  }
+  return { seed: buf[0] >>> 0, advance: 0 };
+}
+
+function readSeedState() {
+  const seed = Math.trunc(Number($("seed0").value) || 0);
+  const advance = Math.trunc(Number($("seed1").value) || 0);
+  return { seed: Math.max(0, seed), advance: Math.max(0, advance) };
+}
+
+function writeSeedState(state) {
+  if (!state) return;
+  $("seed0").value = String(state.seed);
+  $("seed1").value = String(state.advance);
+}
+
+function readLiveSeed(actr) {
+  try {
+    const state = actr.getParameterValue(":seed");
+    if (Array.isArray(state) && state.length >= 2) {
+      const seed = Number(state[0]);
+      const advance = Number(state[1]);
+      if (Number.isFinite(seed) && Number.isFinite(advance)) {
+        return { seed, advance };
+      }
+    }
+  } catch {
+    // No live engine seed (for example, the model failed to load).
+  }
+  return null;
+}
+
 let wasm = null;
 let models = new Map();
 let selectedModel = null;
@@ -314,9 +352,9 @@ function progress(text) {
   if (activeRun) setStatus(text, "running");
 }
 
-async function runTask(model, descriptor, source, seed0, seed1, secs, signal) {
+async function runTask(model, descriptor, source, seed, secs, signal) {
   const agiWindow = new AgiWindow($("agi-window"));
-  const actr = new Actr(wasm, seed0, seed1, agiWindow);
+  const actr = new Actr(wasm, seed.seed, seed.advance, agiWindow);
   const controls = readControls(model.task, descriptor);
   const prelude =
     typeof descriptor.prelude === "function"
@@ -324,9 +362,11 @@ async function runTask(model, descriptor, source, seed0, seed1, secs, signal) {
       : descriptor.prelude;
   const preludeLineCount = prelude ? prelude.split("\n").length : 0;
   const taskSource = prelude ? `${prelude}\n${source}` : source;
+  let loaded = false;
   try {
     try {
       actr.loadSource(taskSource);
+      loaded = true;
     } catch (loadError) {
       const parsed = parseErrorLine(loadError);
       if (parsed != null) {
@@ -349,30 +389,48 @@ async function runTask(model, descriptor, source, seed0, seed1, secs, signal) {
       progress,
     });
     renderResult(result);
-    return { ok: true, out: actr.trace.join("\n") };
+    const seedState = readLiveSeed(actr);
+    return { ok: true, out: actr.trace.join("\n"), loaded, seed: seedState };
   } catch (e) {
     if (e instanceof RunCancelled || e?.name === "RunCancelled") {
-      return { ok: false, cancelled: true, out: actr.trace.join("\n") };
+      const seedState = readLiveSeed(actr);
+      return {
+        ok: false,
+        cancelled: true,
+        out: actr.trace.join("\n"),
+        loaded,
+        seed: seedState,
+      };
     }
     throw e;
   }
 }
 
-async function runGenericModel(source, seed0, seed1, secs, signal) {
-  const actr = new Actr(wasm, seed0, seed1, null);
+async function runGenericModel(source, seed, secs, signal) {
+  const actr = new Actr(wasm, seed.seed, seed.advance, null);
+  let loaded = false;
   try {
     try {
       actr.loadSource(source);
+      loaded = true;
     } catch (loadError) {
       const parsed = parseErrorLine(loadError);
       if (parsed != null) loadError.sourceLine = parsed;
       throw loadError;
     }
     await actr.run(secs, { signal, paint: false });
-    return { ok: true, out: actr.trace.join("\n") };
+    const seedState = readLiveSeed(actr);
+    return { ok: true, out: actr.trace.join("\n"), loaded, seed: seedState };
   } catch (e) {
     if (e instanceof RunCancelled || e?.name === "RunCancelled") {
-      return { ok: false, cancelled: true, out: actr.trace.join("\n") };
+      const seedState = readLiveSeed(actr);
+      return {
+        ok: false,
+        cancelled: true,
+        out: actr.trace.join("\n"),
+        loaded,
+        seed: seedState,
+      };
     }
     throw e;
   }
@@ -383,8 +441,8 @@ async function run() {
   const model = selectedModel;
   const descriptor = taskDescriptor(model);
   const source = $("model").value;
-  const seed0 = Math.trunc(Number($("seed0").value) || 0);
-  const seed1 = Math.trunc(Number($("seed1").value) || 0);
+  const seed = readSeedState();
+  const noAdvance = $("seed-no-advance").checked;
   const secs = Number($("secs").value) || 0;
   const controller = new AbortController();
   activeRun = controller;
@@ -401,8 +459,11 @@ async function run() {
   const t0 = performance.now();
   try {
     const result = descriptor
-      ? await runTask(model, descriptor, source, seed0, seed1, secs, controller.signal)
-      : await runGenericModel(source, seed0, seed1, secs, controller.signal);
+      ? await runTask(model, descriptor, source, seed, secs, controller.signal)
+      : await runGenericModel(source, seed, secs, controller.signal);
+    if (result.loaded) {
+      writeSeedState(noAdvance ? seed : result.seed || seed);
+    }
     trace.set(result.out, { error: !result.ok && !result.cancelled });
     if (!result.cancelled) editor.clearErrorLine();
     const ms = Math.round(performance.now() - t0);
@@ -490,6 +551,7 @@ async function loadSelectedModel() {
     const source = await res.text();
     if (request !== modelRequest) return;
     editor.setSource(source);
+    writeSeedState(randomSeedState());
     $("reset-source").disabled = false;
     selectedModel = model;
     modelReady = true;

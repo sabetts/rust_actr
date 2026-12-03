@@ -477,6 +477,80 @@ async function main() {
       throw new Error("successful trace metadata is marked as an error");
     }
 
+    const selectedSeed = await page.evaluate(() => ({
+      seed: document.getElementById("seed0").value,
+      advance: document.getElementById("seed1").value,
+      noAdvance: document.getElementById("seed-no-advance").checked,
+    }));
+    if (selectedSeed.seed === "100" && selectedSeed.advance === "0") {
+      throw new Error("selecting a model should choose a fresh seed");
+    }
+    if (selectedSeed.noAdvance) {
+      throw new Error("Do not advance should be off by default");
+    }
+
+    await page.evaluate(() => {
+      const textarea = document.getElementById("model");
+      textarea.value = textarea.value.replace(":egs 0", ":egs 1");
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const editedSeed = await page.evaluate(() => ({
+      seed: document.getElementById("seed0").value,
+      advance: document.getElementById("seed1").value,
+    }));
+    if (
+      editedSeed.seed !== selectedSeed.seed ||
+      editedSeed.advance !== selectedSeed.advance
+    ) {
+      throw new Error("editing the source should not reroll the seed");
+    }
+
+    await page.click(".run-settings > summary");
+    await page.fill("#seed0", "100");
+    await page.fill("#seed1", "0");
+    await runModel();
+    const advancedSeed = await page.evaluate(() => ({
+      seed: document.getElementById("seed0").value,
+      advance: document.getElementById("seed1").value,
+    }));
+    if (advancedSeed.seed !== "100" || advancedSeed.advance === "0") {
+      throw new Error(`run did not advance the seed: ${JSON.stringify(advancedSeed)}`);
+    }
+    await runModel();
+    const advancedAgain = await page.evaluate(() => ({
+      seed: document.getElementById("seed0").value,
+      advance: document.getElementById("seed1").value,
+    }));
+    if (advancedAgain.advance === advancedSeed.advance) {
+      throw new Error(
+        `second run did not continue the seed: ${JSON.stringify(advancedAgain)}`
+      );
+    }
+
+    await page.check("#seed-no-advance");
+    await runModel();
+    const repeatFirst = await page.evaluate(() => ({
+      seed: document.getElementById("seed0").value,
+      advance: document.getElementById("seed1").value,
+    }));
+    await runModel();
+    const repeatSecond = await page.evaluate(() => ({
+      seed: document.getElementById("seed0").value,
+      advance: document.getElementById("seed1").value,
+    }));
+    for (const state of [repeatFirst, repeatSecond]) {
+      if (
+        state.seed !== advancedAgain.seed ||
+        state.advance !== advancedAgain.advance
+      ) {
+        throw new Error(
+          `Do not advance should repeat ${JSON.stringify(advancedAgain)}, got ${JSON.stringify(state)}`
+        );
+      }
+    }
+    await page.uncheck("#seed-no-advance");
+    await page.click(".run-settings > summary");
+
     await selectModel("unit8-semantic-dynamic", "define-model semantic");
     if (!(await page.locator("#task-panel").isVisible())) {
       throw new Error("Semantic Network should show a task panel");

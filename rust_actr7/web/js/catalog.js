@@ -343,7 +343,7 @@ export const GLOSSARY = [
   {
     term: "Seed",
     definition:
-      "The random seed pair. Equal inputs give identical traces; change it to change the noise.",
+      "The random seed pair (S, C). A new seed is chosen when you select a model, and each run continues the random stream unless Do not advance is checked. A model's own (sgp :seed ...) still takes precedence.",
   },
 ];
 
