@@ -1312,16 +1312,6 @@ select.input {
   margin: 0;
 }
 
-.run-settings-body .run-note {
-  grid-column: 1 / -1;
-}
-
-.run-note {
-  color: var(--faint);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
 .tabs {
   display: flex;
   align-items: center;
